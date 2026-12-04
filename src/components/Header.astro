@@ -6,8 +6,13 @@
  */
 import ThemeToggle from './ThemeToggle.astro';
 import { site, navLinks } from '../site';
+import { getPhotoSeries } from '../lib/content';
 
 const currentPath = Astro.url.pathname;
+
+// Photography stays out of the menu until at least one series is published.
+const hasPhotos = (await getPhotoSeries()).length > 0;
+const links = navLinks.filter((link) => link.href !== '/photography' || hasPhotos);
 
 /** True when `href` is the current page or one of its children. */
 function isCurrent(href: string): boolean {
@@ -30,7 +35,7 @@ function isCurrent(href: string): boolean {
     <nav aria-label="Main">
       <ul class="site-nav">
         {
-          navLinks.map((link) => (
+          links.map((link) => (
             <li>
               <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
                 {link.label}

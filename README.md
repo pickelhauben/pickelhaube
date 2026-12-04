@@ -20,7 +20,7 @@ Then open <http://localhost:4321>. Draft essays are visible in `dev` and hidden 
 | Command           | What it does                                      |
 | ----------------- | ------------------------------------------------- |
 | `npm run dev`     | Start the dev server with live reload             |
-| `npm run build`   | Build the static site into `dist/`                |
+| `npm run build`   | Build into `dist/`, then check for placeholders   |
 | `npm run preview` | Serve the built site locally to check it          |
 | `npm run check`   | Type-check `.astro` files and content frontmatter |
 | `npm run format`  | Format every file with Prettier                   |
@@ -78,7 +78,7 @@ The essay, in Markdown.
 
 ## Placeholders to fill
 
-Anything shown on the site as `[[TODO: ...]]`, or marked `TODO(Lawrence)` in the code, is waiting for real content. Find them all with:
+Anything written as `[[TODO: ...]]`, or marked `TODO(Lawrence)` in the code, is waiting for real content. Find them all with:
 
 ```bash
 grep -rn "\[\[TODO\|TODO(Lawrence)" src astro.config.mjs
@@ -96,6 +96,15 @@ grep -rn "\[\[TODO\|TODO(Lawrence)" src astro.config.mjs
 | Resume PDF, with no phone number                              | `public/resume.pdf` (the link then appears) |
 | Confirm the /now list                                         | `src/content/pages/now.md`                  |
 | Production domain                                             | `site` in `astro.config.mjs`                |
+
+**How placeholders behave.** `npm run dev` shows every `[[TODO]]` so you can see what is missing. `npm run build` hides them:
+
+- In Markdown bodies, a paragraph or list item that is only a placeholder is removed, and so is any heading left with nothing under it.
+- Contact leaves out the email, LinkedIn and GitHub until they are set in `src/site.ts`. The footer's Email and Resume links appear once there is something behind them.
+- Photography stays out of the menu until a series has `draft: false`. `series-01` is a draft while its photos are placeholders.
+- A project with `draft: true` in its frontmatter is left out of the build, like an essay.
+
+After building, `scripts/check-placeholders.mjs` fails the build if any `[[TODO` text is still in `dist/` (for example in a frontmatter `summary`), so a placeholder can't be deployed.
 
 Never put on the site: phone number, home address, GPA, student ID.
 

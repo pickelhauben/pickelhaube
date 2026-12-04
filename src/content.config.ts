@@ -25,6 +25,7 @@ const projects = defineCollection({
       outcomes: z.array(z.string()), // concrete results
       tags: z.array(z.string()), // e.g. "leadership", "startup", "consulting", "research"
       featured: z.boolean().default(false),
+      draft: z.boolean().default(false), // drafts never appear in production builds
       order: z.number(), // lower numbers appear first
       cover: image().optional(),
     }),
@@ -68,6 +69,7 @@ const photography = defineCollection({
         }),
       ),
       order: z.number(),
+      draft: z.boolean().default(false), // drafts never appear in production builds
     }),
 });
 

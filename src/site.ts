@@ -12,7 +12,7 @@ export const site = {
   // TODO(Lawrence): choose a personal email that will outlast the university address.
   email: '[[TODO: personal email]]',
   // TODO(Lawrence): add the full profile URLs, e.g. 'https://www.linkedin.com/in/your-handle'.
-  // While these are empty, the links are left out and a [[TODO]] note shows on /contact.
+  // While these are empty, the links are left out (the dev server shows a [[TODO]] note on /contact).
   linkedin: '',
   github: '',
 };

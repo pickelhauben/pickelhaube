@@ -4,6 +4,13 @@
  */
 import Base from '../layouts/Base.astro';
 import { site, hasEmail } from '../site';
+import { showPlaceholders } from '../lib/placeholders';
+
+// Profiles without a URL are left out in production and flagged in dev.
+const elsewhere = [
+  { label: 'LinkedIn', url: site.linkedin },
+  { label: 'GitHub', url: site.github },
+].filter(({ url }) => url || showPlaceholders);
 ---
 
 <Base
@@ -18,53 +25,50 @@ import { site, hasEmail } from '../site';
     </p>
   </header>
 
-  <section class="prose-width" aria-labelledby="email-heading">
-    <h2 id="email-heading">Email</h2>
-    <p class="email">
-      <!-- The address is plain text so it can be selected and copied by hand. -->
-      <span id="email-address" class="email__address">{site.email}</span>
-      {
-        hasEmail && (
-          <>
-            <button type="button" class="email__copy" data-copy-target="email-address">
-              Copy
-            </button>
-            <a href={`mailto:${site.email}`}>Open in mail app</a>
-          </>
-        )
-      }
-    </p>
-    <!-- Announces "Copied" to screen readers without moving focus. -->
-    <p id="copy-status" class="meta" role="status" aria-live="polite"></p>
-  </section>
+  {
+    (hasEmail || showPlaceholders) && (
+      <section class="prose-width" aria-labelledby="email-heading">
+        <h2 id="email-heading">Email</h2>
+        <p class="email">
+          {/* The address is plain text so it can be selected and copied by hand. */}
+          <span id="email-address" class="email__address">
+            {site.email}
+          </span>
+          {hasEmail && (
+            <>
+              <button type="button" class="email__copy" data-copy-target="email-address">
+                Copy
+              </button>
+              <a href={`mailto:${site.email}`}>Open in mail app</a>
+            </>
+          )}
+        </p>
+        {/* Announces "Copied" to screen readers without moving focus. */}
+        <p id="copy-status" class="meta" role="status" aria-live="polite" />
+      </section>
+    )
+  }
 
-  <section class="prose-width" aria-labelledby="elsewhere-heading">
-    <h2 id="elsewhere-heading">Elsewhere</h2>
-    <ul class="elsewhere">
-      <li>
-        {
-          site.linkedin ? (
-            <a href={site.linkedin} rel="me">
-              LinkedIn
-            </a>
-          ) : (
-            'LinkedIn [[TODO: profile URL]]'
-          )
-        }
-      </li>
-      <li>
-        {
-          site.github ? (
-            <a href={site.github} rel="me">
-              GitHub
-            </a>
-          ) : (
-            'GitHub [[TODO: profile URL]]'
-          )
-        }
-      </li>
-    </ul>
-  </section>
+  {
+    elsewhere.length > 0 && (
+      <section class="prose-width" aria-labelledby="elsewhere-heading">
+        <h2 id="elsewhere-heading">Elsewhere</h2>
+        <ul class="elsewhere">
+          {elsewhere.map(({ label, url }) => (
+            <li>
+              {url ? (
+                <a href={url} rel="me">
+                  {label}
+                </a>
+              ) : (
+                `${label} [[TODO: profile URL]]`
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </Base>
 
 <script>

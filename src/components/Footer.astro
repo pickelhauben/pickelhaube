@@ -3,7 +3,13 @@
  * Site footer: outside links (LinkedIn, GitHub, email) and the two
  * quieter pages that do not belong in the main navigation.
  */
+import { getEntry } from 'astro:content';
 import { site, hasEmail } from '../site';
+import { hasRealText, hasResumePdf, showPlaceholders } from '../lib/placeholders';
+
+// Link to /resume only once it has text or a PDF (always in dev).
+const resume = await getEntry('pages', 'resume');
+const hasResume = showPlaceholders || hasResumePdf || hasRealText(resume?.body);
 
 const year = new Date().getFullYear();
 ---
@@ -29,10 +35,21 @@ const year = new Date().getFullYear();
           </li>
         )
       }
-      {/* Until a real address is set, "Email" points at the contact page. */}
-      <li><a href={hasEmail ? `mailto:${site.email}` : '/contact'}>Email</a></li>
+      {
+        hasEmail && (
+          <li>
+            <a href={`mailto:${site.email}`}>Email</a>
+          </li>
+        )
+      }
       <li><a href="/now">Now</a></li>
-      <li><a href="/resume">Resume</a></li>
+      {
+        hasResume && (
+          <li>
+            <a href="/resume">Resume</a>
+          </li>
+        )
+      }
       <li><a href="/rss.xml">RSS</a></li>
     </ul>
     <p class="site-footer__copy meta">&copy; {year} {site.name}</p>

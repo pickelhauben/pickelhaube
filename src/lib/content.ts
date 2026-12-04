@@ -13,15 +13,19 @@ export async function getPublishedWriting(): Promise<CollectionEntry<'writing'>[
   return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
-/** All projects sorted by their `order` field, lowest first. */
+/** Projects sorted by their `order` field, lowest first. Drafts are hidden in production builds. */
 export async function getProjects(): Promise<CollectionEntry<'projects'>[]> {
-  const all = await getCollection('projects');
+  const all = await getCollection('projects', ({ data }) =>
+    import.meta.env.PROD ? !data.draft : true,
+  );
   return all.sort((a, b) => a.data.order - b.data.order);
 }
 
-/** All photo series sorted by their `order` field, lowest first. */
+/** Photo series sorted by their `order` field, lowest first. Drafts are hidden in production builds. */
 export async function getPhotoSeries(): Promise<CollectionEntry<'photography'>[]> {
-  const all = await getCollection('photography');
+  const all = await getCollection('photography', ({ data }) =>
+    import.meta.env.PROD ? !data.draft : true,
+  );
   return all.sort((a, b) => a.data.order - b.data.order);
 }
 
