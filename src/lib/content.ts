@@ -3,6 +3,7 @@
  * Pages import these instead of repeating the same sorting and filtering.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { navLinks } from '../site';
 
 /** Published essays, newest first. Drafts are hidden in production builds. */
 export async function getPublishedWriting(): Promise<CollectionEntry<'writing'>[]> {
@@ -51,4 +52,10 @@ export function dateRange(start: string, end?: string): string {
   if (!end) return `${start}–`;
   if (end === start) return start;
   return `${start}–${end}`;
+}
+
+/** Navigation links, leaving out Photography until a series is published. */
+export async function getNavLinks(): Promise<(typeof navLinks)[number][]> {
+  const hasPhotos = (await getPhotoSeries()).length > 0;
+  return navLinks.filter((link) => link.href !== '/photography' || hasPhotos);
 }

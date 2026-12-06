@@ -1,0 +1,21 @@
+---
+/**
+ * Prints a string, wrapping any [[TODO: ...]] placeholder in a styled note
+ * on the dev server. Production builds leave the placeholder out.
+ * Use it for text that comes from frontmatter (summaries, statements);
+ * Markdown bodies get the same treatment from the Prose component.
+ */
+import { showPlaceholders, splitTodo } from '../lib/todo';
+
+interface Props {
+  value: string;
+}
+
+const { value } = Astro.props;
+---
+
+{
+  splitTodo(value)
+    .filter((part) => showPlaceholders || !part.todo)
+    .map((part) => (part.todo ? <span class="todo">{part.text}</span> : part.text))
+}
