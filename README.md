@@ -2,6 +2,8 @@
 
 Lawrence Zhang's personal site: who he is, what he builds, what he thinks, and how to reach him.
 
+Project status (what's done, blocked and next) lives in the [build report in Notion](https://app.notion.com/p/42e26a52e40981658775f99118f2be56). This README covers the code.
+
 Built with [Astro](https://astro.build), plain CSS, and Markdown content. No client-side framework, no analytics, no tracking.
 
 ## Run it locally
