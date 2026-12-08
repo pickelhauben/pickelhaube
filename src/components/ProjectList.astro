@@ -6,6 +6,14 @@
 import type { CollectionEntry } from 'astro:content';
 import Text from './Text.astro';
 import { dateRange } from '../lib/content';
+import { hasRealText, showPlaceholders } from '../lib/todo';
+
+/** The first metric that has real text, shown beside the summary. */
+function leadMetric(data: CollectionEntry<'projects'>['data']) {
+  return data.metrics.find(
+    (m) => showPlaceholders || (hasRealText(m.value) && hasRealText(m.label)),
+  );
+}
 
 interface Props {
   projects: CollectionEntry<'projects'>[];
@@ -32,9 +40,24 @@ const Heading = headingLevel;
             {data.role} · {data.org}
           </p>
         </div>
-        <p class="index__summary">
-          <Text value={data.summary} />
-        </p>
+        <div class="index__summary">
+          {(() => {
+            const metric = leadMetric(data);
+            return (
+              metric && (
+                <p class="index__metric">
+                  <span class="index__metric-value">
+                    <Text value={metric.value} />
+                  </span>{' '}
+                  <Text value={metric.label} />
+                </p>
+              )
+            );
+          })()}
+          <p>
+            <Text value={data.summary} />
+          </p>
+        </div>
         <span class="index__arrow" aria-hidden="true">
           →
         </span>
@@ -92,6 +115,16 @@ const Heading = headingLevel;
   .index__summary {
     font-size: var(--text-sm);
     color: var(--color-text-muted);
+  }
+
+  .index__metric {
+    margin-bottom: var(--space-1);
+    color: var(--color-text);
+  }
+
+  .index__metric-value {
+    font-family: var(--font-serif);
+    font-size: var(--text-md);
   }
 
   .index__arrow {

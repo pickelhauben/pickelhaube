@@ -15,20 +15,39 @@ import { glob } from 'astro/loaders';
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      role: z.string(),
-      org: z.string(),
-      start: z.string(), // free text, e.g. "2024" or "Jun 2025"
-      end: z.string().optional(), // omit while the role is current
-      summary: z.string(), // one sentence
-      outcomes: z.array(z.string()), // concrete results
-      tags: z.array(z.string()), // e.g. "leadership", "startup", "consulting", "research"
-      featured: z.boolean().default(false),
-      draft: z.boolean().default(false), // drafts never appear in production builds
-      order: z.number(), // lower numbers appear first
-      cover: image().optional(),
-    }),
+    z
+      .object({
+        title: z.string(),
+        role: z.string(),
+        org: z.string(),
+        start: z.string(), // free text, e.g. "2024" or "Jun 2025"
+        end: z.string().optional(), // omit while the role is current
+        summary: z.string(), // one sentence
+        outcomes: z.array(z.string()), // concrete results
+        tags: z.array(z.string()), // e.g. "leadership", "startup", "consulting", "research"
+        featured: z.boolean().default(false),
+        draft: z.boolean().default(false), // drafts never appear in production builds
+        order: z.number(), // lower numbers appear first
+        // Headline numbers, shown as a band at the top of the project page.
+        // The first one also appears in the /work list. Keep to 2–4.
+        metrics: z
+          .array(
+            z.object({
+              value: z.string(), // e.g. "$4M", "3 → 1", "1932"
+              label: z.string(), // e.g. "a year in student fee funding"
+            }),
+          )
+          .max(4)
+          .default([]),
+        // Outside links, e.g. the live site or a published paper.
+        links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
+        cover: image().optional(),
+        coverAlt: z.string().optional(), // required when `cover` is set
+      })
+      .refine((data) => !data.cover || (data.coverAlt ?? '').trim() !== '', {
+        message: 'A project with a `cover` image needs `coverAlt` describing it.',
+        path: ['coverAlt'],
+      }),
 });
 
 /** Essays and notes, shown on /writing and in the RSS feed. */
@@ -61,13 +80,21 @@ const photography = defineCollection({
       title: z.string(),
       year: z.string(),
       statement: z.string(),
-      photos: z.array(
-        z.object({
-          src: image(),
-          alt: z.string(),
-          caption: z.string().optional(),
-        }),
-      ),
+      photos: z
+        .array(
+          z.object({
+            src: image(),
+            alt: z.string().min(1, 'Every photo needs alt text describing it.'),
+            caption: z.string().optional(),
+          }),
+        )
+        .min(1),
+      // "sequence": one photo at a time, full width, in order (a photo essay).
+      // "grid": justified rows that keep each photo's shape (a body of work).
+      layout: z.enum(['sequence', 'grid']).default('sequence'),
+      // Which photo (counting from 1) leads the series on /photography and
+      // in link previews. Lead with the strongest image.
+      cover: z.number().int().min(1).default(1),
       order: z.number(),
       draft: z.boolean().default(false), // drafts never appear in production builds
     }),

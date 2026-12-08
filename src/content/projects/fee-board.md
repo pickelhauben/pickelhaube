@@ -11,6 +11,9 @@ outcomes:
 tags: ['policy', 'leadership']
 featured: false
 order: 7
+metrics:
+  - value: '$4M'
+    label: 'a year in Student Services Fee funding advised on'
 ---
 
 ## The problem

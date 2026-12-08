@@ -12,6 +12,14 @@ outcomes:
 tags: ['leadership', 'community']
 featured: true
 order: 2
+metrics:
+  - value: '3 → 1'
+    label: 'economics groups merged into one association'
+  - value: '[[TODO: member count]]'
+    label: 'members'
+links:
+  - label: 'econcats.com'
+    url: 'https://econcats.com'
 ---
 
 ## The problem

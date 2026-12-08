@@ -4,7 +4,9 @@
  *
  * Any element with `data-lightbox-index` inside `[data-lightbox-gallery]`
  * opens the dialog at that photo. The browser handles focus trapping and
- * Esc to close; this script adds previous/next with arrow keys and buttons.
+ * Esc to close; this script adds previous/next with arrow keys, buttons
+ * and a swipe on touch screens, a "3 / 12" counter, and preloads the
+ * photos either side so moving through the series feels instant.
  * Image URLs and captions come from the `photos` prop, rendered as JSON.
  */
 interface Props {
@@ -24,6 +26,7 @@ const { photos } = Astro.props;
     data-action="prev"
     aria-label="Previous photo">&#8592;</button
   >
+  <p class="lightbox__count" aria-live="polite"></p>
   <figure class="lightbox__figure">
     <img class="lightbox__img" src="" alt="" />
     <figcaption class="lightbox__caption"></figcaption>
@@ -46,6 +49,7 @@ const { photos } = Astro.props;
     const photos: Photo[] = JSON.parse(dialog.dataset.photos ?? '[]');
     const img = dialog.querySelector<HTMLImageElement>('.lightbox__img')!;
     const caption = dialog.querySelector<HTMLElement>('.lightbox__caption')!;
+    const count = dialog.querySelector<HTMLElement>('.lightbox__count')!;
     const triggers = Array.from(gallery.querySelectorAll<HTMLElement>('[data-lightbox-index]'));
     let current = 0;
 
@@ -57,6 +61,15 @@ const { photos } = Astro.props;
       img.alt = photo.alt;
       caption.textContent = photo.caption ?? '';
       caption.hidden = !photo.caption;
+      count.textContent = `${current + 1} / ${photos.length}`;
+      preload(current + 1);
+      preload(current - 1);
+    }
+
+    /** Fetch a neighbouring photo in the background so it shows at once. */
+    function preload(index: number) {
+      const photo = photos[(index + photos.length) % photos.length];
+      if (photo) new Image().src = photo.src;
     }
 
     function open(index: number) {
@@ -80,6 +93,27 @@ const { photos } = Astro.props;
     dialog.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowLeft') show(current - 1);
       if (event.key === 'ArrowRight') show(current + 1);
+    });
+
+    // Swipe left or right on touch screens. A mostly vertical movement is
+    // left alone, so it never fights with scrolling or pinch-zoom.
+    let touchX = 0;
+    let touchY = 0;
+    dialog.addEventListener(
+      'touchstart',
+      (event) => {
+        touchX = event.changedTouches[0]!.clientX;
+        touchY = event.changedTouches[0]!.clientY;
+      },
+      { passive: true },
+    );
+    dialog.addEventListener('touchend', (event) => {
+      if (event.touches.length > 0) return; // still pinching
+      const dx = event.changedTouches[0]!.clientX - touchX;
+      const dy = event.changedTouches[0]!.clientY - touchY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        show(current + (dx < 0 ? 1 : -1));
+      }
     });
 
     dialog.addEventListener('close', () => {
@@ -149,6 +183,18 @@ const { photos } = Astro.props;
   .lightbox__close:hover,
   .lightbox__nav:hover {
     background: rgb(255 255 255 / 0.25);
+  }
+
+  .lightbox__count {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    z-index: 1;
+    margin: 0;
+    line-height: 2.75rem;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: rgb(255 255 255 / 0.7);
   }
 
   .lightbox__close {

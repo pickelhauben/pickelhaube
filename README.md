@@ -70,9 +70,20 @@ The essay, in Markdown.
 
 `draft: true` keeps it out of the built site, the RSS feed and the sitemap.
 
-**Add a project.** Copy any file in `src/content/projects/`, change the frontmatter, and set `order` (lower numbers come first). `featured: true` puts it on the home page (the first three are shown).
+**Add a project.** Copy any file in `src/content/projects/`, change the frontmatter, and set `order` (lower numbers come first). `featured: true` puts it on the home page (the first three are shown). Reviewers skim, so:
 
-**Add a photo series.** Create `src/content/photography/my-series/`, put the photos in it, and add an `index.md` like the one in `series-01/`. Every photo needs `alt` text describing it. Export photos around 3000 px on the long edge; the build makes the smaller AVIF and WebP sizes.
+- `summary`: one sentence, ideally with a number in it. It's what most visitors read.
+- `metrics`: 2–4 headline numbers (`value` plus `label`), shown as a band at the top of the project page. The first also appears in the /work list.
+- `links`: outside links such as the live site or a paper (`label` plus `url`).
+- `cover` and `coverAlt`: an optional image above the text. The build fails if `cover` has no `coverAlt`.
+- The body follows **The problem → What I did → Outcome → What I learned**, in plain language, about 300–500 words. Say what _you_ did on team work, and give honest numbers. Three deep write-ups beat eight thin ones: mark unfinished projects `draft: true`.
+
+**Add a photo series.** Create `src/content/photography/my-series/`, put the photos in it, and add an `index.md` like the one in `series-01/`. Every photo needs `alt` text describing it (the build fails without it). Export photos around 3000 px on the long edge; the build makes the smaller AVIF and WebP sizes.
+
+- `layout: sequence` shows one photo at a time, full width, in order: for a photo essay. `layout: grid` shows justified rows that keep each photo's shape, never cropped: for a body of work seen at a glance.
+- `cover: 3` makes the third photo the series' lead on /photography, the home page and link previews. Lead with your strongest image.
+- Order the photos deliberately: the sequence is part of the story. 8–20 strong photos beat 40 average ones.
+- Set `draft: false` when it's ready; Photography then appears in the menu.
 
 **Update /now.** Edit `src/content/pages/now.md` and change `updated`. The home page "Currently" section reads the same file.
 

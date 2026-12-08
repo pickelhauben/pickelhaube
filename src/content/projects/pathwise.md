@@ -8,6 +8,9 @@ outcomes: []
 tags: ['startup', 'leadership']
 featured: true
 order: 1
+metrics:
+  - value: '[[TODO: one number, e.g. users, partners or pilots]]'
+    label: '[[TODO: what it counts]]'
 ---
 
 ## The problem

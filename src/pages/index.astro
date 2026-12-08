@@ -36,10 +36,11 @@ const now = await getEntry('pages', 'now');
 const { Content: NowContent } = now ? await render(now) : { Content: null };
 
 // Photographs: the first series supplies the wide photo under the statement
-// and the small row further down the page.
+// (its lead photo, set with `cover`) and the small row further down the page.
 const series = (await getPhotoSeries())[0];
-const heroPhoto = series?.data.photos[0];
-const morePhotos = series?.data.photos.slice(1, 4) ?? [];
+const coverIndex = (series?.data.cover ?? 1) - 1;
+const heroPhoto = series?.data.photos[coverIndex] ?? series?.data.photos[0];
+const morePhotos = series?.data.photos.filter((photo) => photo !== heroPhoto).slice(0, 3) ?? [];
 ---
 
 <Base>

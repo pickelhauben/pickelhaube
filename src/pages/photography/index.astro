@@ -21,7 +21,7 @@ const series = await getPhotoSeries();
   <ul class="series-grid">
     {
       series.map((s, index) => {
-        const cover = s.data.photos[0];
+        const cover = s.data.photos[s.data.cover - 1] ?? s.data.photos[0];
         return (
           <li class="series-card">
             <a href={`/photography/${s.id}`}>

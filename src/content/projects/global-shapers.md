@@ -8,6 +8,9 @@ outcomes: []
 tags: ['community', 'leadership']
 featured: true
 order: 3
+metrics:
+  - value: '[[TODO: one number, e.g. events or people reached]]'
+    label: '[[TODO: what it counts]]'
 ---
 
 ## The problem

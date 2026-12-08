@@ -1,7 +1,11 @@
 ---
 /**
- * /photography/<series>: the statement and every photo, full width,
- * each opening in the lightbox.
+ * /photography/<series>: the statement and every photo, each opening in
+ * the lightbox. `layout` in the series' frontmatter picks the arrangement:
+ *
+ * - sequence: one photo at a time, full width, read in order like an essay.
+ * - grid: justified rows that keep each photo's own shape, for a body of
+ *   work seen at a glance. Nothing is cropped.
  */
 import { Picture, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
@@ -11,11 +15,14 @@ import { getPhotoSeries } from '../../lib/content';
 
 export async function getStaticPaths() {
   const series = await getPhotoSeries();
-  return series.map((s) => ({ params: { series: s.id }, props: { series: s } }));
+  return series.map((s, index) => ({
+    params: { series: s.id },
+    props: { series: s, previous: series[index - 1], next: series[index + 1] },
+  }));
 }
 
-const { series } = Astro.props;
-const { title, year, statement, photos } = series.data;
+const { series, previous, next } = Astro.props;
+const { title, year, statement, photos, layout } = series.data;
 
 // One large WebP per photo for the lightbox. Built once at build time.
 const lightboxPhotos = await Promise.all(
@@ -25,7 +32,8 @@ const lightboxPhotos = await Promise.all(
   }),
 );
 
-const cover = photos[0];
+// The lead photo (set with `cover`, counting from 1) is used for link previews.
+const cover = photos[series.data.cover - 1] ?? photos[0];
 const ogImage = cover
   ? (await getImage({ src: cover.src, width: 1200, format: 'jpeg' })).src
   : undefined;
@@ -40,10 +48,10 @@ const ogImage = cover
     lede={statement}
   />
 
-  <ol class="photos" data-lightbox-gallery>
+  <ol class:list={['photos', `photos--${layout}`]} data-lightbox-gallery>
     {
       photos.map((photo, index) => (
-        <li class="photo">
+        <li class="photo" style={`--ratio: ${(photo.src.width / photo.src.height).toFixed(4)}`}>
           <button
             type="button"
             class="photo__button"
@@ -54,7 +62,7 @@ const ogImage = cover
               src={photo.src}
               alt={photo.alt}
               widths={[480, 800, 1200, 1600, 2400]}
-              sizes="100vw"
+              sizes={layout === 'grid' ? '(min-width: 48em) 45vw, 100vw' : '100vw'}
               formats={['avif', 'webp']}
               loading={index === 0 ? 'eager' : 'lazy'}
               fetchpriority={index === 0 ? 'high' : 'auto'}
@@ -68,18 +76,85 @@ const ogImage = cover
   </ol>
 
   <Lightbox photos={lightboxPhotos} />
+
+  {
+    (previous || next) && (
+      <nav class="pager" aria-label="More series">
+        {previous ? (
+          <a class="pager__link" href={`/photography/${previous.id}`}>
+            <span class="label">Previous series</span>
+            <span class="pager__title">{previous.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a class="pager__link pager__link--next" href={`/photography/${next.id}`}>
+            <span class="label">Next series</span>
+            <span class="pager__title">{next.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
 </Base>
 
 <style>
-  /* Full-bleed: break out of the page container to the edges of the screen. */
   .photos {
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
     padding: 0;
     list-style: none;
+  }
+
+  /* Sequence: full-bleed, one photo after another. */
+  .photos--sequence {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
     display: flex;
     flex-direction: column;
     gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+  }
+
+  /*
+    Grid: justified rows. Each photo grows in proportion to its width/height
+    ratio (--ratio), so every photo in a row ends up the same height and
+    keeps its own shape. The ::after spacer stops the last row stretching.
+  */
+  .photos--grid {
+    --row-height: 11rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 48em) {
+    .photos--grid {
+      --row-height: 17rem;
+      gap: var(--space-3);
+    }
+  }
+
+  .photos--grid::after {
+    content: '';
+    flex-grow: 1000;
+  }
+
+  /*
+    The grow factor is scaled by 100: when a row's factors add up to less
+    than 1 (a lone portrait photo), flexbox would hand out only that
+    fraction of the spare space and leave the row short.
+  */
+  .photos--grid .photo {
+    flex-grow: calc(var(--ratio) * 100);
+    flex-shrink: 1;
+    flex-basis: calc(var(--ratio) * var(--row-height));
+  }
+
+  .photos--grid .photo__button img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
   }
 
   .photo {
@@ -101,9 +176,45 @@ const ogImage = cover
     object-fit: contain;
   }
 
+  .photos--grid .photo__caption {
+    padding-inline: 0;
+    text-align: left;
+  }
+
   .photo__caption {
     margin-top: var(--space-2);
     padding-inline: var(--gutter);
     text-align: center;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin-top: var(--space-section);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .pager__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .pager__link--next {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .pager__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-md);
+  }
+
+  .pager__link:hover .pager__title {
+    color: var(--color-accent);
   }
 </style>

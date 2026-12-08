@@ -12,6 +12,11 @@ outcomes:
 tags: ['research']
 featured: false
 order: 8
+metrics:
+  - value: '1932'
+    label: 'peak year of real highway construction spending'
+  - value: '1934–35'
+    label: 'cheapest road-building per mile, using WPA labor'
 ---
 
 ## The question
