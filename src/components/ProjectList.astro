@@ -6,13 +6,15 @@
 import type { CollectionEntry } from 'astro:content';
 import Text from './Text.astro';
 import { dateRange } from '../lib/content';
-import { hasRealText, showPlaceholders } from '../lib/todo';
+import { displayMetric, hasRealText } from '../lib/todo';
 
-/** The first metric that has real text, shown beside the summary. */
+/**
+ * The number shown beside the summary: the first metric with a real value,
+ * or else the first metric as a placeholder ("— Coming soon").
+ */
 function leadMetric(data: CollectionEntry<'projects'>['data']) {
-  return data.metrics.find(
-    (m) => showPlaceholders || (hasRealText(m.value) && hasRealText(m.label)),
-  );
+  const metric = data.metrics.find((m) => hasRealText(m.value)) ?? data.metrics[0];
+  return metric && displayMetric(metric);
 }
 
 interface Props {

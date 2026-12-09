@@ -114,7 +114,8 @@ grep -rn "\[\[TODO\|TODO(Lawrence)" src astro.config.mjs
 
 - In Markdown bodies, a paragraph or list item that is only a placeholder is removed, and so is any heading left with nothing under it.
 - Contact leaves out the email, LinkedIn and GitHub until they are set in `src/site.ts`. The footer's Email and Resume links appear once there is something behind them.
-- Photography stays out of the menu until a series has `draft: false`. `series-01` is a draft while its photos are placeholders.
+- Photography stays out of the menu until a series has `draft: false`. For now `series-01` (sequence layout) and `series-02` (grid layout) are published with placeholder images, so the gallery can be seen; replace the photos, statements and alt text with real ones.
+- A project metric that isn't filled in shows as "—" with its label, or "Coming soon". A project with no written body shows "Full write-up coming soon." Contact says "Contact details coming soon." until an email or profile is set.
 - A project with `draft: true` in its frontmatter is left out of the build, like an essay.
 
 After building, `scripts/check-placeholders.mjs` fails the build if any `[[TODO` text is still in `dist/` (for example in a frontmatter `summary`), so a placeholder can't be deployed.

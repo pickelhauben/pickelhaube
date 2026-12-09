@@ -50,3 +50,27 @@ export function wrapTodoInHtml(html: string): string {
     tag !== undefined ? tag : text.replace(TODO_PATTERN, '<span class="todo">$&</span>'),
   );
 }
+
+/** What a visitor sees in place of content that isn't written yet. */
+export const COMING_SOON = 'Coming soon';
+
+/**
+ * A metric ready to show. In production, a missing number reads "—" and a
+ * missing label "Coming soon", so the slot stays visible as a placeholder.
+ */
+export function displayMetric(metric: { value: string; label: string }) {
+  if (showPlaceholders) return metric;
+  return {
+    value: hasRealText(metric.value) ? metric.value : '—',
+    label: hasRealText(metric.label) ? metric.label : COMING_SOON,
+  };
+}
+
+/** True when a Markdown body has real prose, not only headings and placeholders. */
+export function hasWrittenBody(markdown: string | undefined): boolean {
+  const prose = (markdown ?? '')
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('#'))
+    .join('\n');
+  return hasRealText(prose);
+}

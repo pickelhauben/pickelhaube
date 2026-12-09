@@ -9,7 +9,7 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Prose from '../../components/Prose.astro';
 import Text from '../../components/Text.astro';
-import { hasRealText, showPlaceholders } from '../../lib/todo';
+import { displayMetric, hasWrittenBody, showPlaceholders } from '../../lib/todo';
 import { getProjects, dateRange } from '../../lib/content';
 
 // Tell Astro which pages to build: one per project file.
@@ -30,10 +30,11 @@ const { project, previous, next } = Astro.props;
 const { title, role, org, start, end, summary, outcomes, tags, links, cover, coverAlt } =
   project.data;
 
-// Numbers with a placeholder in them stay out of production.
-const metrics = project.data.metrics.filter(
-  (m) => showPlaceholders || (hasRealText(m.value) && hasRealText(m.label)),
-);
+// Numbers not filled in yet show as placeholders ("—", "Coming soon").
+const metrics = project.data.metrics.map(displayMetric);
+
+// Until the write-up exists, say so instead of showing an empty page.
+const writeUpPending = !showPlaceholders && !hasWrittenBody(project.body);
 const { Content } = await render(project);
 ---
 
@@ -141,9 +142,15 @@ const { Content } = await render(project);
           )
         }
 
-        <Prose>
-          <Content />
-        </Prose>
+        {
+          writeUpPending ? (
+            <p class="pending">Full write-up coming soon.</p>
+          ) : (
+            <Prose>
+              <Content />
+            </Prose>
+          )
+        }
       </div>
     </div>
   </article>
@@ -212,6 +219,16 @@ const { Content } = await render(project);
     width: 100%;
     height: auto;
     border-radius: var(--radius);
+  }
+
+  .pending {
+    max-width: var(--content-width);
+    padding: var(--space-4) 0;
+    border-top: 1px dashed var(--color-border-strong);
+    border-bottom: 1px dashed var(--color-border-strong);
+    color: var(--color-text-muted);
+    font-family: var(--font-serif);
+    font-size: var(--text-md);
   }
 
   .links {

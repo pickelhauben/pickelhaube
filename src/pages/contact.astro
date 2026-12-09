@@ -26,6 +26,14 @@ const elsewhere = [
   />
 
   {
+    !hasEmail && elsewhere.length === 0 && (
+      <Section label="Email" id="email">
+        <p class="pending">Contact details coming soon.</p>
+      </Section>
+    )
+  }
+
+  {
     (hasEmail || showPlaceholders) && (
       <Section label="Email" id="email">
         <p class="email">
@@ -148,6 +156,12 @@ const elsewhere = [
   .elsewhere {
     display: grid;
     gap: var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--text-md);
+  }
+
+  .pending {
+    color: var(--color-text-muted);
     font-family: var(--font-serif);
     font-size: var(--text-md);
   }
