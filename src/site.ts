@@ -9,12 +9,12 @@ export const site = {
   title: 'Lawrence Zhang',
   description:
     'Economics and photography student at the University of Arizona. I build institutions that help people grow.',
-  // TODO(Lawrence): choose a personal email that will outlast the university address.
-  email: '[[TODO: personal email]]',
-  // TODO(Lawrence): add the full profile URLs, e.g. 'https://www.linkedin.com/in/your-handle'.
-  // While these are empty, the links are left out (the dev server shows a [[TODO]] note on /contact).
-  linkedin: '',
-  github: '',
+  // From Lawrence's email signature (21 Dec 2026). University address for now;
+  // swap in a personal address before graduation so the link keeps working.
+  email: 'junkezhang@arizona.edu',
+  // Leave a link empty ('') to hide it everywhere on the site.
+  linkedin: 'https://www.linkedin.com/in/lawrence-zhang04',
+  github: 'https://github.com/pickelhauben',
 };
 
 /** False while the email is still a `[[TODO]]` placeholder, so pages can skip the mailto link. */
