@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const root = 'dist';
+const root = process.argv[2] ?? 'dist';
 const textFile = /\.(html|xml|txt|json|webmanifest)$/;
 const problems = [];
 
@@ -30,4 +30,4 @@ if (problems.length > 0) {
   console.error('\nFill them in, or mark the page draft, before deploying.\n');
   process.exit(1);
 }
-console.log('✓ No [[TODO]] placeholders in dist/');
+console.log('✓ No [[TODO]] placeholders in ' + root);
