@@ -51,6 +51,6 @@ const pages: Record<string,string>={
  ${next('Economist','What I study outside the studio')}`
 };
 const css=import.meta.glob<string>('../depth.css',{query:'?raw',import:'default',eager:true})['../depth.css'];
-const output=shell.replace('</head>','<style>'+css+'</style></head>').replace(/<article class="side"[\s\S]*?<\/article>/,'<article class="depth">'+pages[side]+'</article>');
+const output=shell.replace('</head>','<style>'+css+'</style></head>').replace(/<article class="side"[\s\S]*?<\/article>/,'<article class="depth"><a class="back" href="../index.html#explore">← Back to all four sides</a>'+pages[side]+'</article>');
 ---
 <Fragment set:html={output}/>
