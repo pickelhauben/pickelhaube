@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 860">
+ <defs>
+  <linearGradient id="light" x2=".8" y2=".6">
+   <stop stop-color="#ffdb99"/><stop offset="1" stop-color="#ae4c29"/>
+  </linearGradient>
+  <linearGradient id="shade" x2=".2" y2="1">
+   <stop stop-color="#351e1a"/><stop offset="1" stop-color="#853e29"/>
+  </linearGradient>
+  <path id="vault" fill-rule="evenodd" d="M-100-100H900V960H-100Z M130 960V414a270 270 0 0 1 540 0v546Z"/>
+  <g id="arch"><use href="#vault" fill="url(#shade)" transform="translate(74 25)"/><use href="#vault" fill="url(#light)"/></g>
+ </defs>
+ <rect width="800" height="860" fill="#82ada5"/>
+ <circle cx="546" cy="411" r="42" fill="#ffefc2"/>
+ <path d="M0 470L800 440V860H0Z" fill="#d48959"/>
+ <use href="#arch" transform="translate(396 269) scale(.36)"/>
+ <use href="#arch" transform="translate(242 161) scale(.61)"/>
+ <use href="#arch"/>
+ <path d="M0 0H633L0 535Z" fill="#582222" opacity=".24"/>
+</svg>
