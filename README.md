@@ -126,6 +126,8 @@ Never put on the site: phone number, home address, GPA, student ID.
 
 The site is fully static. Vercel builds it on every push.
 
+**The live site is built from `review/`**, not from `src/pages/`. `vercel.json` runs `npm run build:review` and serves `review/dist`. That command builds the pages, then `review/finish.mjs` makes links absolute and writes the link-preview images, sitemap and robots.txt; it fails if a link points to a missing file. The homepage and most pages are plain HTML in `review/public/`; the four side pages are in `review/src/pages/[side].astro`. Addresses from the earlier site redirect in `vercel.json`. To go back to the earlier site, remove `buildCommand`, `outputDirectory` and `redirects` from `vercel.json`.
+
 ### One-time setup
 
 1. **Push the repo to GitHub.** Create an empty public repository (for example `lawrence-zhang-site`), then:
