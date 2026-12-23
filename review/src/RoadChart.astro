@@ -1,0 +1,38 @@
+---
+// Table 1 of the Michigan paper, millions of dollars, not adjusted for prices.
+const spent=[24.4,24.6,25,25.5,22.8,15.3,15.3,31.2,18.5,14.9,15,20.5];
+const tax=[23.8,23.8,24.7,23.2,22.1,23.8,26.3,29.9,33.3,31.6,34.6,37.8];
+const x=(i:number)=>34+i*38, y=(v:number)=>268-v*6;
+const line=(d:number[])=>d.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join('');
+---
+<figure class="chart">
+<figcaption id="road-title">Michigan’s road money, 1929–1940, in millions of dollars at the time</figcaption>
+<p class="key"><span><i class="spent"></i>Construction spending</span><span><i class="tax"></i>Estimated gas tax revenue</span></p>
+<svg viewBox="0 0 480 300" role="img" aria-labelledby="road-title" aria-describedby="road-note">
+{[0,10,20,30,40].map(v=><g><line class="grid" x1="34" x2="456" y1={y(v)} y2={y(v)}/><text x="28" y={y(v)+4} text-anchor="end">{v}</text></g>)}
+{[0,3,7,11].map(i=><text x={x(i)} y="292" text-anchor="middle">{1929+i}</text>)}
+<path class="tax" d={line(tax)}/><path class="spent" d={line(spent)}/>
+{spent.map((v,i)=><g class="year"><rect x={x(i)-19} y="20" width="38" height="250"/><circle class="tax" cx={x(i)} cy={y(tax[i])} r="4"/><circle class="spent" cx={x(i)} cy={y(v)} r="4"/><title>{`${1929+i}: spent $${v}M, gas tax about $${tax[i]}M`}</title></g>)}
+</svg>
+<p id="road-note">Construction held near $25 million until 1932, fell to $15.3 million by 1934 and peaked at $31.2 million in 1936. Estimated gas tax revenue dipped to $22.1 million in 1933, then rose to $37.8 million.</p>
+<details><summary>See the numbers</summary><table><thead><tr><th scope="col">Year</th><th scope="col">Construction</th><th scope="col">Gas tax (est.)</th></tr></thead><tbody>{spent.map((v,i)=><tr><th scope="row">{1929+i}</th><td>{v.toFixed(1)}</td><td>{tax[i].toFixed(1)}</td></tr>)}</tbody></table></details>
+</figure>
+<style>
+.chart{margin:0 0 48px;--spent:#c9733a;--tax:#3f8fd0}
+figcaption{font:500 20px/1.35 var(--font-serif)}
+.key{display:flex;flex-wrap:wrap;gap:0 24px;margin:8px 0;font-size:14px}
+.key i{display:inline-block;width:20px;height:3px;margin-right:8px;vertical-align:middle}
+i.spent{background:var(--spent)}i.tax{background:var(--tax)}
+svg{width:100%;overflow:visible}
+text{font:500 11px var(--font-sans);fill:var(--color-text-muted)}
+.grid{stroke:var(--color-border);stroke-width:1;opacity:.5}
+path{fill:none;stroke-width:2;stroke-linejoin:round}
+path.spent{stroke:var(--spent)}path.tax{stroke:var(--tax)}
+circle{stroke:var(--color-bg);stroke-width:2}circle.spent{fill:var(--spent)}circle.tax{fill:var(--tax)}
+rect{fill:transparent}.year:hover rect{fill:#ffffff12}
+#road-note{font-size:14px;color:var(--color-text-muted);margin:8px 0 0}
+summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-size:14px}summary:before{content:"+";color:var(--color-accent);margin-right:8px}details[open] summary:before{content:"−"}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 0;border-top:1px solid var(--color-border);text-align:right;font-weight:500}th:first-child{text-align:left}
+@media(width<=800px){text{font-size:20px}}
+</style>

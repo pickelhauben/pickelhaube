@@ -1,5 +1,5 @@
 .depth{max-width:1240px;margin:auto;overflow-wrap:anywhere}
-.depth h1,.depth small,.depth aside{font:500 14px/1.5 var(--font-sans);color:var(--color-text-muted)}
+.depth h1,.depth small{font:500 14px/1.5 var(--font-sans);color:var(--color-text-muted)}
 .depth h1{letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent);margin-bottom:16px}
 .depth h2,.depth h3,.depth dt{font:500 clamp(40px,6vw,88px)/1.03 var(--font-serif);letter-spacing:-.05em;text-wrap:balance}
 .depth h2{max-width:24ch}
@@ -15,9 +15,20 @@
 .depth dd{margin:0;font:500 16px/1.45 var(--font-sans)}
 .depth a{display:flex;align-items:center;min-height:48px;line-height:1.45}
 .depth .back{width:fit-content;margin-bottom:16px;font:500 16px var(--font-sans)}
-.depth aside{border-top:1px solid var(--color-border);padding-top:24px}
-.depth aside a{font-size:18px}
 .depth figure{margin:0 0 64px;scroll-margin-top:16px}
 .depth figure img{max-height:82svh}
 .depth figcaption{display:flex;justify-content:space-between;align-items:center}
 @media(max-width:800px){.depth section{display:block;padding:32px 0}.depth section div+div{margin-top:24px}.depth header{margin-bottom:24px}.depth figure{margin-bottom:32px}}
+.depth ul{padding-left:1.2em;margin-bottom:16px}
+.depth li{max-width:56ch;margin-bottom:8px;line-height:1.65}
+.depth .journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-top:32px;border-top:1px solid var(--color-border)}
+.depth .journey>*{display:block;color:var(--color-text);text-decoration:none}
+.depth .journey img{aspect-ratio:4/3;max-height:none;object-fit:cover}
+.depth .journey b{display:block;font:500 24px/1.2 var(--font-serif)}
+.depth .journey small{display:block;margin-top:4px}
+.depth .journey a:is(:hover,:focus-visible) b{color:var(--color-accent);text-decoration:underline;text-underline-offset:5px}
+.depth .journey span b{color:var(--color-accent)}
+.depth .journey span img{opacity:.45}
+@media(max-width:800px){.depth .journey{grid-template-columns:1fr 1fr;gap:24px 16px}}
+/* Following a side carries its picture into the next page. */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(*){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}}

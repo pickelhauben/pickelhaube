@@ -1,0 +1,29 @@
+---
+import Shell from '../../Shell.astro';
+import RoadChart from '../../RoadChart.astro';
+import {studies} from '../../work';
+export function getStaticPaths(){
+ return studies.map((study,i)=>({params:{slug:study.slug},props:{study,prev:studies[i-1],next:studies[i+1]}}));
+}
+const {study:s,prev,next}=Astro.props;
+const {Content}=s;
+const facts=[['Role',s.role],['With',s.org],['Dates',s.dates],['Status',s.status]];
+---
+<Shell title={s.title} description={s.summary} path={'/work/'+s.slug}>
+<article><header class="page-header"><p class="label"><a href="/work/index.html">Projects</a>　 /　 <a href={`/${s.side.toLowerCase()}/index.html`}>{s.side}</a></p><h1>{s.title}</h1><p class="lede">{s.summary}</p></header>
+{s.metric&&<ul class="metrics" aria-label="Key numbers"><li class="metric"><span class="metric__value">{s.metric[0]}</span><span class="metric__label">{s.metric[1]}</span></li></ul>}
+<div class="rail"><aside class="facts" aria-label="Project details"><dl>{facts.map(([k,v])=><div><dt class="label">{k}</dt><dd>{v}</dd></div>)}{s.link&&<div><dt class="label">Link</dt><dd><a href={s.link}>{s.link.replace(/^https:\/\/([^/]+).*/,'$1')} ↗</a></dd></div>}</dl></aside>
+<div class="project-body"><div class="prose study-text">{s.chart&&<RoadChart/>}<Content/></div></div></div></article>
+<nav class="pager" aria-label="More projects">{prev?<a class="pager__link" href={`/work/${prev.slug}/index.html`}><span class="label">Previous</span><span class="pager__title">{prev.title}</span></a>:<span/>}{next&&<a class="pager__link pager__link--next" href={`/work/${next.slug}/index.html`}><span class="label">Next</span><span class="pager__title">{next.title}</span></a>}</nav>
+</Shell>
+<style is:global>
+body main .page-header h1{font-size:clamp(40px,6vw,88px);max-width:18ch}
+.study-text h2{margin-top:48px}
+.study-text h2#sources,.study-text h2#sources~*{font:500 14px/1.6 var(--font-sans);letter-spacing:0;color:var(--color-text-muted)}
+.study-text h2#sources{padding-top:24px;border-top:1px solid var(--color-border)}
+.study-text ul{margin-bottom:16px}
+.page-header .label a,.facts dd a{display:inline-flex;align-items:center;min-height:44px}
+main .label{font-size:14px}
+.pager a{min-width:0}.pager__link--next{text-align:right}
+@media(width<=800px){.pager a.pager__link{flex-direction:column;align-items:flex-start;gap:0;flex:1}.pager a.pager__link--next{align-items:flex-end}}
+</style>
