@@ -20,10 +20,12 @@ const about:Record<string,string>={
  person:'Lawrence Zhang on growing up between China and the United States, choosing a name, and the questions behind the work.',
  photographer:'Desert, three photographs by Lawrence Zhang, with notes on the order they are in.',
 };
+// Where each picture's subject sits, so the tall crop keeps it in frame.
+const focus:Record<string,string>={economist:'48% 70%',builder:'56% 46%',person:'23% 64%',photographer:'50% 54%'};
 const cap=(s:string)=>s[0].toUpperCase()+s.slice(1);
 const journey=`<nav class="journey" aria-label="Four sides">${Object.entries(sides).map(([name,[img,line]])=>name===side
- ?`<span aria-current="page"><img src="../${img}" alt=""><b>${cap(name)}</b><small>You are here</small></span>`
- :`<a href="../${name}/index.html"><img loading="lazy" src="../${img}" alt="" style="view-transition-name:${name}"><b>${cap(name)}</b><small>${line}</small></a>`).join('')}</nav>`;
+ ?`<span aria-current="page"><img src="../${img}" alt="" style="object-position:${focus[name]}"><span class="glass"><b>${cap(name)}</b><small>You are here</small></span></span>`
+ :`<a href="../${name}/index.html"><img loading="lazy" src="../${img}" alt="" style="view-transition-name:${name};object-position:${focus[name]}"><span class="glass"><b>${cap(name)}</b><small>${line}</small></span></a>`).join('')}</nav>`;
 const hero=(i:number,alt:string)=>`<img style="view-transition-name:${side}" src="../desert/${i}-960.webp" srcset="../desert/${i}-960.webp 960w, ../desert/${i}-2048.webp ${i===3?1602:2048}w" sizes="(max-width:800px) 100vw, 50vw" alt="${alt}">`;
 const study=(slug:string,label='Read the case study')=>link(label,'work/'+slug+'/index.html');
 const pages: Record<string,string>={
