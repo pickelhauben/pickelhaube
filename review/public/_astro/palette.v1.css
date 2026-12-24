@@ -34,10 +34,10 @@ html .home #film-notes#film-notes,.home #film-notes#film-notes{--color-text:var(
  background:linear-gradient(180deg,var(--paper-1),var(--paper-2));color:var(--paper-ink);padding-block:16px}
 .home .endpaper{border-top:2px solid var(--plum)}
 
-/* Wordmark: a placeholder for the approved gold signature. Not a signature specimen. */
+/* Wordmark: the approved decorative gold lettering, cut from its still. It is artwork, not a signing signature. */
 .mast>a.sign:first-child{margin-right:auto;min-height:48px}
-.sign img{display:block;height:44px;width:auto}
-@media(max-width:600px){.sign img{height:34px}}
+.sign img{display:block;width:240px;height:auto}
+@media(max-width:600px){.sign img{width:210px}}
 
 /* Script titles, restrained: only short H1s. Body, navigation and long titles stay as they were. */
 @font-face{font-family:Parisienne;font-weight:400;font-display:swap;src:url(Parisienne-latin.woff2) format("woff2")}
