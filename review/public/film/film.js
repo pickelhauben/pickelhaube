@@ -15,10 +15,10 @@
   const SEEN = 'film-seen';
   // When the arrow is in each side, in seconds.
   const CHAPTERS = [
-    [2.4, 5.4, 'economist', '01 Economist', 'Michigan’s roads in the 1930s'],
-    [5.6, 7.9, 'photographer', '02 Photographer', 'Desert, in three photographs'],
-    [8.1, 11.4, 'builder', '03 Builder', 'A student association and PhaPhor'],
-    [11.8, 14.2, 'person', '04 Person', 'How I chose my name'],
+    [3.3, 6.3, 'economist', '01 Economist', 'Michigan’s roads in the 1930s'],
+    [6.5, 8.8, 'photographer', '02 Photographer', 'Desert, in three photographs'],
+    [9, 12.3, 'builder', '03 Builder', 'A student association and PhaPhor'],
+    [12.7, 15.1, 'person', '04 Person', 'How I chose my name'],
   ];
 
   const canvas = $('.space');

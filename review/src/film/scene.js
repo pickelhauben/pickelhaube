@@ -11,20 +11,22 @@
 import * as THREE from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { V, clamp, span, smooth, ease, lerp, track, texture, flat, board } from './kit.js';
-import { createBow, createArrow, MID } from './bow.js';
+import { createBow, createArrow, MID, FULL, REST } from './bow.js';
+import { surroundings } from './textures.js';
 import { createSides } from './sides.js';
 import { GONG, CHANG, STROKES } from './glyphs.js';
 
-export const END = 19.8;
-// The film's clock to the story's: Builder and Person get longer, the ending less.
+export const END = 20.7;
+// The film's clock to the story's: the draw, Builder and Person get longer.
 const pace = track([
-  [-1, -1],
+  [-1, -0.6],
   [0, 0],
-  [7.4, 7.4],
-  [11.6, 11],
-  [14.4, 13.4],
-  [19.8, 19.4],
-  [21, 20.6],
+  [2.2, 1.3],
+  [8.3, 7.4],
+  [12.5, 11],
+  [15.3, 13.4],
+  [20.7, 19.4],
+  [22, 20.7],
 ]);
 const FAR = -505; // where the bow is waiting
 const LOOSE = 1.3;
@@ -257,8 +259,9 @@ export async function createScene(canvas) {
   streaks.frustumCulled = false;
   scene.add(streaks);
 
-  const bow = createBow();
-  const arrow = createArrow();
+  const env = surroundings(renderer);
+  const bow = createBow(env);
+  const arrow = createArrow(env);
   scene.add(bow.group, arrow.group);
   const sides = createSides(loadMap);
   scene.add(...sides.groups);
@@ -404,8 +407,16 @@ export async function createScene(canvas) {
   function eye(t) {
     // 1. Beside the bow with a long lens: the classic picture of an archer's bow.
     const fov = 18;
-    const d = distance(tall ? 9.5 : 13, 10, fov) * lerp(1.14, 1, ease(t, 0, LOOSE));
-    const side = { pos: V(d, 0.3, 0.2), look: V(0, 0, tall ? 0.2 : -0.4), fov };
+    const d = distance(tall ? 9.5 : 13, 10, fov);
+    const round = ease(t, 0, LOOSE + 0.35);
+    const yaw = lerp(0.92, 0.04, round); // from the archer's shoulder to side on
+    const far = d * lerp(tall ? 0.56 : 0.5, 1, round);
+    const look = V(0, lerp(1.25, 0, round), lerp(0.7, tall ? 0.2 : -0.4, round));
+    const side = {
+      pos: look.clone().add(V(Math.cos(yaw) * far, lerp(1.6, 0.3, round), Math.sin(yaw) * far)),
+      look,
+      fov,
+    };
     // 2. Behind the arrow.
     const a = arrow.group.position;
     const chase = {
@@ -435,21 +446,25 @@ export async function createScene(canvas) {
   const point = (tail) => arrow.group.quaternion.setFromUnitVectors(forward, tail.normalize());
 
   function drawArrow(t, nock) {
+    const tau = t - LOOSE;
     arrow.group.visible = true;
     arrow.group.scale.setScalar(1);
-    arrow.body.rotation.z = Math.max(0, t - LOOSE) * 9; // it spins as it flies
+    arrow.body.rotation.z = Math.max(0, tau) * 9; // it spins as it flies
     arrow.trailMaterial.opacity = 0;
-    if (t < LOOSE) {
-      arrow.group.position.set(0, 0, nock.z - 6);
+    arrow.flex(tau > 0 && tau < 1.6 ? 0.2 * Math.exp(-tau / 0.4) * Math.sin(tau * 30) : 0);
+    if (tau <= 0) {
+      arrow.group.position.set(0.25, 0, nock - 6); // beside the grip, not through it
       arrow.group.quaternion.identity();
       return;
     }
     if (t < 14.8) {
-      const z = flight(t);
+      // The string throws it forward; then it is on its own.
+      const z = tau < 0.09 ? stringAt(tau) - 6 : Math.min(flight(t), REST - 6 - 30 * (tau - 0.09));
       const here = path(z);
       const onPath = ease(t, LOOSE, 2.6);
       here.x *= onPath;
       here.y *= onPath;
+      here.x += 0.25 * (1 - onPath);
       // Past the waiting bow it climbs away.
       here.y += ease(t, 13.3, 14.6) * 9;
       here.x += ease(t, 13.3, 14.6) * 6;
@@ -481,34 +496,36 @@ export async function createScene(canvas) {
     arrow.group.visible = arrive > 0 && leave < 1;
   }
 
-  function drawBow(t) {
-    let draw = 0;
-    if (t < LOOSE) draw = ease(t, 0.25, LOOSE - 0.15);
-    else if (t < 2.2) draw = -0.2 * Math.exp(-(t - LOOSE) * 9) * Math.sin((t - LOOSE) * 40);
-    const bent = Math.max(0, draw);
-    bow.shape(bent);
-    const nock = V(0, 0, lerp(bow.restZ, 4.2, bent) + Math.min(0, draw) * 2.5);
-    bow.setString(bent, nock);
+  /** Where the string holds the arrow in the instant after the loose. */
+  const stringAt = (tau) => lerp(FULL, REST, clamp(tau / 0.09) ** 2);
 
+  function drawBow(t) {
+    const tau = t - LOOSE;
     // While the eye is elsewhere, the same bow moves to the far end of the flight.
     const waiting = t > 3.2;
-    bow.group.position.set(0, 0, waiting ? FAR : 0);
-    const turn = ease(t, 13.9, 15.8);
-    bow.group.rotation.y = waiting ? (-Math.PI / 2) * (1 - turn) : 0;
-    // Head on, it can be pressed flat unseen, to sit exactly on the character.
-    bow.group.scale.z = waiting ? lerp(1, 0.04, ease(t, 15.4, 15.85)) : 1;
-    bow.stringMaterial.opacity = 1 - ease(t, 13.6, 14);
-    bow.string.visible = bow.stringMaterial.opacity > 0;
+    const turn = ease(t, 13.9, 15.7);
 
-    // Lacquer turns to ivory ink as the character comes round.
-    const inked = ease(t, 14.6, 15.75);
-    bow.lacquer.color.set(0x9c3318).lerp(new THREE.Color(0xf4ecda), inked);
-    bow.lacquer.emissive.set(0x2a0a02).lerp(new THREE.Color(0xb9b09a).multiplyScalar(0.8), inked);
-    bow.lacquer.metalness = 0.25 * (1 - inked);
-    bow.lacquer.opacity = 1 - ease(t, 15.9, 16.2);
-    bow.limb.visible = bow.lacquer.opacity > 0;
-    bow.gold.opacity = 1 - ease(t, 13.95, 14.55);
-    bow.grip.visible = bow.gold.opacity > 0;
+    let nock = REST;
+    if (tau <= 0) {
+      // A steady draw, with the strain showing as it nears the ear.
+      const pulled = ease(t, 0.15, LOOSE - 0.14);
+      nock = lerp(REST, FULL, pulled) + Math.sin(t * 61) * 0.012 * pulled ** 4;
+    } else if (tau < 0.09) nock = stringAt(tau);
+    const released = tau >= 0.09 || waiting;
+    bow.pose({ nock: released ? null : nock, tau: waiting ? 9 : tau - 0.09, turned: turn });
+    bow.scatter(waiting ? -1 : tau);
+
+    // The bow hand gives: the top of the bow tips toward the mark.
+    const give = !waiting && tau > 0 ? Math.exp(-tau / 0.4) * Math.sin(tau * 7.5) : 0;
+    bow.group.position.set(0, 0, waiting ? FAR : -0.25 * give);
+    bow.group.rotation.set(-0.3 * give, waiting ? (-Math.PI / 2 + 0.36) * (1 - turn) : 0, 0);
+
+    bow.show({
+      strings: 1 - ease(t, 13.6, 14),
+      fittings: 1 - ease(t, 13.95, 14.5),
+      body: 1 - ease(t, 15.9, 16.2),
+      inked: ease(t, 14.6, 15.75),
+    });
     return nock;
   }
 
