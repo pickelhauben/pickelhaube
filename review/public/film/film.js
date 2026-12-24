@@ -1,14 +1,14 @@
 /*
-  The opening film: two names.
+  The opening film: two names, one stage.
 
-  West: a match is blown out, the sun comes up over a desert, and "Lawrence"
-  flips through the same name in other languages.
-  East: the family name 張, from a bow (弓) through two old scripts to the
-  character written today, then the given name 郡科.
+  A bow is drawn in the dark. The arrow flies, the desert comes up (the cut from
+  Lawrence of Arabia, with an arrow for the match) and the shot lands on the name:
+  each arrow changes "Lawrence". The bow is the left half of 張. At the end it
+  turns into 弓, the arrow writes 長, and the two names settle together.
 
-  Everything on screen is drawn by one function, render(t), from the time t in
-  milliseconds. That makes pausing, skipping and testing simple: any moment can
-  be drawn on its own. The film plays once per visit; "Replay film" plays it again.
+  Everything is drawn by one function, render(t), from the time t in
+  milliseconds, so any moment can be drawn on its own. The film plays once per
+  visit; "Replay film" plays it again.
 */
 (() => {
   const film = document.querySelector('.film');
@@ -17,6 +17,7 @@
 
   const END = 12000; // length of the film
   const SEEN = 'film-seen';
+  const FLIGHT = 240; // how long an arrow takes to arrive
 
   // ---- Small maths helpers ------------------------------------------------
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -25,36 +26,74 @@
   const smooth = (x) => x * x * (3 - 2 * x);
   const lerp = (a, b, x) => a + (b - a) * x;
   /** Fades in over `fade` ms from `from`, and out again ending at `to`. */
-  const during = (t, from, to, fade = 250) =>
+  const during = (t, from, to, fade = 200) =>
     Math.min(span(t, from, from + fade), 1 - span(t, to - fade, to));
 
-  // ---- The names ----------------------------------------------------------
-  // [start time, name, note shown under it]
-  const NAMES = [
-    [0, 'Lawrence', 'my name in English'],
-    [2500, 'Laurence', 'English, another spelling'],
-    [2840, 'Laurens', 'Dutch'],
-    [3180, 'Laurent', 'French'],
-    [3520, 'Lorenz', 'German'],
-    [3860, 'Laurenz', 'German, another spelling'],
-    [4200, 'Lars', 'Scandinavian'],
-    [4540, 'Lauri', 'Finnish'],
-    [4880, 'Llorenç', 'Catalan'],
-    [5220, 'Lourenço', 'Portuguese'],
-    [5560, 'Lavrentios', 'Greek'],
-    [5900, 'Lőrinc', 'Hungarian'],
-    [6240, 'Wawrzyniec', 'Polish'],
-    // The three that are personal stay longer.
-    [6600, 'Laurentius', 'Latin. Sometimes I go by it'],
-    [7500, 'Lorenzo', 'some friends call me this'],
-    [8400, 'Lawrencio', 'my own invention'],
-    [9400, 'Lawrence', 'my name in English'],
+  // ---- The story ----------------------------------------------------------
+  // Each shot: when the draw starts, and when the arrow is loosed.
+  const SHOTS = [
+    [150, 1200],
+    [1700, 2100],
+    [4800, 5150],
+    [5600, 5950],
+    [6400, 6750],
+    [7200, 7600],
   ];
-  const TILES = Math.max(...NAMES.map(([, name]) => name.length));
+  const hit = (i) => SHOTS[i][1] + FLIGHT;
 
+  // [start time, name, struck by an arrow?]
+  const ELSEWHERE = [
+    'Laurence',
+    'Laurens',
+    'Laurent',
+    'Lorenz',
+    'Laurenz',
+    'Lars',
+    'Lauri',
+    'Llorenç',
+    'Lourenço',
+    'Lavrentios',
+    'Lőrinc',
+    'Wawrzyniec',
+  ];
+  const NAMES = [
+    [hit(0), 'Lawrence', true],
+    ...ELSEWHERE.map((name, i) => [hit(1) + i * 200, name, i === 0]),
+    [hit(2), 'Laurentius', true],
+    [hit(3), 'Lorenzo', true],
+    [hit(4), 'Lawrencio', true],
+    [hit(5), 'Lawrence', true],
+  ];
+
+  // ---- The parts on the stage ---------------------------------------------
+  const stage = $('.film-stage');
+  const night = $('.night');
+  const painting = $('.painting');
+  const photo = $('.photo');
+  const action = $('.action');
+  const desert = $('.desert');
   const board = $('.board');
-  const nameNote = $('.west .note');
-  const tiles = Array.from({ length: TILES }, () => {
+  const shade = $('.shade');
+  const archer = $('#archer');
+  const limb = $('#limb');
+  const limbInk = $('#limb-ink');
+  const flecks = $('#limb-flecks');
+  const string = $('#string');
+  const arrow = $('#arrow');
+  const trail = $('#trail');
+  const burst = $('#burst');
+  const family = $('#family');
+  const gong = $('#gong');
+  const chang = $('#chang');
+  const given = $('#given');
+  const written = $('#written');
+  const seal = $('#seal');
+  const clerk = $('#clerk');
+  const sealLines = seal.querySelectorAll('path');
+  const clerkLines = clerk.querySelectorAll('path');
+  const strokes = [...film.querySelectorAll('#writing path')];
+
+  const tiles = Array.from({ length: Math.max(...NAMES.map(([, n]) => n.length)) }, () => {
     const tile = document.createElement('span');
     tile.className = 'tile';
     tile.innerHTML =
@@ -65,37 +104,301 @@
     return { tile, top: top.firstChild, bottom: bottom.firstChild, falling, landing };
   });
 
-  /** Size the letters so the current name fits its half. */
-  let fitted = '';
-  function fit(word) {
-    const panel = board.parentElement;
-    const key = word.length + ':' + panel.clientWidth + ':' + panel.clientHeight;
-    if (key === fitted) return;
-    fitted = key;
-    const size = Math.min((panel.clientWidth * 0.92) / word.length, panel.clientHeight * 0.13, 92);
-    board.style.fontSize = size + 'px';
-    panel.style.setProperty('--flap', size + 'px');
+  // ---- Where things stand, for this screen --------------------------------
+  // Wide screens: the name on the left, the bow on the right, arrows fly left.
+  // Tall screens: the name above, the bow below, arrows fly up.
+  let G = null;
+  function layout() {
+    const W = stage.clientWidth;
+    const H = stage.clientHeight;
+    const tall = H > W * 1.1;
+    film.classList.toggle('tall', tall);
+    action.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const bowSize = tall ? Math.min(W * 0.78, H * 0.4) : Math.min(H * 0.68, W * 0.38);
+    const E = tall ? Math.min((W * 0.8) / 3, H * 0.14) : Math.min(H * 0.2, (W * 0.6) / 3);
+    G = {
+      W,
+      H,
+      tall,
+      k: bowSize / 504,
+      bow: tall ? [W * 0.5, H * 0.7] : [W * 0.76, H * 0.5],
+      name: tall ? [W * 0.5, H * 0.24] : [W * 0.29, H * 0.5],
+      nameWidth: tall ? W * 0.92 : W * 0.45,
+      nameSize: tall ? Math.min(H * 0.08, 80) : Math.min(H * 0.13, 92),
+      // The finished title: the name above, 張郡科 below it.
+      endName: [W * 0.5, H * (tall ? 0.38 : 0.36)],
+      endSize: tall ? Math.min((W * 0.92) / 8, 62) : Math.min(H * 0.14, (W * 0.8) / 8, 100),
+      E,
+      // Big 張, standing where the bow was; then small, under the name.
+      big: place(tall ? [W * 0.5, H * 0.7] : [W * 0.76, H * 0.5], bowSize * 0.95),
+      small: { s: E / 1000, x: W / 2 - E * 1.52, y: H * (tall ? 0.56 : 0.66) - (E / 1000) * 530 },
+    };
+    shade.style.width = shade.style.height = bowSize * 1.5 + 'px';
+    for (const [el, w, h] of [
+      [seal, 0.7, 0.9],
+      [clerk, 0.9, 0.7],
+    ]) {
+      el.setAttribute('x', G.bow[0] - (bowSize * w) / 2);
+      el.setAttribute('y', G.bow[1] - (bowSize * h) / 2);
+      el.setAttribute('width', bowSize * w);
+      el.setAttribute('height', bowSize * h);
+    }
+  }
+  /** Put the character 張, drawn in a 1000 unit square, at a point and size. */
+  function place([cx, cy], size) {
+    const s = size / 900;
+    return { s, x: cx - s * 550, y: cy - s * 530 };
   }
 
-  function drawNames(t) {
+  // ---- The bow and the arrow ----------------------------------------------
+  // The bow is worked out from its centre line: a grip, two limbs that bend as
+  // the string is drawn, and two ears that curl forward, like a Qing bow.
+  const bezier = (p0, p1, p2, p3, u) => {
+    const v = 1 - u;
+    return [0, 1].map(
+      (i) => v * v * v * p0[i] + 3 * v * v * u * p1[i] + 3 * v * u * u * p2[i] + u * u * u * p3[i],
+    );
+  };
+  /** A point on the upper limb. u runs from the grip (0) to the tip (1). */
+  function upper(u, draw) {
+    const p =
+      u < 0.74
+        ? bezier([0, 0], [0, -84], [26, -150], [96, -204], u / 0.74)
+        : bezier([96, -204], [124, -226], [108, -246], [72, -256], (u - 0.74) / 0.26);
+    return [p[0] * (1 + 0.5 * draw), p[1] * (1 - 0.07 * draw)];
+  }
+  const HALF = 100;
+  /** 400 points round the outline, in the bow's own coordinates. */
+  function outline(draw) {
+    const spine = [];
+    for (let i = 0; i < HALF * 2; i++) {
+      const v = (i / (HALF * 2 - 1)) * 2 - 1; // -1 top tip, 0 grip, 1 bottom tip
+      const u = Math.abs(v);
+      const [x, y] = upper(u, draw);
+      const width = 8 + 17 * (1 - u) + (u < 0.1 ? 7 : 0);
+      spine.push([x, v < 0 ? y : -y, width / 2]);
+    }
+    const side = (sign) =>
+      spine.map(([x, y, half], i) => {
+        const a = spine[Math.max(0, i - 1)];
+        const b = spine[Math.min(spine.length - 1, i + 1)];
+        const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        return [
+          x - (sign * half * (b[1] - a[1])) / length,
+          y + (sign * half * (b[0] - a[0])) / length,
+        ];
+      });
+    return side(1).concat(side(-1).reverse());
+  }
+  /** From the bow's coordinates to the stage. angle 90 turns it to shoot upward. */
+  function toStage([x, y], angle) {
+    const r = (angle * Math.PI) / 180;
+    return [
+      G.bow[0] + G.k * (x * Math.cos(r) - y * Math.sin(r)),
+      G.bow[1] + G.k * (x * Math.sin(r) + y * Math.cos(r)),
+    ];
+  }
+  const path = (points) =>
+    'M' + points.map(([x, y]) => x.toFixed(1) + ',' + y.toFixed(1)).join('L') + 'Z';
+
+  // Which point of 弓 each point of the bow moves to. Worked out once.
+  let letter = null;
+  function measure() {
+    const length = written.getTotalLength();
+    const to = Array.from({ length: 400 }, (_, i) => written.getPointAtLength((length * i) / 400));
+    const pick = (test) => to.reduce((best, p, i) => (test(p, to[best]) ? i : best), 0);
+    const top = pick((p, b) => p.x < 145 && p.y > b.y);
+    const tip = pick((p, b) => p.x < 130 && p.y < b.y);
+    const side = (tip - top + 400) % 400;
+    letter = to.map((_, i) => {
+      const offset = i < 200 ? (side * i) / 200 : side + ((400 - side) * (i - 200)) / 200;
+      const p = to[(top + Math.round(offset)) % 400];
+      return [p.x, 875 - p.y]; // the font counts upwards
+    });
+  }
+
+  /** The arrow, placed by its point. angle 0 points left, 90 points up. */
+  function setArrow([x, y], angle, scale, opacity, tail = 0) {
+    arrow.style.opacity = opacity;
+    if (!opacity) return;
+    arrow.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${scale})`);
+    trail.setAttribute('width', tail / scale);
+    trail.style.opacity = tail ? 1 : 0;
+  }
+
+  /** The point an arrow strikes: the near edge of the name. */
+  function target(word) {
+    const size = nameSize(word, 0);
+    return G.tall
+      ? [G.name[0], G.name[1] + size * 0.62]
+      : [G.name[0] + word.length * size * 0.49, G.name[1]];
+  }
+
+  let bowShape = '';
+  function drawArcher(t) {
+    const shot = SHOTS.findLastIndex(([start]) => t >= start - 150);
+    const [start, loose] = SHOTS[Math.max(0, shot)];
+    const after = t - loose;
+    let draw = 0;
+    if (t < loose) draw = smooth(span(t, start, loose - 120));
+    else if (after < 400) draw = -0.28 * Math.exp(-after / 90) * Math.sin(after / 24);
+
+    // Tall screens: the bow stands upright again before it turns into 弓.
+    const angle = G.tall ? 90 * (1 - smooth(span(t, 7900, 8200))) : 0;
+    const morph = smooth(span(t, 8100, 8750));
+    const opacity = t < 4000 ? during(t, 60, 2750, 250) : span(t, 4550, 4850);
+
+    const key = [Math.max(0, draw).toFixed(3), angle.toFixed(1), morph.toFixed(3), G.W, G.H].join();
+    if (opacity && key !== bowShape) {
+      bowShape = key;
+      let points = outline(Math.max(0, draw)).map((p) => toStage(p, angle));
+      if (morph > 0) {
+        if (!letter) measure();
+        const { s, x, y } = G.big;
+        points = points.map(([px, py], i) => [
+          lerp(px, x + s * letter[i][0], morph),
+          lerp(py, y + s * letter[i][1], morph),
+        ]);
+      }
+      const shape = path(points);
+      limb.setAttribute('d', shape);
+      flecks.setAttribute('d', shape);
+      limbInk.setAttribute('d', shape);
+    }
+    limbInk.style.opacity = span(t, 8550, 8800);
+    archer.style.opacity = t < 8850 ? opacity : 0;
+
+    const nock = [lerp(96, 250, draw), 0];
+    const [top, bottom] = [upper(0.74, Math.max(0, draw)), upper(0.74, Math.max(0, draw))];
+    bottom[1] = -bottom[1];
+    const [a, b, c] = [top, draw < 0 ? [96 + draw * 60, 0] : nock, bottom].map((p) =>
+      toStage(p, angle),
+    );
+    string.setAttribute('d', `M${a}L${b}L${c}`);
+    string.style.opacity = 1 - span(t, 7900, 8150);
+
+    // A small push in on the first draw, released with the arrow.
+    const close = 1 + 0.22 * (1 - smooth(span(t, 1150, 1700)));
+    const [cx, cy] = G.bow;
+    for (const el of [archer]) {
+      el.setAttribute(
+        'transform',
+        `translate(${cx} ${cy}) scale(${close}) translate(${-cx} ${-cy})`,
+      );
+    }
+
+    drawArrow(t, shot, nock, close);
+    drawBurst(t);
+  }
+
+  /** A short spark where each arrow lands, facing back the way it came. */
+  function drawBurst(t) {
+    const shot = SHOTS.findLastIndex((_, i) => t >= hit(i));
+    const since = shot < 0 ? Infinity : t - hit(shot);
+    burst.style.opacity = since < 260 ? 1 - since / 260 : 0;
+    if (since >= 260) return;
+    const [x, y] = target(NAMES.find(([at]) => at >= hit(shot))[1]);
+    const grow = (0.6 + since / 260) * G.k;
+    burst.setAttribute(
+      'transform',
+      `translate(${x} ${y}) rotate(${G.tall ? 90 : 0}) scale(${grow})`,
+    );
+  }
+
+  function drawArrow(t, shot, nock, close) {
+    const dir = G.tall ? [0, -1] : [-1, 0];
+    const angle = G.tall ? 90 : 0;
+    // 4. Writing 長: the arrow is the brush.
+    if (t >= 8750 && t < 9950) {
+      const each = span(t, 8800, 9850) * strokes.length;
+      const i = Math.min(strokes.length - 1, Math.floor(each));
+      const done = clamp(each - i);
+      const length = strokes[i].getTotalLength();
+      const here = strokes[i].getPointAtLength(length * done);
+      const back = strokes[i].getPointAtLength(Math.max(0, length * done - 24));
+      const on = strokes[i].getPointAtLength(Math.min(length, length * done + 24));
+      const heading = (Math.atan2(on.y - back.y, on.x - back.x) * 180) / Math.PI - 180;
+      const { s, x, y } = G.big;
+      return setArrow(
+        [x + s * here.x, y + s * here.y],
+        heading,
+        G.k * 0.5,
+        1 - span(t, 9850, 9950),
+      );
+    }
+    if (shot < 0 || t >= 8750) return setArrow([0, 0], 0, 1, 0);
+    const [start, loose] = SHOTS[shot];
+    const word = NAMES.find(([at]) => at >= loose + FLIGHT)[1];
+    const nocked = toStage([nock[0] - 350, 0], angle);
+    const from = toStage([250 - 350, 0], angle);
+    const to = target(word);
+    if (t < loose) {
+      const [cx, cy] = G.bow;
+      const zoomed = [cx + (nocked[0] - cx) * close, cy + (nocked[1] - cy) * close];
+      return setArrow(zoomed, angle, G.k * close, span(t, start - 150, start));
+    }
+    const flown = span(t, loose, loose + FLIGHT);
+    if (flown < 1) {
+      const u = flown ** 1.25;
+      const here = [lerp(from[0], to[0], u), lerp(from[1], to[1], u)];
+      const travelled = Math.hypot(here[0] - from[0], here[1] - from[1]);
+      return setArrow(here, angle, G.k, 1, Math.min(travelled, 220));
+    }
+    // Stuck for a moment, quivering, then gone.
+    const since = t - loose - FLIGHT;
+    const quiver = 3 * Math.exp(-since / 80) * Math.sin(since / 12);
+    setArrow(
+      [to[0] + dir[0] * 4, to[1] + dir[1] * 4],
+      angle + quiver,
+      G.k,
+      1 - span(since, 110, 230),
+    );
+  }
+
+  // ---- The name -------------------------------------------------------------
+  const put = (el, text) => {
+    if (el.textContent !== text) el.textContent = text;
+  };
+  function nameSize(word, settle) {
+    const size = Math.min(G.nameWidth / (word.length * 0.99), G.nameSize);
+    return lerp(size, G.endSize, settle);
+  }
+
+  function drawName(t) {
     const i = NAMES.findLastIndex(([start]) => t >= start);
-    const [start, word, note] = NAMES[i];
-    const before = NAMES[Math.max(0, i - 1)][1];
-    fit(word);
-    // The note changes once the new letters have mostly landed.
-    nameNote.textContent = i > 0 && t - start < 140 ? NAMES[i - 1][2] : note;
-    nameNote.style.opacity = i === 0 ? span(t, 1700, 2100) : 1;
-    board.style.opacity = span(t, 1000, 1500);
+    if (i < 0) {
+      board.style.opacity = 0;
+      return;
+    }
+    const [start, word, struck] = NAMES[i];
+    const before = i ? NAMES[i - 1][1] : '';
+    // Up first, then across, so the two names pass each other without touching.
+    const rise = smooth(span(t, 10000, 10500));
+    const across = smooth(span(t, 10250, 10900));
+    // While letters are still turning, size for the longer of the two names.
+    const longer = before.length > word.length ? before : word;
+    const small = nameSize(longer, across);
+    const size = lerp(small, nameSize(word, across), smooth(span(t - start, 380, 520)));
+    // The arrow's push: the name jolts along the line of the shot and settles.
+    const since = t - start;
+    const jolt = struck ? size * 0.2 * Math.exp(-since / 90) * Math.sin(since / 28) : 0;
+    const x = lerp(G.name[0], G.endName[0], across) - (G.tall ? 0 : jolt);
+    const y = lerp(G.name[1], G.endName[1], rise) - (G.tall ? jolt : 0);
+    board.style.opacity = 1;
+    board.style.fontSize = size + 'px';
+    board.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     tiles.forEach((tile, k) => {
-      const letter = word[k] ?? '';
+      const next = word[k] ?? '';
       const old = before[k] ?? '';
-      const turn = i === 0 ? 1 : span(t - start - k * 14, 0, 190);
-      tile.tile.hidden = !letter && (!old || turn === 1);
+      // The letters turn over outward from where the arrow landed.
+      const from = G.tall ? Math.abs(k - (word.length - 1) / 2) * 34 : (word.length - 1 - k) * 26;
+      const turn = span(since - (struck ? from : k * 8), 0, struck ? 190 : 150);
+      tile.tile.hidden = !next && (!old || turn === 1);
       // Behind the moving flap: the new top half and the old bottom half.
-      tile.top.textContent = letter;
-      tile.bottom.textContent = turn === 1 ? letter : old;
-      tile.falling.firstChild.textContent = old;
-      tile.landing.firstChild.textContent = letter;
+      put(tile.top, next);
+      put(tile.bottom, turn === 1 ? next : old);
+      put(tile.falling.firstChild, old);
+      put(tile.landing.firstChild, next);
       tile.falling.hidden = turn === 1 || turn >= 0.5;
       tile.landing.hidden = turn === 1 || turn < 0.5;
       tile.falling.style.transform = `rotateX(${-180 * turn}deg)`;
@@ -103,29 +406,43 @@
     });
   }
 
-  // ---- The match ----------------------------------------------------------
-  const match = $('.match');
-  const flame = $('#flame');
-  const flameGlow = $('#flame-glow');
-  const smoke = $('#smoke');
-
-  function drawMatch(t) {
-    // The cut is hard, like the one in Lawrence of Arabia: flame out, desert in.
-    match.style.display = t < 1000 ? '' : 'none';
-    if (t >= 1000) return;
-    const blow = span(t, 600, 860);
-    const flicker = 1 + 0.07 * Math.sin(t / 47) + 0.05 * Math.sin(t / 23);
-    flame.setAttribute(
-      'transform',
-      `translate(${-26 * blow} ${6 * blow}) skewX(${34 * blow}) scale(${1 - 0.6 * blow} ${flicker * (1 - smooth(blow))})`,
-    );
-    flame.style.opacity = 1 - span(t, 780, 860);
-    flameGlow.style.opacity = (0.9 + 0.1 * Math.sin(t / 61)) * (1 - blow);
-    smoke.style.opacity = during(t, 800, 1040, 100);
-    smoke.style.strokeDashoffset = 1 - span(t, 800, 990);
+  // ---- The family name ------------------------------------------------------
+  /** Draw a set of line paths one after another. progress runs 0 to 1. */
+  function write(paths, progress) {
+    const each = progress * paths.length;
+    paths.forEach((p, i) => {
+      const done = clamp(each - i);
+      p.style.strokeDashoffset = 1 - done;
+      p.style.opacity = done > 0 ? 1 : 0;
+    });
   }
 
-  // ---- The desert ---------------------------------------------------------
+  function drawFamily(t) {
+    // While the name travels between languages, the bow remembers its old forms.
+    seal.style.opacity = during(t, 2600, 3700, 250);
+    write(sealLines, span(t, 2650, 3450));
+    clerk.style.opacity = during(t, 3700, 4700, 250);
+    write(clerkLines, span(t, 3750, 4450));
+
+    // 弓 once the bow has arrived in its shape, then 長, then both move under the name.
+    // It shrinks and drops first, then slides across.
+    const rise = smooth(span(t, 10000, 10500));
+    const across = smooth(span(t, 10250, 10900));
+    const s = lerp(G.big.s, G.small.s, rise);
+    // Keep its centre (550, 530 in the character's square) on the move.
+    const x = lerp(G.big.x + G.big.s * 550, G.small.x + G.small.s * 550, across) - s * 550;
+    const y = lerp(G.big.y + G.big.s * 530, G.small.y + G.small.s * 530, rise) - s * 530;
+    family.setAttribute('transform', `translate(${x} ${y}) scale(${s})`);
+    gong.style.opacity = t < 8850 ? 0 : 1;
+    chang.style.opacity = t >= 8800 ? 1 : 0;
+    write(strokes, span(t, 8800, 9850));
+    given.setAttribute('x', G.small.x + G.small.s * 1040);
+    given.setAttribute('y', G.small.y + G.small.s * 875);
+    given.setAttribute('font-size', G.E);
+    given.style.opacity = smooth(span(t, 10500, 10950));
+  }
+
+  // ---- The desert -----------------------------------------------------------
   // Night to dawn, mixed with spectral.js (paint-like mixing) and written down.
   const SKY = [
     ['#061014', '#0a1a1d', '#12282a'],
@@ -149,170 +466,43 @@
   const daylight = $('#daylight');
   const ridge = $('#ridge');
   const walker = $('#walker');
-  const desert = $('.desert');
-  const photo = $('.photo');
 
-  function drawDesert(t) {
-    const dawn = smooth(span(t, 1000, 7200));
+  function drawWorld(t) {
+    // Dark until the arrow is away: then a hard cut.
+    night.style.display = t < SHOTS[0][1] + 40 ? '' : 'none';
+    const dawn = smooth(span(t, SHOTS[0][1], 8200));
     const at = dawn * (SKY.length - 1);
     const n = Math.min(SKY.length - 2, Math.floor(at));
     skyStops.forEach((stop, i) =>
       stop.setAttribute('stop-color', mixHex(SKY[n][i], SKY[n + 1][i], at - n)),
     );
-    sun.setAttribute('transform', `translate(0 ${lerp(190, -18, smooth(span(t, 1000, 9000)))})`);
+    sun.setAttribute('transform', `translate(0 ${lerp(240, -40, smooth(span(t, 1200, 9800)))})`);
     stars.style.opacity = 1 - span(dawn, 0.1, 0.55);
-    daylight.style.opacity = smooth(span(t, 2200, 8200));
+    daylight.style.opacity = smooth(span(t, 2200, 9000));
     // The walker: the smallest figure in the landscape, crossing the ridge.
-    const along = ridge.getTotalLength() * lerp(0.1, 0.62, span(t, 1000, 10500));
+    const along = ridge.getTotalLength() * lerp(0.4, 0.57, span(t, 1200, 11000));
     const here = ridge.getPointAtLength(along);
     const step = Math.sin(t / 105);
-    walker.setAttribute('transform', `translate(${here.x} ${here.y - Math.abs(step) * 1.2})`);
-    walker.querySelector('.legs').setAttribute('d', `M0 -9L${-4 * step} 0M0 -9L${4 * step} 0`);
-    desert.style.transform = `scale(${lerp(1.09, 1, smooth(span(t, 1000, 9600)))})`;
-    // The drawing turns into one of the real photographs.
-    const real = smooth(span(t, 9500, 10900));
+    walker.setAttribute('transform', `translate(${here.x} ${here.y - Math.abs(step) * 1.5})`);
+    walker.querySelector('.legs').setAttribute('d', `M0 -13L${-6 * step} 0M0 -13L${6 * step} 0`);
+    desert.style.transform = `scale(${lerp(1.08, 1, smooth(span(t, 1200, 10000)))})`;
+
+    // One sun lights both worlds: the painting comes up with the dawn.
+    const real = smooth(span(t, 9950, 11100));
+    painting.style.opacity = lerp(0.3, 0.95, dawn) * (1 - 0.75 * real);
+    painting.style.transform = `scale(${lerp(1.14, 1.02, span(t, 1200, END))})`;
     photo.style.opacity = real;
-    photo.style.transform = `scale(${lerp(1.08, 1, span(t, 9500, END))})`;
+    photo.style.transform = `scale(${lerp(1.08, 1, span(t, 9950, END))})`;
+
+    // The shade sits behind whatever is in the foreground.
+    const settle = smooth(span(t, 10000, 10900));
+    const sx = lerp(G.bow[0], G.W / 2, settle);
+    const sy = lerp(G.bow[1], (G.endName[1] + G.H * 0.66) / 2, settle);
+    shade.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%) scale(${lerp(1, 1.25, settle)})`;
+    shade.style.opacity = span(t, 1500, 2400) * lerp(1, 0.85, settle);
   }
 
-  // ---- The character ------------------------------------------------------
-  const glyph = $('.glyph');
-  const scroll = $('.scroll');
-  const scriptNote = $('.east .note');
-  const bow = $('#bow');
-  const bowClip = $('#bow-clip rect');
-  const string = $('#string');
-  const lacquer = $('#lacquer-shape');
-  const ribbonInk = $('#ribbon-ink');
-  const glint = $('#glint');
-  const profile = $('#profile');
-  const written = $('#written');
-  const family = $('#family');
-  const given = $('.given');
-
-  /** Draw a set of line paths one after another. progress runs 0 to 1. */
-  function stroke(paths, progress) {
-    const each = progress * paths.length;
-    paths.forEach((path, i) => {
-      const done = clamp(each - i);
-      path.style.strokeDashoffset = 1 - done;
-      path.style.opacity = done > 0 ? 1 : 0;
-    });
-  }
-  const seal = $('#seal');
-  const clerk = $('#clerk');
-  const sealLines = seal.querySelectorAll('path');
-  const clerkLines = clerk.querySelectorAll('path');
-  const writingLines = film.querySelectorAll('#writing path');
-  const chang = $('#chang');
-
-  // The bow turns into 弓 by moving 400 points along its outline to 400 points
-  // along the character. Measuring paths is slow, so it happens once, when needed.
-  const POINTS = 400;
-  let outline = null;
-  function measure() {
-    const sample = (path) => {
-      const length = path.getTotalLength();
-      return Array.from({ length: POINTS }, (_, i) => path.getPointAtLength((length * i) / POINTS));
-    };
-    const from = sample(profile);
-    const to = sample(written);
-    // Matching landmarks keep the upper turn and the lower hook in register.
-    const pick = (test) => to.reduce((best, p, i) => (test(p, to[best]) ? i : best), 0);
-    const top = pick((p, b) => p.x < 145 && p.y > b.y);
-    const tip = pick((p, b) => p.x < 130 && p.y < b.y);
-    const bottom = from.reduce((best, p, i) => (p.y > from[best].y ? i : best), 0);
-    const side = (tip - top + POINTS) % POINTS;
-    outline = from.map((p, i) => {
-      const offset =
-        i < bottom
-          ? (side * i) / bottom
-          : side + ((POINTS - side) * (i - bottom)) / (POINTS - bottom);
-      const end = to[(top + Math.round(offset)) % POINTS];
-      // Font coordinates (y up) to stage coordinates.
-      return { x: p.x, y: p.y, dx: -85 + 0.47 * end.x - p.x, dy: 426.25 - 0.47 * end.y - p.y };
-    });
-  }
-
-  let drawnShape = -1;
-  function shape(morph) {
-    if (morph === drawnShape) return;
-    drawnShape = morph;
-    if (morph === 0) return lacquer.setAttribute('d', profile.getAttribute('d'));
-    if (!outline) measure();
-    lacquer.setAttribute(
-      'd',
-      'M' +
-        outline
-          .map((p) => (p.x + morph * p.dx).toFixed(1) + ',' + (p.y + morph * p.dy).toFixed(1))
-          .join('L') +
-        'Z',
-    );
-  }
-
-  function drawCharacter(t) {
-    scroll.style.transform = `scale(${lerp(1.18, 1.02, span(t, 1000, END))}) translateX(${lerp(3, -2, span(t, 1000, END))}%)`;
-
-    // 1. The bow is drawn, strung, pulled and released.
-    const first = during(t, 1000, 3050, 200);
-    const second = span(t, 6200, 6500);
-    const morph = smooth(span(t, 6700, 7500));
-    bow.style.opacity = t < 4000 ? first : second;
-    bowClip.setAttribute('y', t < 4000 ? lerp(520, 0, smooth(span(t, 1000, 1650))) : 0);
-    shape(t < 4000 ? 0 : morph);
-    // The string: pulled back, then let go with a short tremble.
-    const pull = smooth(span(t, 1900, 2500)) * (t < 2500 ? 1 : 0);
-    const after = t - 2500;
-    const tremble = after > 0 ? 34 * Math.exp(-after / 160) * Math.cos(after / 26) : 0;
-    const reach = pull * 74 + tremble;
-    string.setAttribute('d', `M105 16Q${96 + reach * 2} 250 85 482`);
-    string.style.opacity = during(t, 1600, 3050, 200);
-    bow.setAttribute(
-      'transform',
-      `translate(150 250) scale(${1 + 0.16 * (reach / 74)} ${1 - 0.04 * (reach / 74)}) translate(-150 -250)`,
-    );
-    glint.setAttribute(
-      'gradientTransform',
-      `translate(0 ${lerp(-65, 575, t < 4000 ? span(t, 1100, 2300) : span(t, 6300, 7500))})`,
-    );
-    ribbonInk.style.opacity = span(t, 7350, 7650);
-
-    // 2 and 3. The two old scripts, each written line by line.
-    seal.style.opacity = during(t, 2950, 4750, 250);
-    stroke(sealLines, span(t, 3000, 4300));
-    clerk.style.opacity = during(t, 4750, 6350, 250);
-    stroke(clerkLines, span(t, 4800, 5900));
-
-    // 4. 長, the right half of 張, in its eight strokes.
-    chang.style.opacity = t >= 7600 ? 1 : 0;
-    stroke(writingLines, span(t, 7600, 9300));
-
-    // 5. The whole name: 張 makes room for 郡科.
-    const settle = smooth(span(t, 9500, 10300));
-    // 張 spans about x -38..385 in stage units. It shrinks about its own centre
-    // and moves to the first of three places, so 郡科 can stand beside it.
-    family.setAttribute(
-      'transform',
-      `translate(${lerp(173, 58, settle)} 265) scale(${lerp(1, 0.27, settle)}) translate(-173 -265)`,
-    );
-    given.style.opacity = smooth(span(t, 10100, 10900));
-
-    scriptNote.textContent =
-      t < 3000
-        ? 'to string a bow'
-        : t < 4750
-          ? 'small seal, from the Shuowen'
-          : t < 6350
-            ? 'clerical script, from the Libian'
-            : t < 7600
-              ? 'and the bow comes back'
-              : t < 10100
-                ? '張, as it is written today'
-                : 'Zhāng Jùnkē';
-    scriptNote.style.opacity = span(t, 1500, 1900);
-  }
-
-  // ---- Playing it ---------------------------------------------------------
+  // ---- Playing it -----------------------------------------------------------
   const progress = $('.progress');
   const pauseButton = $('.pause');
   const skipButton = $('.skip');
@@ -325,10 +515,13 @@
 
   function render(t) {
     time = t;
-    drawMatch(t);
-    drawNames(t);
-    drawDesert(t);
-    drawCharacter(t);
+    // The film may be hidden, with no size to lay out.
+    if (!G || !G.W) layout();
+    if (!G.W) return;
+    drawWorld(t);
+    drawName(t);
+    drawArcher(t);
+    drawFamily(t);
     progress.style.transform = `scaleX(${clamp(t / END)})`;
   }
 
@@ -392,6 +585,7 @@
     skipButton.textContent = 'Skip film';
     setPaused(false);
     time = 0;
+    layout();
     render(0);
     last = performance.now();
     frame = requestAnimationFrame(tick);
@@ -404,8 +598,8 @@
     if (event.key === 'Escape') leave();
   });
   addEventListener('resize', () => {
-    fitted = '';
-    if (!frame) return;
+    if (document.documentElement.classList.contains('film-off')) return;
+    layout();
     render(Math.min(time, END));
   });
   replay?.addEventListener('click', () => {

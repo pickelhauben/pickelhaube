@@ -1,6 +1,7 @@
 /*
   The opening film. film.js draws it; this file lays it out.
-  Desktop: two halves side by side. Narrow screens: one above the other.
+  One stage: the name on one side and the bow on the other, or above and below
+  on tall screens.
 */
 @font-face {
   font-family: FilmKai; /* LXGW WenKai TC, only the two characters 郡科. SIL OFL 1.1 */
@@ -85,22 +86,6 @@ html.film-off .film {
   flex-wrap: wrap;
 }
 
-.film .who {
-  margin: 0;
-  max-width: none;
-  text-align: center;
-  order: 0;
-}
-
-.film .who b {
-  font: 600 1.25rem/1.2 var(--font-serif);
-  margin-right: 0.5rem;
-}
-
-.film .who span {
-  color: #cbc2b0;
-}
-
 .film .controls {
   display: flex;
   gap: 0.5rem;
@@ -117,71 +102,82 @@ html.film-off .film {
   transform-origin: left;
 }
 
-/* ---- The two halves ---------------------------------------------------- */
+/* ---- One stage ------------------------------------------------------------
+   Back to front: the desert, the photograph it ends on, the painting on the
+   bow's side, the dark of the first shot, the name, then bow and arrow. */
 .film-stage {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2px;
   min-height: 0;
-}
-
-.film-half {
-  position: relative;
   overflow: hidden;
-  container-type: size;
 }
 
-.film-half > svg,
-.film-half .fill {
+.film-stage > .fill {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.film-half img.fill {
-  object-fit: cover;
   max-width: none;
 }
 
+.film .desert,
+.film .painting,
 .film .photo {
+  will-change: transform;
+}
+
+.film .photo {
+  object-fit: cover;
   object-position: 50% 38%;
   opacity: 0;
 }
 
-.film .scroll {
-  opacity: 0.7;
-}
-
-.film .east {
-  background: #221c1c;
-}
-
-/* A pool of shade so the ivory character reads over the painting, and a band
-   along the bottom for its caption. */
-.film .shade {
-  background:
-    linear-gradient(to top, #0d0908eb, #0d0908b3 9%, #0d090800 24%),
-    radial-gradient(ellipse 62% 55% at 50% 48%, #0d0908e6, #0d090866 70%, #0d090833);
-}
-
-/* The same band under the name's caption, tinted like the sand. */
-.film .west::after {
-  content: '';
+/* The painting has no edge: it fades into the desert. */
+.film .painting {
   position: absolute;
-  inset: 45% 0 0;
-  background: linear-gradient(to top, #170c02cc, #170c02a6 45%, #170c0200);
+  top: 0;
+  right: 0;
+  width: 64%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(125% 110% at 100% 100%, #000 40%, #000a 60%, transparent 80%);
+  mask-image: radial-gradient(125% 110% at 100% 100%, #000 40%, #000a 60%, transparent 80%);
+}
+
+.film.tall .painting {
+  top: auto;
+  bottom: 0;
+  width: 100%;
+  height: 64%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000a 34%, #000 62%);
+  mask-image: linear-gradient(to bottom, transparent, #000a 34%, #000 62%);
+}
+
+.film .night {
+  background: #060807;
+}
+
+/* A soft pool of shade behind whatever is in front. */
+.film .shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #0d0908c7, #0d090880 55%, #0d090800);
+  opacity: 0;
+}
+
+.film .action {
   pointer-events: none;
 }
 
 /* ---- Split-flap name board --------------------------------------------- */
 .film .board {
   position: absolute;
-  z-index: 1;
   left: 0;
-  right: 0;
-  top: 63%;
+  top: 0;
+  width: max-content;
   display: flex;
   justify-content: center;
   gap: 0.07em;
@@ -240,89 +236,17 @@ html.film-off .film {
   bottom: 0;
 }
 
-.film .note {
-  position: absolute;
-  z-index: 1;
-  left: 1rem;
-  right: 1rem;
-  margin: 0 auto;
-  max-width: none;
-  text-align: center;
-  font: italic 500 clamp(1rem, 4.2cqh, 1.6rem) / 1.25 var(--font-serif);
-  color: var(--ivory);
-  text-shadow: 0 1px 8px #000c;
-}
-
-.film .west .note {
-  top: calc(63% + 1.3 * var(--flap, 4rem) + 1rem);
-}
-
-.film .east .note {
-  bottom: 4%;
-}
-
-/* ---- The character stage ----------------------------------------------- */
-/* Breathing room, so 張 never touches the edges and the caption stays clear. */
-.film-half > svg.glyph {
-  inset: 7% 7% 11%;
-  width: 86%;
-  height: 82%;
-}
-
-.film .glyph .line {
+/* ---- The characters ------------------------------------------------------- */
+.film .action .line {
   fill: none;
   stroke: var(--ivory);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.film .glyph .given {
+.film .action .given {
   font-family: FilmKai, serif;
   fill: var(--ivory);
-}
-
-/* ---- The match ---------------------------------------------------------- */
-.film .match {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background: #060807;
-}
-
-/* ---- Narrow and tall screens: stack the halves ------------------------- */
-@media (max-width: 700px) and (orientation: portrait) {
-  .film-stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .film .board {
-    top: 58%;
-  }
-
-  .film .west .note {
-    top: calc(58% + 1.3 * var(--flap, 3rem) + 0.6rem);
-  }
-
-  .film footer {
-    justify-content: center;
-    padding-block: 0.6rem;
-  }
-
-  .film footer > a {
-    order: 3;
-  }
-
-  .film .who {
-    flex-basis: 100%;
-    order: -1;
-  }
-
-  .film .who b {
-    display: block;
-    margin: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
