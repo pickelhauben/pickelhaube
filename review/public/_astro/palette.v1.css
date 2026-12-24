@@ -41,5 +41,5 @@ html .home #film-notes#film-notes,.home #film-notes#film-notes{--color-text:var(
 
 /* Script titles, restrained: only short H1s. Body, navigation and long titles stay as they were. */
 @font-face{font-family:Parisienne;font-weight:400;font-display:swap;src:url(Parisienne-latin.woff2) format("woff2")}
-body .depth h1{font:400 clamp(40px,4.4vw,56px)/1.2 Parisienne,var(--font-serif);letter-spacing:0;text-transform:none;color:var(--color-accent);margin-bottom:8px}
-body main h1.hand{font-family:Parisienne,var(--font-serif);font-weight:400;font-size:clamp(56px,8.4vw,128px);line-height:1.15;letter-spacing:0;color:var(--color-accent)}
+body .depth h1{font:400 clamp(40px,4.4vw,56px)/1.2 Parisienne,var(--font-serif);-webkit-text-stroke:.3px currentColor;letter-spacing:0;text-transform:none;color:var(--color-accent);margin-bottom:8px}
+body main h1.hand{font-family:Parisienne,var(--font-serif);-webkit-text-stroke:.35px currentColor;font-weight:400;font-size:clamp(56px,8.4vw,128px);line-height:1.15;letter-spacing:0;color:var(--color-accent)}
