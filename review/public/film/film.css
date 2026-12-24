@@ -103,15 +103,15 @@ html.film-off .film {
 }
 
 /* ---- One stage ------------------------------------------------------------
-   Back to front: the desert, the photograph it ends on, the painting on the
-   bow's side, the dark of the first shot, the name, then bow and arrow. */
+   Back to front: the world that opens from the horizon (desert, painting below
+   the line, the photograph it ends on), shade, the line, name, bow and arrow. */
 .film-stage {
   position: relative;
   min-height: 0;
   overflow: hidden;
 }
 
-.film-stage > .fill {
+.film-stage .fill {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -119,9 +119,8 @@ html.film-off .film {
   max-width: none;
 }
 
-.film .desert,
-.film .painting,
-.film .photo {
+.film .photo,
+.film .painting {
   will-change: transform;
 }
 
@@ -131,40 +130,36 @@ html.film-off .film {
   opacity: 0;
 }
 
-/* The painting has no edge: it fades into the desert. */
+/* The painting has no edge: it rises out of the sand below the horizon. */
 .film .painting {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 64%;
-  height: 100%;
+  left: 0;
+  width: 100%;
   max-width: none;
   object-fit: cover;
+  object-position: 50% 62%;
   opacity: 0;
-  -webkit-mask-image: radial-gradient(125% 110% at 100% 100%, #000 40%, #000a 60%, transparent 80%);
-  mask-image: radial-gradient(125% 110% at 100% 100%, #000 40%, #000a 60%, transparent 80%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000a 34%, #000 70%);
+  mask-image: linear-gradient(to bottom, transparent, #000a 34%, #000 70%);
 }
 
-.film.tall .painting {
-  top: auto;
-  bottom: 0;
-  width: 100%;
-  height: 64%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000a 34%, #000 62%);
-  mask-image: linear-gradient(to bottom, transparent, #000a 34%, #000 62%);
-}
-
-.film .night {
-  background: #060807;
-}
-
-/* A soft pool of shade behind whatever is in front. */
+/* A soft pool of shade behind the family name. */
 .film .shade {
   position: absolute;
   left: 0;
   top: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, #0d0908c7, #0d090880 55%, #0d090800);
+  background: radial-gradient(closest-side, #0d0908a6, #0d09086b 55%, #0d090800);
+  opacity: 0;
+}
+
+.film .horizon {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: linear-gradient(to right, #d2a26a00, #d2a26a 8%, #ffe9b0 50%, #d2a26a 92%, #d2a26a00);
+  box-shadow: 0 0 12px #ffc45e66;
   opacity: 0;
 }
 
