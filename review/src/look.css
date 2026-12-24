@@ -1,31 +1,32 @@
-/* Ember on the four side pages */
+/* The four side pages. Colours come from palette.v1.css, one set per side. */
 .depth header{margin-bottom:48px}
 .depth header h2{font-size:clamp(40px,6.4vw,92px);line-height:1.02;max-width:24ch}
 .depth[data-side=person] header h2{font-size:clamp(46px,8.6vw,128px);line-height:.98;max-width:none}
 .depth header h2 span[lang]{display:block;margin-top:8px}
 .depth section{border-top:0;padding-block:72px}
 .depth:not([data-side=photographer]) section:nth-of-type(1){position:relative;isolation:isolate;padding-top:0}
-.depth:not([data-side=photographer]) section:nth-of-type(1):before{content:"";position:absolute;z-index:-1;left:50%;transform:translateX(-50%);width:100vw;top:30%;bottom:0;background:linear-gradient(180deg,#120908 0,#12090899 30%,#120908bf 65%,#120908),url(data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAAAwBQCdASpAAA0APpFAmkklo6IhKAqosBIJQBOmUJDKApMr7YJ4/mxtI1cWYYCWxqTmwAD+5+v3WCTNsIchrSyyzGmD5Ns0nz1yGgsp4lPuxMO8MDutS/DlDwIpNJC35aap5v0GQxKHn9xywPCN4CyDITEYTLa8cy+fbVJETka5F5Us4V2fFbVavRnYRrXeIflZgAAA) center/cover}
+.depth:not([data-side=photographer]) section:nth-of-type(1):before{content:"";position:absolute;z-index:-1;left:50%;transform:translateX(-50%);width:100vw;top:30%;bottom:0;background:linear-gradient(180deg,var(--ink) 0,color-mix(in srgb,var(--ink) 60%,transparent) 30%,color-mix(in srgb,var(--ink) 75%,transparent) 65%,var(--ink)),url(data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAAAwBQCdASpAAA0APpFAmkklo6IhKAqosBIJQBOmUJDKApMr7YJ4/mxtI1cWYYCWxqTmwAD+5+v3WCTNsIchrSyyzGmD5Ns0nz1yGgsp4lPuxMO8MDutS/DlDwIpNJC35aap5v0GQxKHn9xywPCN4CyDITEYTLa8cy+fbVJETka5F5Us4V2fFbVavRnYRrXeIflZgAAA) center/cover}
+.depth[data-side=economist] section:nth-of-type(1):before{background-color:var(--band);background-blend-mode:normal,luminosity}
 .depth section:has(img[srcset]){display:block}
 .depth section:has(img[srcset]) img{max-height:none;height:auto;box-shadow:0 40px 80px -32px #000}
 .depth section:has(img[srcset])>div+div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);column-gap:var(--edge);margin-top:48px;align-content:start;align-items:start}
 .depth section:has(img[srcset])>div+div>h3{grid-column:1;grid-row:1/span 8}
 .depth section:has(img[srcset])>div+div>:not(h3){grid-column:2}
-.depth:not([data-side=photographer]) section:nth-of-type(2){border-image:linear-gradient(180deg,#120908,#32102a) fill 0//0 100vw;border-top:0;padding-block:72px}
-.depth:not([data-side=photographer]) section:nth-of-type(3){border-image:linear-gradient(180deg,#f3e9d8,#e3cdac) fill 0//0 100vw;border-top:0;padding-block:72px}
-.depth:not([data-side=photographer]) section:nth-of-type(4){border-image:linear-gradient(180deg,#32102a,#120908) fill 0//0 100vw;border-top:0;padding-block:72px}
-.depth:not([data-side=photographer]) section:nth-of-type(5){border-image:linear-gradient(180deg,#120908,#481d0d) fill 0//0 100vw;border-top:0;padding-block:72px}
-.depth:not([data-side=photographer]) section:nth-of-type(5):last-of-type{border-image:linear-gradient(180deg,#120908,#3b170b 55%,#120908) fill 0//0 100vw;border-top:0;padding-block:72px}
-.depth:not([data-side=photographer]) section:nth-of-type(6){border-image:linear-gradient(180deg,#481d0d,#120908) fill 0//0 100vw;border-top:0;padding-block:72px}
-.depth:not([data-side=photographer]) section:nth-of-type(3){--color-text:#25110c;--color-text-muted:#5e4232;--color-accent:#83340b;--color-accent-hover:#5c2206;--color-focus:#5d2308;--color-border:#c9ad8c;color:#25110c}
-.depth:not([data-side=photographer]) section:nth-of-type(3) h3{color:#25110c}
-.depth:not([data-side=photographer]) section:nth-of-type(3) a{color:#83340b}
-.depth[data-side=photographer] section:nth-of-type(1){border-image:linear-gradient(180deg,#120908,#32102a) fill 0//0 100vw;border-top:0;padding-block:72px}
-.depth[data-side=photographer] section:nth-of-type(2){border-image:linear-gradient(180deg,#32102a,#120908) fill 0//0 100vw;border-top:0;padding-block:72px}
+.depth:not([data-side=photographer]) section:nth-of-type(2){border-image:linear-gradient(180deg,var(--ink),var(--band)) fill 0//0 100vw;border-top:0;padding-block:72px}
+.depth:not([data-side=photographer]) section:nth-of-type(3){border-image:linear-gradient(180deg,var(--paper-1),var(--paper-2)) fill 0//0 100vw;border-top:0;padding-block:72px}
+.depth:not([data-side=photographer]) section:nth-of-type(4){border-image:linear-gradient(180deg,var(--band),var(--ink)) fill 0//0 100vw;border-top:0;padding-block:72px}
+.depth:not([data-side=photographer]) section:nth-of-type(5){border-image:linear-gradient(180deg,var(--ink),var(--band-2)) fill 0//0 100vw;border-top:0;padding-block:72px}
+.depth:not([data-side=photographer]) section:nth-of-type(5):last-of-type{border-image:linear-gradient(180deg,var(--ink),var(--band-2) 55%,var(--ink)) fill 0//0 100vw;border-top:0;padding-block:72px}
+.depth:not([data-side=photographer]) section:nth-of-type(6){border-image:linear-gradient(180deg,var(--band-2),var(--ink)) fill 0//0 100vw;border-top:0;padding-block:72px}
+.depth:not([data-side=photographer]) section:nth-of-type(3){--color-text:var(--paper-ink);--color-text-muted:var(--paper-muted);--color-accent:var(--paper-accent);--color-accent-hover:var(--paper-accent-hover);--color-focus:var(--paper-accent);--color-border:var(--paper-line);color:var(--paper-ink)}
+.depth:not([data-side=photographer]) section:nth-of-type(3) h3{color:var(--paper-ink)}
+.depth:not([data-side=photographer]) section:nth-of-type(3) a{color:var(--paper-accent)}
+.depth[data-side=photographer] section:nth-of-type(1){border-image:linear-gradient(180deg,var(--ink),var(--band)) fill 0//0 100vw;border-top:0;padding-block:72px}
+.depth[data-side=photographer] section:nth-of-type(2){border-image:linear-gradient(180deg,var(--band),var(--ink)) fill 0//0 100vw;border-top:0;padding-block:72px}
 .depth .journey{margin-top:24px}
-.depth .journey .glass{background:rgb(18 9 8/.66)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.depth .journey .glass{background:#120908}}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.depth .journey .glass{background:#120908}}
+.depth .journey .glass{background:color-mix(in srgb,var(--ink) 66%,transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.depth .journey .glass{background:var(--ink)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.depth .journey .glass{background:var(--ink)}}
 @media(max-width:800px){.depth section,.depth section:nth-of-type(n+2){padding-block:40px}
 .depth:not([data-side=photographer]) section:nth-of-type(1),.depth section:has(img[srcset]){padding-top:0}
 .depth section:has(img[srcset])>div+div{display:block;margin-top:24px}}

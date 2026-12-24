@@ -73,6 +73,6 @@ const pages: Record<string,string>={
 };
 const css=import.meta.glob<string>('../depth.css',{query:'?raw',import:'default',eager:true})['../depth.css'];
 const look=import.meta.glob<string>('../look.css',{query:'?raw',import:'default',eager:true})['../look.css'];
-const output=shell.replace('</head>','<style>'+css+look+'</style></head>').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Back to all four sides</a>'+pages[side]+journey+'</article>');
+const output=shell.replace('</head>','<style>'+css+look+'</style></head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Back to all four sides</a>'+pages[side]+journey+'</article>');
 ---
 <Fragment set:html={output}/>

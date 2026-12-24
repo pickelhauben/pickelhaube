@@ -1,0 +1,45 @@
+/* Palette, wordmark and script titles. One file, so the colour system reads in one place.
+   Anchor: EconCats --deep #1C3430 (hue 170). Golden-angle exploration from it gives plum (307.5)
+   and copper (32.5). Amber comes from the dune photograph, slate teal from the grey ridge one.
+   Colour is a way to tell the pages apart. It is not a claim about what a colour does to people. */
+:root{--ivory:#f4ecda;--ivory-muted:#cbc2b0;--paper-1:#f4ecda;--paper-2:#e4d5b8;--deep:#1c3430;--gold:#d2a26a;--plum:#8b4182}
+
+/* Hub: green leads, ivory supports, antique gold accents, plum only in small marks */
+body.home{--ink:#0c1916;--band:var(--deep);--band-2:#27463f;--line:#35554d;--line-strong:#62847a;--accent:var(--gold);--accent-hover:#e9c08b;--focus:#f6d7a4;
+ --paper-ink:#13241f;--paper-muted:#4a5a53;--paper-accent:#7a4c17;--paper-accent-hover:#573408;--paper-line:#bfc0a6}
+/* Economist: evidence. Ink with slate blue-green */
+body[data-side=economist]{--ink:#0a1417;--band:#1b3941;--band-2:#234039;--line:#2c4a50;--line-strong:#557b81;--accent:#93c2bd;--accent-hover:#bfe0db;--focus:#d3eeea;
+ --paper-ink:#10262a;--paper-muted:#3f5558;--paper-accent:#1b5056;--paper-accent-hover:#0f373c;--paper-line:#b7bfae}
+/* Builder: agency. Rust and copper */
+body[data-side=builder]{--ink:#170b07;--band:#4c1f11;--band-2:#5c2b10;--line:#56301f;--line-strong:#945635;--accent:#ee9966;--accent-hover:#ffbd93;--focus:#ffd2ae;
+ --paper-ink:#2a1208;--paper-muted:#66402c;--paper-accent:#8a3510;--paper-accent-hover:#602305;--paper-line:#cdab8c}
+/* Photographer: a dark gallery. Plum-black rooms, warm neutral type, the pictures carry the colour */
+body[data-side=photographer]{--ink:#0d090e;--band:#27162a;--band-2:#1d141e;--line:#3d2a3f;--line-strong:#75587a;--accent:#dac6a8;--accent-hover:#f2e4cb;--focus:#f7ebd6;
+ --paper-ink:#211423;--paper-muted:#574a58;--paper-accent:#6d3167;--paper-accent-hover:#4f1f4a;--paper-line:#c8b7b0}
+/* Person: reflection. Muted amber and sepia */
+body[data-side=person]{--ink:#14100a;--band:#392c16;--band-2:#4a3514;--line:#4a3b22;--line-strong:#83693a;--accent:#dcb16a;--accent-hover:#f3d08f;--focus:#fbe0a8;
+ --paper-ink:#2a1e0c;--paper-muted:#60503a;--paper-accent:#6e4a10;--paper-accent-hover:#4c3207;--paper-line:#cab790}
+
+/* Map onto the tokens the whole site already uses */
+body.home,body[data-side]{--color-bg:var(--ink);--color-bg-raised:var(--band);--color-text:var(--ivory);--color-text-muted:var(--ivory-muted);--color-border:var(--line);
+ --color-border-strong:var(--line-strong);--color-accent:var(--accent);--color-accent-hover:var(--accent-hover);--color-focus:var(--focus);--color-selection:#5c2a56}
+body[data-side] .endpaper{background:linear-gradient(180deg,var(--band),var(--ink))}
+
+/* Homepage cards carry each side's accent, so the map is visible before the click */
+.home .prints a[href*=economist] small{color:#93c2bd!important}
+.home .prints a[href*=photographer] small{color:#dac6a8!important}
+.home .prints a[href*=builder] small{color:#ee9966!important}
+.home .prints a[href*=person] small{color:#dcb16a!important}
+html .home #film-notes#film-notes,.home #film-notes#film-notes{--color-text:var(--paper-ink);--color-text-muted:var(--paper-muted);--color-accent:var(--paper-accent);--color-accent-hover:var(--paper-accent-hover);--color-border:var(--paper-line);--color-focus:var(--paper-accent);
+ background:linear-gradient(180deg,var(--paper-1),var(--paper-2));color:var(--paper-ink);padding-block:16px}
+.home .endpaper{border-top:2px solid var(--plum)}
+
+/* Wordmark: a placeholder for the approved gold signature. Not a signature specimen. */
+.mast>a.sign:first-child{margin-right:auto;min-height:48px}
+.sign img{display:block;height:44px;width:auto}
+@media(max-width:600px){.sign img{height:34px}}
+
+/* Script titles, restrained: only short H1s. Body, navigation and long titles stay as they were. */
+@font-face{font-family:Parisienne;font-weight:400;font-display:swap;src:url(Parisienne-latin.woff2) format("woff2")}
+body .depth h1{font:400 clamp(40px,4.4vw,56px)/1.2 Parisienne,var(--font-serif);letter-spacing:0;text-transform:none;color:var(--color-accent);margin-bottom:8px}
+body main h1.hand{font-family:Parisienne,var(--font-serif);font-weight:400;font-size:clamp(56px,8.4vw,128px);line-height:1.15;letter-spacing:0;color:var(--color-accent)}
