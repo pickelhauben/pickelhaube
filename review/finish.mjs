@@ -5,7 +5,17 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderOgImage } from '../src/lib/og.ts';
+import { renderOgImage, DISPLAY } from '../src/lib/og.ts';
+
+// Link-preview colours, matching review/public/_astro/palette.v1.css.
+const theme = (bg, accent) => ({ bg, accent, text: '#f4ecda', muted: accent, ...DISPLAY });
+const hub = theme('#0c1916', '#d2a26a');
+const sides = {
+  economist: theme('#0a1417', '#93c2bd'),
+  builder: theme('#170b07', '#ee9966'),
+  person: theme('#14100a', '#dcb16a'),
+  photographer: theme('#0d090e', '#dac6a8'),
+};
 
 const dist = 'review/dist';
 const origin = 'https://pickelhaube.vercel.app';
@@ -42,7 +52,7 @@ for (const file of pages) {
     const label = file === 'index.html' ? 'Economics · Photography' : 'Lawrence Zhang';
     const out = path.join(dist, image);
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, await renderOgImage(title, label));
+    fs.writeFileSync(out, await renderOgImage(title, label, sides[file.split('/')[0]] ?? hub));
   }
   // The resume page has no text yet, so search engines are not pointed at it.
   if (!['404.html', 'resume/index.html'].includes(file)) listed.push(`${origin}/${route(file)}`);

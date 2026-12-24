@@ -10,7 +10,7 @@ const WIDTH = 1200;
 const HEIGHT = 630;
 const MARGIN = 96;
 
-// Colors match the light theme in src/styles/tokens.css.
+// Colors of the default (light) theme, from src/styles/tokens.css.
 const BG = '#fbfaf8';
 const TEXT = '#1c1b19';
 const MUTED = '#5f5c56';
@@ -21,6 +21,32 @@ const ACCENT = '#9a4a1e';
 const FONT_DIR = path.join(process.cwd(), 'src/assets/fonts');
 const SERIF = path.join(FONT_DIR, 'SourceSerif4-Medium.ttf');
 const SANS = path.join(FONT_DIR, 'Inter-Medium.ttf');
+
+/** Colors and title font of one preview image. */
+export interface OgTheme {
+  bg: string;
+  text: string;
+  muted: string;
+  accent: string;
+  font: string; // Pango font name, without the size
+  fontfile: string;
+}
+
+/** The look of the earlier site in src/pages/. */
+const LIGHT: OgTheme = {
+  bg: BG,
+  text: TEXT,
+  muted: MUTED,
+  accent: ACCENT,
+  font: 'Source Serif 4 Medium',
+  fontfile: SERIF,
+};
+
+/** Cormorant Garamond, the heading font of the live site in review/. */
+export const DISPLAY = {
+  font: 'Cormorant Garamond SemiBold',
+  fontfile: path.join(FONT_DIR, 'CormorantGaramond-SemiBold.ttf'),
+};
 
 /** Escape characters that have a special meaning in Pango markup. */
 function escapeMarkup(text: string): string {
@@ -53,17 +79,21 @@ async function renderText(
  * Build a 1200×630 PNG with a small label (e.g. "Lawrence Zhang · Work")
  * above a large serif title.
  */
-export async function renderOgImage(title: string, label: string): Promise<Buffer> {
+export async function renderOgImage(
+  title: string,
+  label: string,
+  theme: OgTheme = LIGHT,
+): Promise<Buffer> {
   const textWidth = WIDTH - MARGIN * 2;
   // Long titles get a smaller size so they never run off the image.
-  const titleSize = title.length > 60 ? 56 : 72;
+  const titleSize = title.length > 60 ? 64 : 88;
 
-  const labelImage = await renderText(label, 'Inter Medium 30', SANS, MUTED, textWidth);
+  const labelImage = await renderText(label, 'Inter Medium 30', SANS, theme.muted, textWidth);
   const titleImage = await renderText(
     title,
-    `Source Serif 4 Medium ${titleSize}`,
-    SERIF,
-    TEXT,
+    `${theme.font} ${titleSize}`,
+    theme.fontfile,
+    theme.text,
     textWidth,
   );
 
@@ -74,12 +104,12 @@ export async function renderOgImage(title: string, label: string): Promise<Buffe
 
   // A thin accent strip along the bottom edge.
   const strip = await sharp({
-    create: { width: WIDTH, height: 12, channels: 4, background: ACCENT },
+    create: { width: WIDTH, height: 12, channels: 4, background: theme.accent },
   })
     .png()
     .toBuffer();
 
-  return sharp({ create: { width: WIDTH, height: HEIGHT, channels: 4, background: BG } })
+  return sharp({ create: { width: WIDTH, height: HEIGHT, channels: 4, background: theme.bg } })
     .composite([
       { input: labelImage.data, left: MARGIN, top },
       { input: titleImage.data, left: MARGIN, top: top + labelImage.info.height + gap },
