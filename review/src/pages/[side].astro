@@ -18,7 +18,7 @@ const about:Record<string,string>={
  economist:'Research and case studies by Lawrence Zhang on Michigan’s Depression-era roads, Tucson’s water and why regimes end.',
  builder:'How Lawrence Zhang builds and hands over institutions: the Economics Student Association, PhaPhor, EV charging, a student fee board and Global Shapers.',
  person:'Lawrence Zhang on growing up between China and the United States, choosing a name, and the questions behind the work.',
- photographer:'Desert, three photographs by Lawrence Zhang, with notes on the order they are in.',
+ photographer:'Desert and Waterlines, two photographic sequences by Lawrence Zhang.',
 };
 // Where each picture's subject sits, so the tall crop keeps it in frame.
 const focus:Record<string,string>={economist:'48% 70%',builder:'56% 46%',person:'23% 64%',photographer:'50% 54%'};
@@ -69,10 +69,19 @@ const pages: Record<string,string>={
  photographer:`<header><h1>Photographer</h1><h2>Desert</h2><p>Three photographs. Follow the figure from the ridge to the foot of the mountain, then look for it in the last frame.</p></header>
  ${['A lone walker beneath a pale sky','A figure facing a copper mountain','Light falling across a rippled dune in Gansu'].map((alt,i)=>`<figure id="plate-${i+1}" tabindex="-1"><a href="../desert/${i+1}-2048.webp" aria-label="Open photograph ${i+1} at full size"><img ${i?'loading="lazy"':'style="view-transition-name:photographer"'} src="../desert/${i+1}-2048.webp" srcset="../desert/${i+1}-960.webp 960w, ../desert/${i+1}-1280.webp 1280w, ../desert/${i+1}-2048.webp ${size[i][0]}w" sizes="(max-width:1240px) 100vw, 1240px" width="${size[i][0]}" height="${size[i][1]}" alt="${alt}"></a><figcaption><small>0${i+1} / 03　 ${['Ridge','Mountain','Gansu'][i]}</small><a href="#plate-${(i+1)%3+1}">${i===2?'First ↑':'Next ↓'}</a></figcaption></figure>`).join('')}
  <section><h3>On the edit</h3><div><p>In the first frame the walker gives the ridge a scale. In the second, the dark shape of a coat holds my eye. I kept the dune for last because its folds take over the job of the figure. Start there and the series reads differently.</p>${link('See the sequence without notes','photography/index.html')}</div></section>
- <section><h3>Why only three</h3><div><p>I like the moment of editing when moving one photograph changes how I read the next. A small selection gives each picture room. <i>Desert</i> is the one series I’ve finished editing for this site.</p></div></section>`
+ <section><h3>Why only three</h3><div><p>I like the moment of editing when moving one photograph changes how I read the next. A small selection gives each picture room.</p></div></section>
+ <header><h2>Waterlines</h2></header>
+ <figure id="water-1"><a href="../waterlines/1.jpg"><img loading="lazy" src="../waterlines/1.jpg" width="1080" height="1080" alt="A gull floating above a school of fish"></a><figcaption><small>01 / 04　Gull over fish</small></figcaption></figure>
+ <figure id="water-2"><a href="../waterlines/2.jpg"><img loading="lazy" src="../waterlines/2.jpg" width="1080" height="1080" alt="A red-topped lighthouse at the end of a pier"></a><figcaption><small>02 / 04　Lighthouse</small></figcaption></figure>
+ <figure id="water-3"><a href="../waterlines/3.jpg"><img loading="lazy" src="../waterlines/3.jpg" width="1080" height="1080" alt="A red windmill reflected in the water"></a><figcaption><small>03 / 04　Windmill</small></figcaption></figure>
+ <figure id="water-4"><a href="../waterlines/4.jpg"><img loading="lazy" src="../waterlines/4.jpg" width="1080" height="1080" alt="Mountain ridges reflected in a still lake"></a><figcaption><small>04 / 04　Lake</small></figcaption></figure>`
 };
 const css=import.meta.glob<string>('../depth.css',{query:'?raw',import:'default',eager:true})['../depth.css'];
 const look=import.meta.glob<string>('../look.css',{query:'?raw',import:'default',eager:true})['../look.css'];
-const output=shell.replace('</head>','<style>'+css+look+'</style></head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Back to all four sides</a>'+pages[side]+journey+'</article>');
+// Enhance only the Photographer route. The original plates remain the static and deep-link view.
+const gallery = side === 'photographer'
+  ? '<div id="volumes" hidden></div><script type="module" src="/volumes.js"></script>'
+  : '';
+const output=shell.replace('</head>','<style>'+css+look+'</style></head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,gallery+'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Back to all four sides</a>'+pages[side]+journey+'</article>');
 ---
 <Fragment set:html={output}/>
