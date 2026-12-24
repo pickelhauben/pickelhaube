@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/check-placeholders.mjs",
-    "build:review": "astro build --root review && node review/finish.mjs && node scripts/check-placeholders.mjs review/dist",
+    "build:review": "astro build --root review && node review/bundle-film.mjs && node review/finish.mjs && node scripts/check-placeholders.mjs review/dist",
     "preview": "astro preview",
     "check": "astro check",
     "format": "prettier --write .",

@@ -55,7 +55,7 @@ for (const file of pages) {
     fs.writeFileSync(out, await renderOgImage(title, label, sides[file.split('/')[0]] ?? hub));
   }
   // The resume page has no text yet, so search engines are not pointed at it.
-  if (!['404.html', 'resume/index.html', 'flight/index.html'].includes(file)) listed.push(`${origin}/${route(file)}`);
+  if (!['404.html', 'resume/index.html'].includes(file)) listed.push(`${origin}/${route(file)}`);
 }
 if (missing.length) throw new Error(`Links to missing files:\n${missing.join('\n')}`);
 

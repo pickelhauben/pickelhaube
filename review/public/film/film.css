@@ -1,8 +1,12 @@
 /*
-  The opening film. film.js draws it; this file lays it out.
-  One stage: the name on one side and the bow on the other, or above and below
-  on tall screens.
+  The opening film. film.js plays it; this file lays it out.
 */
+@font-face {
+  font-family: FilmInter; /* the site's Inter, for the signs inside the film */
+  src: url(/_astro/Inter-Medium.DvphOyYU.woff2) format('woff2');
+  font-display: block;
+}
+
 @font-face {
   font-family: FilmKai; /* LXGW WenKai TC, only the two characters 郡科. SIL OFL 1.1 */
   src: url(./kai-junke.ttf) format('truetype');
@@ -103,8 +107,8 @@ html.film-off .film {
 }
 
 /* ---- One stage ------------------------------------------------------------
-   Back to front: the world that opens from the horizon (desert, painting below
-   the line, the photograph it ends on), shade, the line, name, bow and arrow. */
+   Back to front: the photograph it ends on, the two names as a still, and the
+   canvas the film is drawn on. The canvas is clear where the night is. */
 .film-stage {
   position: relative;
   min-height: 0;
@@ -119,129 +123,72 @@ html.film-off .film {
   max-width: none;
 }
 
-.film .photo,
-.film .painting {
-  will-change: transform;
-}
-
 .film .photo {
   object-fit: cover;
   object-position: 50% 38%;
   opacity: 0;
 }
 
-/* The painting has no edge: it rises out of the sand below the horizon. */
-.film .painting {
+.film .names {
   position: absolute;
-  left: 0;
-  width: 100%;
+  inset: 0;
+  display: none;
+  place-content: center;
+  gap: 0.5rem;
   max-width: none;
-  object-fit: cover;
-  object-position: 50% 62%;
-  opacity: 0;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000a 34%, #000 70%);
-  mask-image: linear-gradient(to bottom, transparent, #000a 34%, #000 70%);
-}
-
-/* A soft pool of shade behind the family name. */
-.film .shade {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #0d0908a6, #0d09086b 55%, #0d090800);
-  opacity: 0;
-}
-
-.film .horizon {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 1.5px;
-  background: linear-gradient(to right, #d2a26a00, #d2a26a 8%, #ffe9b0 50%, #d2a26a 92%, #d2a26a00);
-  box-shadow: 0 0 12px #ffc45e66;
-  opacity: 0;
-}
-
-.film .action {
-  pointer-events: none;
-}
-
-/* ---- Split-flap name board --------------------------------------------- */
-.film .board {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: max-content;
-  display: flex;
-  justify-content: center;
-  gap: 0.07em;
-  font: 800 4rem/1 var(--font-sans);
-  perspective: 12em;
-}
-
-.film .tile {
-  position: relative;
-  width: 0.92em;
-  height: 1.3em;
+  margin: 0;
   text-align: center;
+  background: #070b0a80;
+}
+
+.film .names span:first-child {
+  font: 800 clamp(2rem, 9vw, 6rem) / 1 var(--font-sans);
   text-transform: uppercase;
-  color: #fbf7ec;
+  letter-spacing: 0.08em;
 }
 
-.film .half,
-.film .flap {
+.film .names span:last-child {
+  /* FilmKai holds only 郡科, so the still sets all three in one system serif. */
+  font:
+    clamp(3rem, 14vw, 9rem) / 1.2 'Songti TC',
+    'Noto Serif CJK TC',
+    serif;
+}
+
+.film.still .photo {
+  opacity: 1;
+}
+
+.film.still .names {
+  display: grid;
+}
+
+.film.still .space {
+  display: none;
+}
+
+/* The side the arrow is passing through. */
+.film .chapter {
   position: absolute;
-  left: 0;
-  width: 100%;
-  height: 50%;
-  overflow: hidden;
-  background: #11191aee;
-  backface-visibility: hidden;
+  left: clamp(1rem, 3vw, 3rem);
+  bottom: 5rem;
+  display: grid;
+  gap: 0.15rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 0.9rem;
+  border-left: 2px solid var(--gold);
+  background: #070b0ad9;
+  text-decoration: none;
 }
 
-.film .top {
-  top: 0;
-  border-radius: 0.08em 0.08em 0 0;
-  transform-origin: bottom;
+.film .chapter b {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--gold);
 }
 
-.film .bottom {
-  bottom: 0;
-  border-radius: 0 0 0.08em 0.08em;
-  background: #182324ee;
-  transform-origin: top;
-  border-top: 1px solid #0006;
-}
-
-.film .half span,
-.film .flap span {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 1.3em;
-  line-height: 1.3em;
-}
-
-.film .top span {
-  top: 0;
-}
-
-.film .bottom span {
-  bottom: 0;
-}
-
-/* ---- The characters ------------------------------------------------------- */
-.film .action .line {
-  fill: none;
-  stroke: var(--ivory);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.film .action .given {
-  font-family: FilmKai, serif;
-  fill: var(--ivory);
+.film .chapter span {
+  font-size: 1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
