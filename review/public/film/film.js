@@ -372,11 +372,10 @@
 
   /** The end of the film. Someone who has already scrolled on keeps their place. */
   function finish() {
-    frame = 0;
+    frame = -1; // not playing any more, but leave() should still run
+    if (scrollY === 0) return leave();
     pauseButton.hidden = true;
     skipButton.textContent = 'Enter';
-    frame = -1; // so leave() still runs
-    if (scrollY === 0) leave();
   }
 
   function play() {
