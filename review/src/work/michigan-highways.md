@@ -3,7 +3,7 @@ title: Paying for Michigan’s roads
 side: Economist
 order: 1
 summary: What happens to a road budget when the tax behind it depends on people driving?
-role: Author
+role: Researcher
 org: Economic History Project, Eller Economics Society
 dates: May 2026
 status: Working paper, in revision

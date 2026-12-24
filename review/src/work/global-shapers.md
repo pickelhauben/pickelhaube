@@ -17,11 +17,9 @@ The Global Shapers Community is a network of local hubs for people under 30, sta
 
 I lead the Tucson team and coordinate its local work. I also serve on the hub’s recruitment and onboarding committee, which is where a new member first learns what the group expects of them.
 
-In November 2026 the hub’s fall retreat was planned for Tucson, and I arranged the space at the University of Arizona. Finding a first project for Tucson was one of its aims.
-
 ## Where it stands
 
-The team doesn’t have a finished project to show. A conference idea is on hold. I’d rather say that here than list plans as results.
+The team doesn’t have a finished project to show.
 
 ## Sources
 

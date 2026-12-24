@@ -2,7 +2,7 @@
 title: Finding a place for a charging station
 side: Builder
 order: 7
-summary: Site agreements and revenue sharing for a Bull Group EV charging project in Hubei, China.
+summary: Site agreements and revenue sharing for an EV charging project in Hubei, China.
 role: Project lead
 org: DragonBee (Longfeng) Technology
 dates: Started June 2025

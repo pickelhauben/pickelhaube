@@ -11,7 +11,7 @@ status: Finished. Dollar estimates left out
 
 ## The question
 
-Tucson Water looks after about 4,600 miles of pipe across 391 square miles. Replacing old pipe costs money now. The benefit is mostly something that doesn’t happen: an outage, a closed road, a business that can’t open. Our team was asked to describe that benefit in economic terms.
+Tucson Water runs the pipes that supply the city. Replacing old pipe costs money now. The benefit is mostly something that doesn’t happen: an outage, a closed road, a business that can’t open. Our team was asked to describe that benefit in economic terms.
 
 ## Two models for two questions
 
@@ -23,10 +23,10 @@ The two answers measure different things. One is harm avoided. The other is acti
 
 ## What to be careful about
 
-The utility’s record for 2021 to 2025 gave us 819 separate outages over 112 days. Most outages reach one area for a limited time. A model of the whole city losing water for a day describes an extreme case, and its result shouldn’t be read as a typical day.
+Most outages reach one area for a limited time. A model of the whole city losing water for a day describes an extreme case, and its result shouldn’t be read as a typical day.
 
 The resiliency factors carry a lot of weight. A small change in how long an industry can keep working moves the total. I’ve left the team’s dollar, job and tax estimates off this page until they have been checked again.
 
 ## Sources
 
-*Water Infrastructure Investments in Tucson*, student team poster, Eller Partnerships Office, University of Arizona, presented to Tucson Water. The outage counts are the team’s, from the utility’s records.
+*Water Infrastructure Investments in Tucson*, student team poster, Eller Partnerships Office, University of Arizona, presented to Tucson Water.

@@ -36,6 +36,14 @@ One test on one decade is not much. Everything else I’ve tried on this data is
 
 I still work on the wider idea, which describes a society as a settlement among eight orders, such as the state, the clan and the church. For now it suggests hypotheses. It has no agreed condition under which it would be wrong, so I don’t treat it as a finding. The next step is to write those conditions down before coding any cases.
 
+<figure class="drawing">
+<picture>
+<source media="(min-width: 1100px)" srcset="/research/society-wide-1000.webp 1000w, /research/society-wide-1600.webp 1600w" sizes="960px" width="1000" height="1333">
+<img src="/research/society-phone-780.webp" srcset="/research/society-phone-780.webp 780w, /research/society-phone-1170.webp 1170w" sizes="(min-width: 600px) 560px, 92vw" width="780" height="5150" loading="lazy" decoding="async" alt="Six layers of equal size: instinct, order, organization, settlement, society and multi-society. Three order systems run through them: family, market and narrative. A family bakery runs on both family and market. At the settlement layer, market is kept apart from family and from narrative, while family and narrative bargain. The family system stops at society; market and narrative reach other societies. Zigzag lines mark friction between orders and between organizations.">
+</picture>
+<figcaption>A working drawing of the wider framework. It is theory, not evidence: nothing in it is measured or to scale, and how the systems combine into layers is still being worked out. The family bakery is an invented example. The drawing names eight orders (family, community, market, command, force, narrative, guild and inquiry) and traces three. <a href="/research/society-wide-1600.webp">Open the drawing full size</a></figcaption>
+</figure>
+
 ## Next: education
 
 Every order wants to shape the young. Over time schooling has moved between families, churches, guilds and the state, and that makes it a good place to look closely.
