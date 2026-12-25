@@ -21,7 +21,7 @@
 @media(max-width:800px){.depth section{display:block;padding:32px 0}.depth section div+div{margin-top:24px}.depth header{margin-bottom:24px}.depth figure{margin-bottom:32px}}
 .depth ul{padding-left:1.2em;margin-bottom:16px}
 .depth li{max-width:56ch;margin-bottom:8px;line-height:1.65}
-.depth .journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-top:32px;border-top:1px solid var(--color-border)}
+.depth .journey{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;padding-top:32px;border-top:1px solid var(--color-border)}
 .depth .journey>*{display:block;color:var(--color-text);text-decoration:none}
 .depth .journey img{max-height:none;object-fit:cover}
 .depth .journey b{display:block;font:500 24px/1.2 var(--font-serif)}
@@ -35,7 +35,8 @@
 .depth .journey small{color:#e4ece7}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.depth .journey .glass{background:rgb(12 26 22/.92)}}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.depth .journey .glass{background:#0c1a16;-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media(max-width:800px){.depth .journey{grid-template-columns:1fr 1fr;gap:24px 16px}}
+@media(max-width:1100px){.depth .journey{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.depth .journey{grid-template-columns:1fr 1fr;gap:24px 16px}.depth .journey>:nth-child(5){grid-column:1/-1}.depth .journey>:nth-child(5) img{aspect-ratio:2/1;object-position:50% 85%!important}}
 /* Following a side carries its picture into the next page. */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(*){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}}
 @media(max-width:800px){.depth .journey .glass{inset:4px 4px auto;width:fit-content;max-width:calc(100% - 8px);padding:4px 8px}.depth .journey b{font-size:clamp(17px,4.8vw,22px)}.depth .journey a small{display:none}}
