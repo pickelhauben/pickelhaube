@@ -12,7 +12,7 @@ const notes=[
  'Building institutions and handing leadership on.',
  'Places and experiences that shaped my path.',
  'Blut und Wille and the question of becoming whole.',
- 'Desert, in three photographs.',
+ 'Photographs, in series.',
  'Five poems, in an illustrated book.'
 ]
 let selected=-1,changed=0,prior=-1
