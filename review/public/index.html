@@ -616,6 +616,32 @@ button:disabled{opacity:.32;cursor:default}
 @media(max-aspect-ratio:4/5){.ready:after{top:6.6%;font-size:10px}.ready #scene .gallery #print4.print:after{top:117%;font-size:12px}.ready #scene .gallery #print4.print{margin-top:0}.ready #scene .gallery a.print:after{font-size:12px}}
 
 </style><style>.ready .portrait:before,.ready .portrait:after{display:none}.portrait:empty{background:url(/space/portrait-still.webp) center/contain no-repeat}.portrait:empty:before,.portrait:empty:after{display:none}.portrait{height:45svh;width:25vw;pointer-events:auto}.cycle{position:absolute;bottom:-6%;left:50%;transform:translateX(-50%);font:16px Georgia;color:ivory;white-space:nowrap;background:#041611bf;border:1px solid #efd69870;padding:8px 14px;border-radius:30px;cursor:pointer}.cycle:focus-visible{outline:3px solid ivory}.pin:not(.ready) .cycle{display:none}@media(max-aspect-ratio:4/5){.portrait{height:29svh;width:40vw}.cycle{bottom:-8%;font-size:12px;padding:7px}#scene .identity{top:30%}}.ready .cycle{bottom:-10%}.ready .portrait{touch-action:pan-y}@media(max-aspect-ratio:4/5){.ready .cycle{bottom:0}#scene .identity{width:29vw;top:32%}.ready #scene .gallery a.print:after{top:109%}}
+
+#scene .identity{display:block;left:50%;top:5%;width:min(25vw,174px);pointer-events:none}
+@media(max-width:760px){#scene .identity{top:6.2%;width:27vw}}
+#scene .gallery a.print:after{max-width:30vw}
+#scene .portrait{top:42%;width:min(32vw,26svh);height:min(40vw,33svh);z-index:5}
+#scene .portrait .cycle{inset:0;transform:none;width:100%;height:100%;background:none;border:none;touch-action:manipulation}
+#scene.selected .portrait,.rail,.hint,#count,.overview:empty,#open:empty,.reset{display:none!important}
+#scene.selected .reset{display:block!important}
+#scene .readout{position:absolute;inset:auto 0 1.2%;width:100%;height:21%;transform:none;display:grid;grid-template-columns:48px minmax(0,560px) 48px;justify-content:center;align-content:center;gap:0;z-index:8;text-align:center;background:linear-gradient(transparent,#02130fe6 25%,#02130ff5);pointer-events:auto}
+#scene .readout button{width:auto;min-width:44px;min-height:44px;color:#ffdf9b;pointer-events:auto}
+#scene .readout .reset{grid-column:2;font:500 14px var(--font-sans);margin:auto;padding:0 8px}
+#scene .overview,.listInfo{font:500 clamp(14px,1.25vw,18px)/1.35 var(--font-sans);color:#fff7e4;text-transform:none;letter-spacing:normal;white-space:normal}
+#scene #open{display:block;font:600 clamp(19px,2.15vw,32px)/1.2 var(--font-serif);color:#ffdf9b;min-height:44px;padding:10px 0;pointer-events:auto}
+#scene .gallery a.print:after{white-space:nowrap;pointer-events:auto}
+#scene .gallery a.print.front:after{display:none}
+#scene:not(.selected) .gallery a.print:after,#scene.selected .gallery a.print:not(.front):after{font-size:clamp(12px,1.3vw,19px)}
+#scene.still .gallery a.print{left:var(--left)!important;top:var(--top)!important;transform:translate(-50%,-50%)!important;width:var(--size)!important;height:var(--size)!important}
+#scene.still .portrait{pointer-events:none}
+.pin:has(#scene[hidden]) .freeze{display:none}
+#scene.still .gallery a.print .frame{visibility:visible}
+#scene .gallery a.print{touch-action:manipulation}
+#scene .gallery a.print:focus-visible{outline:3px solid ivory}
+@media(max-height:620px){#scene .readout{height:auto;min-height:22%}#scene .overview{font-size:13px}#scene .readout .reset{min-height:36px}}
+.pin :focus-visible{outline:3px solid #ffdc8a;outline-offset:3px}
+.listInfo{padding:12px 0}.listInfo a{display:block;color:#ffe09d;min-height:44px}
+@media(max-width:760px){#scene .readout{grid-template-columns:44px 1fr 44px;height:23%;bottom:0}#scene .gallery a.print:after{padding:1px 2px}.bar button,.freeze{min-height:44px}}
 </style><div class=pin><canvas class=space aria-hidden=true></canvas><button class=freeze hidden>Pause</button><div class="bar"><h2>Perspectives</h2><button hidden aria-controls="scene directory">List view</button></div>
 <div id=scene hidden><div class=identity><img src="/signature-gold.webp" alt="Lawrence Zhang"><h3>Choose a perspective</h3></div>
 <div class=portrait aria-hidden=true></div><nav class=gallery aria-label="Visual perspectives">

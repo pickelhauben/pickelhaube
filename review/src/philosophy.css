@@ -168,3 +168,17 @@ body .depth .states dt{font:600 14px/1.55 var(--font-sans);letter-spacing:0;colo
  @keyframes cover{to{transform:translateZ(13cqw) rotateY(-98deg)}}
 }}
 @media (prefers-reduced-motion:reduce){.depth :is(.triad *,.say>*,.record *,.switch i,.field:before,.field i:before){transition:none}}
+
+/* Small-screen reading edition */
+@media(max-width:900px){
+ .depth[data-side=philosophy]{--color-text:#fff6e9;--color-text-muted:#f3dfcf;--color-accent:#ffdaab}
+ .depth .paper{background:#fff6e5;color:#30131a;--color-text:#30131a;--color-text-muted:#57333c;--color-accent:#841932;padding:8px 20px 26px}
+ .depth[data-side=philosophy] :is(p,li,dd,dt){font:500 18px/1.68 system-ui,sans-serif;letter-spacing:normal;color:var(--color-text)}
+ .depth[data-side=philosophy] :is(.note,figcaption,small,label){font:500 16px/1.55 system-ui,sans-serif;color:var(--color-text-muted)}
+ .depth[data-side=philosophy] .said blockquote{font:600 23px/1.44 Georgia,serif;color:var(--color-accent)}
+ .depth[data-side=philosophy] :is(h1,h2,h3){font-family:Georgia,serif;line-height:1.18;color:var(--color-text)}
+ .depth[data-side=philosophy] h1{font:600 18px/1.6 system-ui,sans-serif;color:#ffdaab}
+ .depth[data-side=philosophy] h2{font-size:clamp(32px,8vw,42px)}
+ .depth[data-side=philosophy] .picks label:has(:checked){color:#fff6e5;background:#841932}
+ .depth :focus-visible{outline:3px solid currentColor;outline-offset:4px}
+}
