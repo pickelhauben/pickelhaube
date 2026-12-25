@@ -35,7 +35,10 @@ export async function dust(host){
  panel.replaceChildren();let button=document.createElement('button');button.className='cycle';panel.append(button)
  const labels=['Portrait','Concept 08','Unity Star','Brand Star','Crest 2','Crest 1','Crest 3']
  const name=(text)=>{button.setAttribute('aria-label',text)}
- name(labels[0]+'. Show '+labels[1])
+ // What comes next is left as a surprise. A screen reader hears each form once it has arrived.
+ const NEXT='Explore another form',said=document.createElement('span');said.className='quiet';said.setAttribute('aria-live','polite');panel.after(said)
+ let told=0
+ name(NEXT)
  // Two orderings of the rim: one is on screen while the other is rewritten, and
  // the grains trade places between them a few at a time.
  const ranks=[0,1].map(k=>{const a=new T.BufferAttribute(new Float32Array(n),1);g.setAttribute('rank'+k,a);return a})
@@ -45,8 +48,10 @@ export async function dust(host){
  // The shader eases each grain over .02 either side of its rank, so a peak of
  // .31 keeps every moving grain inside 33%.
  const PEAK=.31,REST=.08,SETTLE=3,CYCLE=9
- // How much of the picture the centre takes. The rest of the scene is arranged around it.
- const GROW=1.22,HEIGHT=small?.15:.13
+ // How much of the picture the centre takes. The rest of the scene is arranged around it: a wide screen has the
+ // most room, an upright phone some, above the orbits; an upright tablet and a phone on its side have none to spare.
+ // The touch area in index.html (--grow) follows the same steps.
+ const tall=innerWidth/innerHeight<.8,GROW=1.22*(small?tall?1.15:1:tall?1:1.2),HEIGHT=small?tall?.19:.15:.13
  // How far loose dust may travel before it thins out: to the sides of a phone, further on a wide screen.
  const view=new T.Vector2(small?.92:.62,.72).multiplyScalar(GROW)
  let storm=0
@@ -71,7 +76,7 @@ export async function dust(host){
  async function show(i){
  const rev=++epoch
  // A form that cannot be loaded is passed over; the portrait always can.
- const next=await load(names[i]).catch(e=>console.warn(names[i],e));if(epoch!==rev)return;if(!next)return show((i+1)%names.length);morph(next);idx=i;name(labels[i]+'. Show '+labels[(i+1)%names.length]);host.redraw?.()
+ const next=await load(names[i]).catch(e=>console.warn(names[i],e));if(epoch!==rev)return;if(!next)return show((i+1)%names.length);morph(next);idx=i;host.redraw?.()
  }
  host.showIdentity=show;button.onclick=()=>show((idx+1)%names.length)
  // The centre form of a perspective: the open book for Philosophy, otherwise grains over its own sculpture.
@@ -102,17 +107,18 @@ export async function dust(host){
    if(!slot)morph(cache[names[idx]])
    else if(cache[slot.id])morph(cache[slot.id])
    else form(slot).then(f=>{if(epoch===rev){morph(f);host.redraw?.()}},e=>console.warn(slot.id,e))
-   name(slot?'Enter '+slot.link.dataset.name:labels[idx]+'. Show '+labels[(idx+1)%names.length])
+   name(slot?'Enter '+slot.link.dataset.name:NEXT)
  }
  const reach=camera.position.length(),lens=Math.tan(camera.fov*Math.PI/360)
  points.position.copy(camera.position).add(at.set(0,HEIGHT,.5).unproject(camera).sub(camera.position).normalize().multiplyScalar(reach))
  const extent=GROW*.85*(small?.545:.431)*2*lens*reach*(small?camera.aspect:1)
  points.scale.setScalar(extent);depth.position.copy(points.position);depth.scale.copy(points.scale)
- at.copy(points.position).project(camera);place.x=(1+at.x)/2*p.width;place.y=(1-at.y)/2*p.height;place.unit=p.height*extent/(2*lens*reach);place.on=true
+ at.copy(points.position).project(camera);place.x=(1+at.x)/2*p.width;place.y=(1-at.y)/2*p.height;place.unit=p.height*extent/(2*lens*reach);place.on=true;host.centre=place
  // Entering early hurries the regroup along; keep that progress if it is called off.
  start=Math.min(start,time-(p.paused?1:Math.min(1,p.fly*1.45))*duration)
  if(waiting&&time-start>=.54*duration)morph(waiting)
  const mix=time-start>=duration-1e-6?1:(time-start)/duration
+ if(mix===1&&told!==idx&&!p.slots[active]){told=idx;said.textContent=labels[idx]}
  if(fresh&&mix>=.48){renew();if(turns&&!p.paused){formed=start+duration;burst=1}}
  if(!fresh){
    const age=Math.max(0,time-formed),lap=Math.max(0,age-6)/CYCLE,next=lap?Math.floor(lap)+1:0

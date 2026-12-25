@@ -1,3 +1,4 @@
+import {labels} from './labels.js'
 // The five sculptures and Art's two small companions. They travel in the plane of the great ring, lifted a little
 // above it and round the centre, so they really pass in front of the Atlas and behind it.
 const COMPANIONS=['photography','poetry']
@@ -11,7 +12,10 @@ export function prepare(T,scene,host,renderer,assets){
  philosophy:{size:.143,color:0x80342b,rough:.6,metal:.08,shape:[.89,1.18,.57],lag:-.04}}
  const SMALLER=.88,SPEED=.082
  const links=[...host.shadowRoot.querySelectorAll('.print')]
- let view,geom,phone,plane,path,seen=''
+ const names=labels(host.shadowRoot)
+ let view,geom,phone,plane,path,sized=''
+ // The names are measured again once their lettering has arrived.
+ document.fonts?.ready.then(()=>{sized='';host.redraw?.()})
  const slots=Object.keys(defs).map((id,i)=>{const root=new T.Group();scene.add(root);return {root,id,link:links[i],place:{}}})
  const moons=COMPANIONS.map((id,j)=>({root:new T.Group(),id,link:links[slots.length+j],place:{},item:null,span:1}))
  const bounce=new T.DirectionalLight(0x649980,.68);bounce.position.set(-2,-5,2);scene.add(bounce)
@@ -81,11 +85,10 @@ export function prepare(T,scene,host,renderer,assets){
  m.moon=true;pin(m,small,camera,w,h,k)
  })
  })
- // A name that would land on a nearer sculpture steps aside until it has passed.
- const all=[...slots,...moons],half=s=>s.link.dataset.name.length*3.7+8;for(const s of all){const {x,y,box,z}=s.at,ly=y+box/2+11,hidden=p.selected>=0&&ly>h-165&&Math.abs(x-w/2)<230||all.some(o=>o!==s&&o.at.z>z&&Math.hypot(Math.max(0,Math.abs(o.at.x-x)-half(s)*.6),o.at.y-ly)<o.at.px*.5);if(s.place.hidden!==hidden){s.place.hidden=hidden;s.link.classList.toggle('covered',hidden)}}
- // Names keep inside the picture, and a companion's name gives way to any other.
- for(const s of all){const {x,y,box}=s.at,r=half(s),inn=Math.round(Math.max(0,r-x+4)-Math.max(0,x+r+4-w));if(s.place.inn!==inn){s.place.inn=inn;s.link.style.setProperty('--in',inn+'px')}s.at.lx=x+inn;s.at.ly=y+box/2+11}
- for(const m of moons){const clash=!m.place.hidden&&all.some(o=>o!==m&&!(o.moon&&o.at.z<m.at.z)&&!o.place.hidden&&Math.abs(o.at.ly-m.at.ly)<15&&Math.abs(o.at.lx-m.at.lx)<half(o)+half(m)-8);if(m.place.clash!==clash){m.place.clash=clash;m.link.classList.toggle('clash',clash)}}
- host.positions=()=>[...slots,...moons].map(s=>[s.id,...s.root.position.toArray().map(x=>+x.toFixed(3)),s.at])
+ const all=[...slots,...moons],room=w+'x'+h
+ if(sized!==room){sized=room;names.measure(all)}
+ names.draw(all,host.centre,p,w,h,performance.now())
+ host.names=()=>({zone:names.zone,list:all.map(s=>({id:s.id,shown:s.name.shown,...s.name.at}))})
+ host.positions=()=>all.map(s=>[s.id,...s.root.position.toArray().map(x=>+x.toFixed(3)),s.at])
  }}
 }

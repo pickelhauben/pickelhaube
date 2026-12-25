@@ -33,7 +33,7 @@ if(!paused&&dt<2000)clock+=dt/1000
 env.moveCamera(camera,p.x*4.6,-p.y*10)
 env.setTime(clock);env.setPhase(clock*.003)
 portal?.frame({...p,seconds:clock,paused})
-slots.draw(camera,p,clock,w,h);busy=center(scene,camera,renderer,{...p,paused,width:w,height:h,slots:slots.slots},clock,q);env.before(camera);renderer.render(scene,camera)
+slots.draw(camera,{...p,paused},clock,w,h);busy=center(scene,camera,renderer,{...p,paused,width:w,height:h,slots:slots.slots},clock,q);env.before(camera);renderer.render(scene,camera)
 if(dt>0){frames.push(dt);if(frames.length>120)frames.shift()}
 host.quality=q
 host.stats=()=>({ratio:q.ratio,share:q.share,level:q.level,levels:q.levels,revision:T.REVISION,lod,clock,errors,gl:renderer.getContext().getError(),programs:renderer.info.programs.length,calls:renderer.info.render.calls,frames:frames.length,ms:frames.reduce((a,b)=>a+b,0)/frames.length})
