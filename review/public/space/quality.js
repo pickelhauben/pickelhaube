@@ -22,10 +22,11 @@ export function quality(){
    if(trial){ // did the last step help?
     const t=trial;trial=null
     if(t.up&&(mid>target||slow>28)){ceiling=t.from;return set(t.from)}
-    // Two steps down without any gain: the wait is not for the picture (a battery saver, say), so take the sharpness back.
-    if(!t.up&&mid>t.ms*.93){if(++stuck>=2){stuck=9;ceiling=t.home;return set(t.home)}}else stuck=0
+    // A screen only shows whole beats, so a gain can take a few steps to appear. After four without any, or at the
+    // bottom, the wait is not for the picture (a battery saver, say): take the sharpness back.
+    if(!t.up&&mid>t.ms*.93){if(++stuck>=4||level===ladder.length-1){stuck=9;ceiling=t.home;return set(t.home)}}else stuck=0
    }
-   if(mid>target||slow>34){good=0;if(stuck<9&&++late>=2&&level<ladder.length-1){late=0;const home=stuck?q.home:level;q.home=home;trial={up:false,from:level,home,ms:mid};return set(level+1)}}
+   if(mid>target||slow>34){good=0;if(stuck<9&&++late>=(stuck?1:2)&&level<ladder.length-1){late=0;const home=stuck?q.home:level;q.home=home;trial={up:false,from:level,home,ms:mid};return set(level+1)}}
    else{late=0;if(++good>=5&&level>ceiling){good=0;trial={up:true,from:level};return set(level-1)}}
    return false
   }}
