@@ -39,7 +39,7 @@ staticButton.textContent='← Albums'
 staticButton.style.cssText='padding:12px;color:var(--accent);background:var(--ink);border:1px solid var(--line-strong);cursor:pointer'
 staticButton.hidden=true
 article.prepend(staticButton)
-const staticParts=[...article.children].filter(el=>!el.matches('.journey'))
+const staticParts=[...article.children].filter(el=>!el.matches('.journey,.rooms'))
 function staticView(id){
   stop()
   host.hidden=true

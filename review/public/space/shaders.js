@@ -12,32 +12,46 @@ void main(){ float across = 1.0 - abs(vSide); across *= across * (3.0 - 2.0 * ac
 // ring plane: the radial profile texture carries lanes, bands and gaps; light, shadow, blur and haze are computed here
 export const discVertex = `in vec2 aUv; in float aLayer; out float vLayer; out vec2 vUv; out vec3 vWorld; out float vDepth, vBack; out vec3 vView; uniform vec3 uBack; uniform vec2 uScatter; void main(){ vUv = aUv; vLayer = aLayer; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz;
   vec4 mv = viewMatrix * w; vView = mv.xyz; vDepth = -mv.z; gl_Position = projectionMatrix * mv; vBack = pow(max(dot(normalize(mv.xyz), normalize(mat3(viewMatrix) * uBack)), 0.0), uScatter.y); }`;
-export const discFragment = `${fog} uniform sampler2D uProfile; uniform vec3 uLight, uCentre; uniform float uAlpha, uShadow, uPhase, uNear, uGrain; uniform vec3 uHorizon;
+// The ring lies below and behind everything that orbits, so it is drawn smaller on its own and laid under the scene at one depth.
+export const layVertex = `out vec2 vP; void main(){ vP = position.xy * 0.5 + 0.5; vec4 far = projectionMatrix * vec4(0.0, 0.0, -40.0, 1.0); gl_Position = vec4(position.xy, far.z / far.w, 1.0); }`;
+export const layFragment = `uniform sampler2D uRing; in vec2 vP; out vec4 outColor; void main(){ vec2 t = 0.5 / vec2(textureSize(uRing, 0));
+  // four half-step looks, so the smaller picture's edges do not show as steps
+  vec4 c = 0.25 * (texture(uRing, vP + t) + texture(uRing, vP - t) + texture(uRing, vP + vec2(t.x, -t.y)) + texture(uRing, vP + vec2(-t.x, t.y)));
+  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5; outColor = vec4(max(c.rgb + n * (1.6 / 255.0) * step(0.004, c.a), 0.0), c.a); }`;
+const ringNoise = `// value noise from a small texture whose three channels repeat every 832, 64 and 26 cells round the ring, so no seam shows as it turns
+vec3 ringNoise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return texture(uNoise, (i + f + 0.5) / vec2(256.0, 832.0)).rgb; }
+`;
+// the part of the ring's pattern that only turns: across is the way out from the centre, up is the way round
+export const weaveVertex = `out vec2 vP; void main(){ vP = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+export const weaveFragment = `uniform sampler2D uNoise; in vec2 vP; out vec4 outColor;
+${ringNoise}void main(){ float u = vP.x, th = vP.y * 6.2831853;
+  // slow density drift round the ring, so no circle reads as a drawn line
+  float drift = 0.7 + 0.28 * sin(th * 2.0 + u * 23.0) + 0.2 * sin(th * 5.0 - u * 61.0) + 0.12 * sin(th * 11.0 + u * 140.0);
+  drift *= 0.55 + 0.9 * ringNoise(vec2(u * 34.0, vP.y * 26.0)).b; // soft clumps
+  outColor = vec4(drift / 2.6, ringNoise(vec2(u * 119.6, vP.y * 64.0)).g, 0.0, 1.0); }`;
+export const discFragment = `${fog} uniform sampler2D uProfile, uNoise, uWeave; uniform vec3 uLight, uCentre; uniform float uAlpha, uShadow, uPhase, uNear, uGrain; uniform vec3 uHorizon;
 in vec2 vUv; in vec3 vWorld; in float vDepth, vBack; in vec3 vView; in float vLayer; out vec4 outColor;
-float hash(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-float noise2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-// the same noise, repeating every n cells round the ring, so no seam shows as it turns
-float ringNoise(vec2 p, float n){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = mod(i.y, n), b = mod(i.y + 1.0, n); return mix(mix(hash(vec2(i.x, a)), hash(vec2(i.x + 1.0, a)), f.x), mix(hash(vec2(i.x, b)), hash(vec2(i.x + 1.0, b)), f.x), f.y); }
-void main(){
+${ringNoise}void main(){
   // lens blur: grains soften toward the camera and in the far distance
   float bias = clamp((uNear - vDepth) * 1.4, 0.0, 4.0) + clamp((vDepth - uNear - 20.0) * 0.05, 0.0, 2.0);
   // each layer is shifted a little, so the stack reads as a thick slab of dust rather than copies
   vec4 p = texture(uProfile, vec2(vUv.x + (vLayer - 0.5) * 0.007, 0.5), bias);
+  // most of the sheet is gaps, too near or too far to see: those pixels stop here
+  float reach = p.a * (1.0 - smoothstep(0.58, 0.97, vUv.x)) * (1.0 - smoothstep(10.0, 55.0, vDepth)) * smoothstep(1.1, 3.1, vDepth);
+  if (reach * uAlpha < 0.002) discard;
   // layers turn at slightly different speeds, so depth shows when they drift
   float turn = vUv.y - uPhase * (1.0 + vLayer * 0.35);
-  float th = turn * 6.2831853 + vLayer * 2.3;
-  // slow density drift round the ring, so no circle reads as a drawn line
-  float drift = 0.7 + 0.28 * sin(th * 2.0 + vUv.x * 23.0) + 0.2 * sin(th * 5.0 - vUv.x * 61.0) + 0.12 * sin(th * 11.0 + vUv.x * 140.0);
+  // the slow swirls and clumps, painted once (weaveFragment) and turned here
+  vec2 weave = texture(uWeave, vec2(vUv.x, turn + vLayer * 0.37)).rg; float drift = weave.r * 2.6;
   // particulate grain: clumps of dust, dropped where they would be smaller than a pixel (vUv.y wraps once)
-  vec2 q = vec2(vUv.x * 520.0, fract(turn + vLayer * 0.37) * 850.0); vec2 fq = vec2(fwidth(vUv.x) * 520.0, min(fwidth(vUv.y), 0.01) * 850.0);
+  vec2 q = vec2(vUv.x * 520.0, fract(turn + vLayer * 0.37) * 832.0); vec2 fq = vec2(fwidth(vUv.x) * 520.0, min(fwidth(vUv.y), 0.01) * 832.0);
   float keep = 1.0 - smoothstep(0.4, 1.2, max(fq.x, fq.y));
-  drift *= 1.0 + (ringNoise(q, 850.0) - 0.5) * 0.62 * keep + (ringNoise(q * vec2(0.23, 77.0 / 850.0), 77.0) - 0.5) * 0.55;
+  drift *= 1.0 + (keep > 0.0 ? (ringNoise(q).r - 0.5) * 0.62 * keep : 0.0) + (weave.g - 0.5) * 0.55;
   // fine dust: a second, smaller grain, only where it is still larger than a pixel
-  if (uGrain > 0.5) drift *= 1.0 + (ringNoise(q * vec2(2.9, 3.0) + vec2(17.0, 0.0), 2550.0) - 0.5) * 0.9 * (1.0 - smoothstep(0.15, 0.45, max(fq.x, fq.y)));
-  // soft clumps and thin reaches, different all the way round, so the ring is not evenly striped
+  if (uGrain > 0.5) drift *= 1.0 + (ringNoise(q * vec2(2.9, 3.0) + vec2(17.0, 0.0)).r - 0.5) * 0.9 * (1.0 - smoothstep(0.15, 0.45, max(fq.x, fq.y)));
+  // thin reaches, different all the way round, so the ring is not evenly striped
   float ang = vUv.y * 6.2831853;
   drift *= 0.82 + 0.3 * sin(ang + 0.7 + vUv.x * 4.0) + 0.16 * sin(ang * 3.0 - vUv.x * 9.0 + 2.0);
-  drift *= 0.55 + 0.9 * ringNoise(vec2(vUv.x * 34.0, fract(turn) * 26.0), 26.0);
   vec3 rel = vWorld - uCentre; vec3 L = normalize(uLight);
   // one side of the system is lit more than the other
   float side = 0.62 + 0.55 * max(0.0, dot(normalize(rel.xz + 1e-5), normalize(L.xz)));
@@ -47,7 +61,6 @@ void main(){
   float haze = smoothstep(uFogRange.x, uFogRange.y, vDepth);
   // a sheet seen edge-on would draw a ruled line, so it fades out there
   float graze = smoothstep(0.015, 0.16, abs(dot(normalize(cross(dFdx(vView), dFdy(vView))), normalize(vView))));
-  float closeFade = smoothstep(1.1, 3.1, vDepth);
   vec3 c = p.rgb * side * shade;
   c *= mix(0.55, 1.6, vLayer * vLayer * (3.0 - 2.0 * vLayer));
   // near dust is warm, the middle gold and ivory, the far reaches cool toward the green of the space
@@ -59,7 +72,7 @@ void main(){
   c *= mix(1.25, 0.9, p.a) + vBack * 2.2 * (1.0 - 0.75 * p.a);
   c *= vec3(1.14, 1.0, 0.8);
   c = mix(c, c * vec3(0.72, 0.93, 0.86), smoothstep(uNear * 3.5, uNear * 10.0, vDepth));
-  outColor = vec4(mix(c, uHorizon, haze * 0.85), clamp(p.a * drift * uAlpha, 0.0, 1.0) * (1.0 - 0.9 * haze) * (1.0 - smoothstep(0.58, 0.97, vUv.x)) * (1.0 - smoothstep(10.0, 55.0, vDepth)) * closeFade * graze); }`;
+  outColor = vec4(mix(c, uHorizon, haze * 0.85), min(reach * drift * uAlpha, 1.0) * (1.0 - 0.9 * haze) * graze); }`;
 export const dustVertex = `in vec3 aData; uniform float uScale, uTime; uniform vec3 uBack; uniform vec2 uScatter, uPlane; uniform vec4 uOrbit; uniform float uMove, uWave; out float vAlpha, vWarm, vDepth, vLit; out vec2 vNdc;
 void main(){ float star = step(1.5, aData.z);
   // orbit about the centre, inner grains faster, each keeping its height above the tilted ring plane
@@ -83,7 +96,13 @@ void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float haze = smoothste
   vec3 c = mix(min(mix(uDim, uColor, vWarm * 0.75) * vec3(1.06, 0.98, 0.82) * vLit, vec3(0.93, 0.84, 0.62)), uHorizon, haze * 0.75);
   if (vWarm < 0.0) c = mix(vec3(0.95, 0.87, 0.70), vec3(0.74, 0.88, 0.85), -vWarm);
   outColor = vec4(c, vAlpha * (1.0 - smoothstep(0.35, 1.0, d)) * (1.0 - 0.85 * haze) * clear); }`;
-export const backVertex = `in vec4 color; out vec4 vColor; out vec2 vPos; void main(){ vColor = color; vPos = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+export const backVertex = `out vec2 vPos; void main(){ vPos = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+// the backdrop is painted once into a texture (square roots, to keep the darks smooth) and only looked up afterwards
+export const skyVertex = `in vec4 color; uniform vec2 uHalf; out vec4 vColor; out vec2 vPos; void main(){ vColor = color; vPos = position.xy; gl_Position = vec4(position.xy / uHalf, 0.0, 1.0); }`;
+export const skyFragment = `uniform sampler2D uSky; uniform vec2 uHalf; in vec2 vPos; out vec4 outColor;
+void main(){ vec3 c = texture(uSky, vPos / uHalf * 0.5 + 0.5).rgb; c *= c;
+  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+  outColor = vec4(c + (n - 0.5) * (2.2 / 255.0), 1.0); }`;
 // the far background: soft gradient plus a nebula built from noise (no image). uBand = centre x, y, angle, width
 export const backFragment = `uniform vec4 uBand; uniform vec2 uNebula; uniform float uOctaves; uniform vec3 uNebGreen, uNebTeal, uNebGold; in vec4 vColor; in vec2 vPos; out vec4 outColor;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -102,8 +121,7 @@ void main(){ vec3 c = pow(vColor.rgb, vec3(1.0 / 2.2));
   neb += uNebGold * (ridge * 0.17 + cloud * core * 0.42);
   neb *= 1.0 - 0.8 * lane;
   c += neb * uNebula.x;
-  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-  outColor = vec4(c + (n - 0.5) * (2.2 / 255.0), 1.0); }`;
+  outColor = vec4(sqrt(c), 1.0); }`;
 // distant vessel: dark pillars in raking light around one lit slit. Each pillar slides up and down, one after another, too slowly to
 // catch directly; at rest at time 0
 export const shipVertex = `in vec3 aNormal, aLocal; in float aGlow, aMove; uniform float uTime, uPeriod, uGlide; uniform vec3 uShift; out vec3 vN, vQ; out float vGlow, vBreath;

@@ -396,7 +396,7 @@ button:disabled{opacity:.32;cursor:default}
 #scene .gallery a.print.front:is(:hover,:focus-visible){filter:drop-shadow(0 12px 20px #091712)}
 #scene #print2 .sealpanel{filter:drop-shadow(0 10px 30px #061c19)}
 .readout{top:75%}
-.pin:has(#scene[hidden]) .world,.pin:has(#scene[hidden]) .veil{display:none}
+.pin.listed .world,.pin.listed .veil{display:none}
 @media(max-width:760px){.readout{top:71%}.veil{width:34%}.world{opacity:.85}}
 
 .bar,.readout,.rail,.hint{z-index:10}.bar{position:relative;background:linear-gradient(#0518129e,transparent)}
@@ -423,7 +423,7 @@ button:disabled{opacity:.32;cursor:default}
 @media(max-width:760px){#scene{--size:min(21vw,13svh)}.gallery{inset:5% 0 25%}.portrait{top:40%;width:25vw}.readout{top:75%}#scene .gallery a.print:after{font-size:13px}.identity{top:1%}.hint{display:none}}
 @media(min-width:761px){.portrait{top:31%}}
 </style>
-<style>.pin{background:#071d18 url(/space/fallback-wide.jpg) center/cover}.pin:before{content:'';position:absolute;inset:0;background:url(/space/fallback-front-wide.webp) center/cover;pointer-events:none}.pin.ready:before,.air,.identity,.hint{display:none}.space{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;z-index:-2}.pin:has(#scene[hidden]) .space,.pin:has(#scene[hidden]) .freeze{display:none}.pin:has(#scene[hidden]) #directory{background:#061710ed;position:relative}
+<style>.pin{background:#071d18 url(/space/fallback-wide.jpg) center/cover}.pin:before{content:'';position:absolute;inset:0;background:url(/space/fallback-front-wide.webp) center/cover;pointer-events:none}.pin.ready:before,.air,.identity,.hint{display:none}.space{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;z-index:-2}.pin.listed .space,.pin.listed .freeze{display:none}.pin.listed #directory{background:#061710ed;position:relative}
 .freeze{position:absolute;right:11%;top:10px;z-index:9;color:ivory;background:#04171490;border:0;padding:12px;cursor:pointer}
 #scene{position:absolute;inset:0;height:100%;--size:min(12vw,15vh)}.gallery{inset:0}.portrait{top:50%;width:min(20vw,32vh);pointer-events:auto}
 .readout{top:83%}.rail{bottom:0}.bar{position:relative;z-index:6;pointer-events:none}.bar button{pointer-events:auto}
@@ -431,10 +431,10 @@ button:disabled{opacity:.32;cursor:default}
 #scene .gallery a.print{transform:translate(-50%,-50%) translate3d(var(--dx),var(--dy),var(--dz)) rotateY(var(--yaw)) rotateZ(var(--bank)) scale(var(--scale))}
 @media(max-aspect-ratio:4/5){.pin{background-image:url(/space/fallback-phone.jpg)}.pin:before{background-image:url(/space/fallback-front-phone.webp)}#scene{--size:min(21vw,11svh)}.portrait{width:34vw}.freeze{right:24%;top:5px}.readout{top:80%;left:72%;width:51%}#open{font-size:20px}.readout button{width:30px;font-size:16px}.rail{bottom:0}.bar{height:45px}}
 :host(.active) .pin{height:100svh}#scene .identity{display:block;top:1%;left:34%;width:min(16vw,195px)}@media(max-width:760px){#scene .identity{top:38%;left:50%;width:36vw}}@media(min-aspect-ratio:4/5){#scene .identity{top:4.5%}.readout{top:84.5%;width:min(450px,48%)}#open{font-size:min(3.25vw,5vh)}.rail{bottom:.35%}}
-.pin:has(#scene[hidden]):before{display:none}.portrait:has(>*){background:none}.freeze:focus-visible{outline:2px solid gold}.readout button{min-width:30px}.pin.ready .space{pointer-events:none}
+.pin.listed:before{display:none}.pin.ready .portrait{background:none}.freeze:focus-visible{outline:2px solid gold}.readout button{min-width:30px}.pin.ready .space{pointer-events:none}
 @media(max-width:360px){#open{font-size:17px}.rail button{padding:0 5px}}@media(max-aspect-ratio:4/5){#scene #print4{width:min(17vw,8svh);height:min(21vw,10svh)}#scene #print4:after{top:93%;font-size:12px}.rail{bottom:0}.rail button{height:37px}}
-</style><style>.ready:not(:has(.leaving)) #scene .gallery a.print{position:absolute;transform:translate(-50%,-50%)!important;left:var(--left)!important;top:var(--top)!important;width:var(--extent)!important;height:var(--extent)!important;opacity:1;filter:none!important}
-.ready:not(:has(.leaving)) #scene .print .frame{visibility:hidden}
+</style><style>.ready #scene .gallery a.print{position:absolute;left:0!important;top:0!important;opacity:1;filter:none!important}
+.ready #scene .print .frame{visibility:hidden}
 .ready #scene .gallery a.print:after{top:103%;font-size:clamp(13px,1.35vw,21px);text-shadow:0 1px 4px #000}
 .ready:after{content:'';font:12px Georgia;color:#e0cc99;position:absolute;top:7%;right:4%;pointer-events:none}
 @media(max-aspect-ratio:4/5){.ready:after{top:6.6%;font-size:10px}.ready #scene .gallery #print4.print:after{top:117%;font-size:12px}.ready #scene .gallery #print4.print{margin-top:0}.ready #scene .gallery a.print:after{font-size:12px}}
@@ -458,7 +458,7 @@ button:disabled{opacity:.32;cursor:default}
 #scene:not(.selected) .gallery a.print:after,#scene.selected .gallery a.print:not(.front):after{font-size:clamp(12px,1.3vw,19px)}
 #scene.still .gallery a.print{left:var(--left)!important;top:var(--top)!important;transform:translate(-50%,-50%)!important;width:var(--size)!important;height:var(--size)!important}
 #scene.still .portrait{pointer-events:none}
-.pin:has(#scene[hidden]) .freeze{display:none}
+.pin.listed .freeze{display:none}
 #scene.still .gallery a.print .frame{visibility:visible}
 #scene .gallery a.print{touch-action:manipulation}
 #scene .gallery a.print:focus-visible{outline:3px solid ivory}
@@ -472,7 +472,65 @@ button:disabled{opacity:.32;cursor:default}
 #scene .portrait .cycle{touch-action:manipulation}
 #scene.still.selected .portrait{display:none}
 @media(max-width:760px){#scene .identity{top:64px}}
-</style><div class=pin><canvas class=space aria-hidden=true></canvas><button class=freeze hidden>Pause</button><div class="bar"><h2>Perspectives</h2><a class="about" href="/about">About</a><button hidden aria-controls="scene directory">List view</button></div>
+</style><style>
+/* The Atlas itself is the page: one small menu, one quiet caption, and no frames round the art. */
+.quiet{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden;margin:0}
+.pin{font-family:var(--font-sans);color:#f3ead2}
+.pin :focus-visible{outline:2px solid #f3ead2;outline-offset:2px}
+#scene .identity{transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));width:clamp(112px,13vw,174px)}
+.corner{position:absolute;z-index:20;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));text-align:right}
+.menu{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:inline-grid;place-content:center;gap:7px}
+.menu i{display:block;width:22px;height:1.5px;background:currentColor;box-shadow:0 0 6px #02100d;transition:transform .25s}
+.menu[aria-expanded=true] i:first-child{transform:translateY(4.25px) rotate(45deg)}.menu[aria-expanded=true] i:last-child{transform:translateY(-4.25px) rotate(-45deg)}
+#panel{width:min(264px,calc(100vw - 24px));max-height:calc(100svh - 80px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;margin-top:4px;padding:10px;text-align:left;background:#04140ff2;border-radius:14px;box-shadow:0 18px 50px #0009}
+#panel :is(a,button){display:flex;align-items:center;min-height:44px;width:100%;box-sizing:border-box;padding:0 12px;border:0;border-radius:8px;background:none;color:#f3ead2;font:500 15px/1.2 var(--font-sans);text-align:left;text-decoration:none;cursor:pointer}
+#panel [hidden]{display:none}
+#panel :is(a,button):hover{background:#f3ead214}
+#panel .choices button{font:500 21px/1.1 var(--font-serif)}
+#panel .choices .sub{min-height:44px;padding-left:30px;font:500 15px/1.2 var(--font-sans);color:#cfd6c6}
+#panel .choices [aria-current=true]{background:#f3ead21f}
+#panel .tools{display:grid;grid-template-columns:1fr 1fr;margin-top:6px;padding-top:6px;border-top:1px solid #f3ead224}
+#help{margin:4px 0 0;padding:8px 12px;font:400 14px/1.5 var(--font-sans);color:#dfe3d3}
+.freeze{position:static}
+#scene .gallery{z-index:auto;perspective:none;transform-style:flat}
+#scene .gallery a.print,#scene .gallery a.print:focus-visible{outline:none}
+#scene .gallery a.print:after{content:attr(data-name);transform:translateX(calc(-50% + var(--in,0px)));max-width:none!important;top:100%;margin-top:2px;padding:2px 8px;border-radius:99px;background:none;color:#f3ead2;font:500 14px/1.35 var(--font-sans);text-decoration:none;text-shadow:0 0 4px #020c09,0 1px 8px #020c09,0 0 14px #020c09;transition:opacity .4s}
+#scene .gallery a.moon:after{font-size:12px;color:#dcdcc8}
+.ready #scene .gallery a.far:after{opacity:.62}
+.ready #scene.selected .gallery a.print:not(.front):after{opacity:.5}
+.ready #scene .gallery a:is(.covered,.clash):after{opacity:0!important}
+@media(max-width:340px){#scene .gallery a.moon.far:not(:focus-visible):after{opacity:0}}
+/* chosen: its name brightens. Keyboard: its name turns solid. Never a box round the sculpture. */
+#scene .gallery a.print.front:after{color:#fffaf0;text-decoration:none;opacity:1!important}
+#scene .gallery a.print:focus-visible:after{background:#f3ead2;color:#071713;text-shadow:none;opacity:1!important}
+#scene .portrait .cycle:focus-visible{outline:none}
+#scene .portrait .cycle:focus-visible:after{content:attr(aria-label);position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:#f3ead2;color:#071713;font:500 14px/1.35 var(--font-sans);white-space:nowrap}
+#scene .portrait{top:43%}
+#scene .readout{inset:auto 0 max(10px,env(safe-area-inset-bottom));width:min(440px,calc(100% - 24px));height:auto;min-height:0;margin:auto;padding:26px 52px 8px;box-sizing:border-box;display:none;background:radial-gradient(ellipse 58% 62% at 50% 56%,#020f0bd9,#020f0b8c 52%,transparent 74%);pointer-events:none;z-index:30}
+#scene.selected .readout{display:block}
+#scene .readout .name{display:block;font:500 clamp(24px,2.3vw,32px)/1.1 var(--font-serif);color:#fffaf0}
+#scene .readout .overview{margin:4px 0 0;font:500 15px/1.4 var(--font-sans);color:#e6e6d6}
+#scene .readout :is(#open,button){border-radius:99px}
+#scene .readout #open{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font:600 16px/1.2 var(--font-sans);color:#f3ead2;text-decoration:underline;text-decoration-color:#f3ead266;text-underline-offset:5px}
+#scene .readout .within button{width:auto;min-height:44px;padding:0 10px;border:0;background:none;color:#cfd6c6;font:500 14px/1.2 var(--font-sans);text-decoration:none;cursor:pointer;pointer-events:auto}
+#scene .readout .within[hidden]{display:none}
+/* Art: its two rooms, as buttons, already say this line */
+#scene .readout .overview.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#scene.selected .readout .reset{position:absolute;right:4px;top:18px;width:44px;height:44px;min-width:0;margin:0;padding:0;border:0;background:none;color:#e6e6d6;font:300 26px/1 var(--font-sans);cursor:pointer}
+@media(max-height:620px){#scene .readout{min-height:0;padding-top:14px}#scene .readout .overview{font-size:13px}#scene .portrait{top:44%}}
+/* Without the moving scene the seven stand still round the portrait. */
+#scene.still .gallery a.moon{width:48px!important;height:48px!important}
+#scene.still .moon .frame{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;border-radius:50%;font-size:22px;color:#f3ead2}
+#scene.still .moon .frame img{width:100%;height:100%;object-fit:cover;mask-image:none}
+.moon .caption{display:none}
+#directory a.within{padding-left:1.4em;font-size:.72em}
+.pin.listed #directory{padding-top:64px}
+</style><div class=pin><canvas class=space aria-hidden=true></canvas><h2 class=quiet>Perspectives</h2>
+<div class=corner><button class=menu aria-expanded=false aria-controls=panel aria-label=Menu><i></i><i></i></button>
+<div id=panel hidden><div class=choices role=group aria-label=Perspectives></div>
+<div class=tools><a href="/about">About</a><button class=listing aria-controls="scene directory">List view</button><button class=freeze hidden>Pause</button><button class=helper aria-expanded=false aria-controls=help>Help</button></div>
+<p id=help hidden>Tap a sculpture to preview it, then tap it again or press Enter to go in. Move across the dust to part it. Tap the centre to change its form. Arrow keys step through the perspectives and Escape goes back.</p>
+<div class=tools><a href="/work">Projects</a><a href="/writing">Writing</a><a href="/contact">Contact</a></div></div></div>
 <div id=scene hidden><div class=identity><img src="/signature-gold.webp" alt="Lawrence Zhang"><h3>Choose a perspective</h3></div>
 <div class=portrait aria-hidden=true></div><nav class=gallery aria-label="Visual perspectives">
 <a class="print" id="print0" href="/economist"><div class=frame>
@@ -480,16 +538,23 @@ button:disabled{opacity:.32;cursor:default}
 <a class="print" id="print1" href="/photographer"><div class=frame><img alt="Waterlines · gull above fish" src="/waterlines/1.jpg"></div><span>02 <em>↗</em></span><div class=caption>Art</div><small>Desert photographs</small></a>
 <a class="print" id="print2" href="/builder"><div class=frame><div class="sealpanel"><img alt="Economics Student Association, Arizona" src="/esa-emblem.png"></div></div><span>03 <em>↗</em></span><div class=caption>Action</div><small>Building institutions</small></a>
 <a class="print" id="print3" href="/journey"><div class=frame><img alt="Desert · figure facing the mountains" src="/desert/2-960.webp"></div><span>04 <em>↗</em></span><div class=caption>Journey</div><small>Identity and place</small></a>
-<a class="print" id="print4" href="/philosophy"><div class=frame><div class="volume" aria-hidden="true"><i class="back"></i><i class="pages"></i><i class="foot"></i><i class="binding"></i><i class="inside"></i><div class="cover"><div class="foil">Blut<br>und Wille<div class="seal">✧</div></div></div></div></div><span>05 <em>↗</em></span><div class=caption>Philosophy</div><small>Blut und Wille</small></a><div class=glass aria-hidden=true></div></nav><div class=readout><button id=back aria-label="Previous perspective">←</button><div><span id=count></span><a id=open aria-live=polite></a></div><button id=next aria-label="Next perspective">→</button></div><div class=rail></div><div class=hint>Scroll to explore ↓</div></div>
+<a class="print" id="print4" href="/philosophy"><div class=frame><div class="volume" aria-hidden="true"><i class="back"></i><i class="pages"></i><i class="foot"></i><i class="binding"></i><i class="inside"></i><div class="cover"><div class="foil">Blut<br>und Wille<div class="seal">✧</div></div></div></div></div><span>05 <em>↗</em></span><div class=caption>Philosophy</div><small>Blut und Wille</small></a>
+<a class="print moon" id="print5" href="/photography"><div class=frame><img alt="Desert · light across a dune" loading=lazy src="/desert/3-960.webp"></div><div class=caption>Photography</div></a>
+<a class="print moon" id="print6" href="/poetry"><div class=frame aria-hidden=true>✎</div><div class=caption>Poetry</div></a></nav>
+<div class=readout><b class=name></b><p class=overview aria-live=polite></p><div class=within hidden></div><a id=open></a><button class=reset aria-label="Close preview">×</button></div></div>
 
 <nav id="directory" aria-label="Perspectives list"><a href="/economist">Social Science</a>
 <a href="/photographer">Art</a>
+<a class=within href="/photography">Photography</a>
+<a class=within href="/poetry">Poetry</a>
 <a href="/builder">Action</a>
 <a href="/journey">Journey</a>
 <a href="/philosophy">Philosophy</a></nav>
 </div></template>
 <nav aria-label="Perspectives"><a href="/economist">Social Science</a>
 <a href="/photographer">Art</a>
+<a href="/photography">Photography</a>
+<a href="/poetry">Poetry</a>
 <a href="/builder">Action</a>
 <a href="/journey">Journey</a>
 <a href="/philosophy">Philosophy</a></nav>

@@ -46,19 +46,38 @@ export async function light(id){
  mesh.position.fromArray(j.nodes[0].translation);mesh.scale.fromArray(j.nodes[0].scale)
  return new T.Group().add(mesh)
 }
+// Weather for stone and bronze: broad stains, fine pits, lighter worn edges, and green where water would sit on metal.
+// It follows the sculpture's own space, so it turns with it and costs no texture.
+function weather(group,size){
+ group.traverse(o=>{if(!o.isMesh)return
+ const m=o.material;m.customProgramCacheKey=()=>'weather'+o.scale.x;m.onBeforeCompile=s=>{
+ s.uniforms.uGrain={value:7/size}
+ s.vertexShader='varying vec3 vOwn,vUp;uniform float uGrain;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOwn=(position*SCALE+SHIFT)*uGrain;vUp=normal;'.replace('SCALE',o.scale.x.toFixed(5)).replace('SHIFT',`vec3(${o.position.toArray().map(v=>v.toFixed(5))})`))
+ s.fragmentShader=`varying vec3 vOwn,vUp;
+float wh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float wn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);
+return mix(mix(mix(wh(i),wh(i+vec3(1,0,0)),f.x),mix(wh(i+vec3(0,1,0)),wh(i+vec3(1,1,0)),f.x),f.y),mix(mix(wh(i+vec3(0,0,1)),wh(i+vec3(1,0,1)),f.x),mix(wh(i+vec3(0,1,1)),wh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`+s.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+float broad=wn(vOwn*.9)*.6+wn(vOwn*2.3+7.)*.4,fine=wn(vOwn*9.),run=wn(vec3(vOwn.x*5.,vOwn.y*.8,vOwn.z*5.)+3.);
+float pit=smoothstep(.62,.86,fine)*(.4+.6*broad),lie=smoothstep(.2,.9,vUp.y);
+vec3 stone=diffuseColor.rgb*mix(vec3(.50,.47,.42),vec3(1.10,1.06,.98),smoothstep(.25,.72,broad))*(1.-.42*pit)*(1.-.30*smoothstep(.55,.9,run)*(1.-lie));
+stone=mix(stone,vec3(.10,.115,.075),.30*smoothstep(.56,.80,broad*run*1.6));
+vec3 bronze=mix(diffuseColor.rgb*vec3(.62,.50,.40),diffuseColor.rgb*1.15,smoothstep(.3,.7,fine*.5+broad*.5));
+float green=smoothstep(.50,.74,broad*.65+run*.35+.10*lie);bronze=mix(bronze,vec3(.085,.17,.135),.62*green);
+diffuseColor.rgb=mix(stone,bronze,smoothstep(.2,.5,metalnessFactor));
+roughnessFactor=clamp(mix(roughnessFactor+.22+.12*fine,roughnessFactor+.16+.40*green,smoothstep(.2,.5,metalnessFactor)),.3,1.);metalnessFactor*=1.-.55*green;`)
+ }})
+}
 export async function pieces(){
  const small=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches,ids=['socialScience','art','journey','philosophy','camera','poetry','action']
  // Phones, upright or on their side, get the light copies; if one is missing, its original is used.
  const load=small?id=>light(id).catch(e=>{console.warn(e);return model(id)}):model
- // The camera and the poem are ornaments: without them the rest still appears.
+ // The camera and the pen are Art's companions: without them the rest still appears.
  const groups=await Promise.all(ids.map(id=>['camera','poetry'].includes(id)?load(id).catch(e=>console.warn(id,e)):load(id)))
- // On phones a bolder, simpler Action orbits; the form in the centre is still taken from the full sculpture.
- const orbit=small&&await light('action-orbit').catch(e=>console.warn(e))
- function center(obj){const b=new T.Box3().setFromObject(obj);obj.position.sub(b.getCenter(new T.Vector3()));return Math.max(...b.getSize(new T.Vector3()).toArray())}
- const span=center(groups[1])
+ for(const o of groups)if(o){const b=new T.Box3().setFromObject(o);o.position.sub(b.getCenter(new T.Vector3()));o.userData.size=Math.max(...b.getSize(new T.Vector3()).toArray())}
+ weather(groups[ids.indexOf('action')],1)
  return id=>({satellites})=>{
- if(id==='art')for(const [i,s] of Object.values(satellites).entries()){const obj=groups[4+i];if(!obj)continue;s.add(obj);s.scale.setScalar(span*.29/center(obj))}
- const object=groups[ids.indexOf(id)]
- return id==='action'&&orbit?{object:orbit,centre:object}:{object}
+ if(satellites)Object.values(satellites).forEach((s,i)=>{if(groups[4+i])s.add(groups[4+i])})
+ return {object:groups[ids.indexOf(id)]}
  }
 }

@@ -27,6 +27,8 @@ const focus:Record<string,string>={economist:'48% 70%',builder:'56% 46%',journey
 const journey=`<nav class="journey" aria-label="Perspectives">${Object.entries(sides).map(([name,[title,img,line]])=>name===side
  ?`<span aria-current="page"><img src="../${img}" alt="" style="object-position:${focus[name]}"><span class="glass"><b>${title}</b><small>You are here</small></span></span>`
  :`<a href="../${name}/index.html"><img loading="lazy" src="../${img}" alt="" style="view-transition-name:${name};object-position:${focus[name]}"><span class="glass"><b>${title}</b><small>${line}</small></span></a>`).join('')}</nav>`;
+// Art holds two rooms of its own. Each also has its place in the Atlas and its own address.
+const rooms=side==='photographer'?`<nav class="rooms" aria-label="Within Art"><a href="../photography/index.html"><b>Photography</b><small>Desert, in three photographs</small></a><a href="../poetry/index.html"><b>Poetry</b><small>Five poems, in an illustrated book</small></a></nav>`:'';
 const size=[[2048,1021],[2048,1016],[1602,1962]];
 const hero=(i:number,alt:string)=>`<img width="${size[i-1][0]}" height="${size[i-1][1]}" style="view-transition-name:${side}" src="../desert/${i}-960.webp" srcset="../desert/${i}-960.webp 960w, ../desert/${i}-1280.webp 1280w, ../desert/${i}-2048.webp ${i===3?1602:2048}w" sizes="(max-width:800px) 100vw, 50vw" alt="${alt}">`;
 const study=(slug:string,label='Read the case study')=>link(label,'work/'+slug+'/index.html');
@@ -82,6 +84,6 @@ const look=import.meta.glob<string>('../look.css',{query:'?raw',import:'default'
 const gallery = side === 'photographer'
   ? '<div id="volumes" hidden></div><script type="module" src="/volumes.js"></script>'
   : '';
-const output=shell.replace('</head>','<style>'+css+look+'</style></head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,gallery+'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Perspectives</a>'+pages[side]+journey+'</article>');
+const output=shell.replace('</head>','<style>'+css+look+'</style></head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,gallery+'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Perspectives</a>'+pages[side]+rooms+journey+'</article>');
 ---
 <Fragment set:html={output}/>
