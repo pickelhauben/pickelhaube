@@ -17,6 +17,17 @@ const info=document.createElement('div')
 info.className='overview'
 info.setAttribute('aria-live','polite')
 $('#open').before(info)
+// A preview left alone goes back to the portrait. Any tap or key starts the wait again.
+const REST=12000
+let resting=0
+function rest(){
+ clearTimeout(resting)
+ if(selected>=0)resting=setTimeout(()=>{
+ if(paused||document.hidden||host.departure)return rest()
+ const held=r.activeElement;clear()
+ if(held&&(held===$('#open')||held===reset))$('.cycle')?.focus({preventScroll:true})
+ },REST)
+}
 function select(i){if(host.departure)return
  if(i<0||i>last)return
  if(selected<0&&!history.state?.atlasPreview)history.pushState({...history.state,atlasPreview:true},'',location.href)
@@ -26,7 +37,7 @@ function select(i){if(host.departure)return
  $('#open').textContent='Enter '+names[i]+' →'
  $('#open').href=cards[i].href
  cards.forEach((a,k)=>a.setAttribute('aria-label',(k===i?'Enter ':'Preview ')+names[k]))
- queue()
+ rest();queue()
 }
 function cancelExit(){
  clearTimeout(host.exitTimer);host.departure=0;scene.style.pointerEvents='';field.style.opacity='';scene.style.opacity='';queue()
@@ -38,7 +49,7 @@ function clear(pop=true){if(host.departure)return
  scene.classList.remove('selected');info.textContent='Choose a perspective to preview it.'
  $('#open').removeAttribute('href');$('#open').textContent=''
  cards.forEach((a,k)=>a.setAttribute('aria-label','Preview '+names[k]))
- queue()
+ rest();queue()
 }
 function choose(e,i){
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
@@ -679,7 +690,8 @@ field.addEventListener('webglcontextlost',()=>fail('context lost'))
 function queue(){if(!raf)raf=requestAnimationFrame(t=>{raf=0;draw(t)})}
 host.redraw=queue
 pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Resume':'Pause';queue()}
-document.addEventListener('visibilitychange',queue)
+document.addEventListener('visibilitychange',()=>{rest();queue()})
+for(const e of ['pointerdown','keydown'])r.addEventListener(e,rest)
 function cosmos(p,t){
 if(!p.visible||host.getBoundingClientRect().top>=innerHeight||host.getBoundingClientRect().bottom<=0)return
 if(!init){

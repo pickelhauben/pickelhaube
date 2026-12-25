@@ -9,7 +9,7 @@ const VS = `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec3 aP; layout(location=1) in vec2 aN; layout(location=2) in uvec2 aD;
 layout(location=3) in vec3 bP; layout(location=4) in vec2 bN; layout(location=5) in uvec2 bD;
-in float rank0, rank1, edge; uniform float uShed, uTurn, uHeld, uFly, uT, uGather, uMix, uPx, uYaw, uPitch, uForce, uSize, uGain, uAir; uniform vec2 uAim, uView;
+in float rank0, rank1, edge; uniform float uShed, uTurn, uHeld, uFly, uT, uGather, uMix, uPx, uYaw, uPitch, uForce, uSize, uGain, uAir, uStorm; uniform vec2 uAim, uView;
 out vec4 vC;
 vec3 flow(vec3 p, float t){
   return vec3(sin(p.y*2.1+t)+cos(p.z*1.7-t*.7), sin(p.z*1.9-t*.8)+cos(p.x*2.3+t*.6), sin(p.x*1.6+t*.9)+cos(p.y*2.-t))*.5
@@ -41,8 +41,16 @@ void main(){
   float m=smoothstep(.43,.54,uMix), loose=max(release*(1.-home.x), (1.-m)*(1.-home.y));
   vec3 p = mix(A, B, m), n = normalize(mix(oct(aN), oct(bN), m)+vec3(0.,0.,1e-4)), q = p;
   // Both forms share this moving cloud so the destination can change mid-flight.
-  vec3 cloud=away*vec3(.43,.39,.36)*(.25+.92*r3);
-  cloud+=flow(cloud*4.+r,uT*.72)*.095;
+  // Most grains are thrown along a few bent streams, the rest hang between them, and
+  // the turbulence grows with distance. uStorm gives every burst its own streams.
+  float k=floor(r2*13.)+uStorm*17., reach=.16+.62*r3+.62*r3*r3*r3*r3;
+  vec3 way=normalize(vec3(hash(k+3.),hash(k+5.),.5+.40*(hash(k+7.)-.5))-.5+1e-4);
+  float stream=step(.38,r), bend=(hash(k+11.)-.5)*4.4*reach+(hash(k+13.)-.5)*uT*.5;
+  way.xy=mat2(cos(bend),sin(bend),-sin(bend),cos(bend))*way.xy;
+  vec3 cloud=mix(away*vec3(1.,1.,.7)*reach*.95,way*reach*1.15+away*(.05+.22*reach),stream);
+  cloud+=flow(cloud*2.6+uStorm*3.1,uT*.80)*(.08+.30*reach);
+  cloud+=flow(cloud*7.5-uStorm,uT*1.15)*(.03+.12*reach);
+  cloud.x*=.92/uView.x;
   q=mix(q,cloud,loose);
   // first arrival: suspended, then assembled
   float w = 1.-smoothstep(0., 1., clamp(uGather*1.5-r*.5, 0., 1.));
@@ -51,7 +59,8 @@ void main(){
   // grains of the rim lift off along the outline's own direction; the core stays put
   float turn=smoothstep(r3*.7, r3*.7+.3, uTurn);
   float shed=mix(smoothstep(-.02,.02,uShed-rank0), smoothstep(-.02,.02,uShed-rank1), turn)*(1.-loose);
-  vec3 plume=vec3(cos(edge),sin(edge),.5*(r2-.5))*(.035+.15*r*r)+flow(p*5.+r*.8,uT*.41)*.022;
+  float r4=r*r*r*r, far=.035+.20*r*r+.42*r4*r4;
+  vec3 plume=vec3(cos(edge),sin(edge),.5*(r2-.5))*far+flow(p*5.+r*.8,uT*.41)*(.016+.38*far);
   q += shed*plume;
   float rush=uFly*uFly*(.45+.55*uFly);
   q.xy *= 1.+rush*(.55+r*.65);
@@ -66,7 +75,7 @@ void main(){
   float air = max(loose, w); s.a = mix(s.a, .42, .55*air);
   float px = uSize*mix(gsize(aD.y), gsize(bD.y), m)*(1.+.5*hang+.35*air)*uPx*d;
   float alpha = clamp(s.a, 0., 1.3)*uGain*(1.-.42*air)*(1.-.3*a)*(1.-.3*hang)*min(1., px*px/1.44); gl_PointSize = max(px, 1.2);
-  alpha *= (1.-.35*shed)*(1.-.35*loose);
+  alpha *= (1.-.20*shed)*(1.+.55*loose);
   vec2 e = 1.-smoothstep(vec2(.55), vec2(.98), abs(gl_Position.xy)); alpha *= mix(1., e.x*e.y, max(air, .5*hang));   // loose dust thins out before the slot ends
   vC = vec4(s.rgb, min(alpha, 1.));
 }`;

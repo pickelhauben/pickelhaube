@@ -18,8 +18,8 @@ export async function dust(host){
  function bind(k,buf){for(const [name,a] of Object.entries(buf))g.setAttribute(k+name,a)}
  let current=await load(names[0]),start=-10,time=0,idx=0,t0,force=0,aim=new T.Vector2()
  bind('a',current);bind('b',current);g.setDrawRange(0,n)
- const vs=VS.replace('#version 300 es','').replace('void main(){','uniform mat4 projectionMatrix; uniform mat4 modelViewMatrix; void main(){').replace('gl_Position = vec4(v.x*d*2.*uView.x, -v.y*d*2.*uView.y, 0., 1.);','vec4 eye = modelViewMatrix*vec4(v.x,-v.y,v.z,1.); eye.xyz -= rush*modelViewMatrix[3].xyz*(.96+.30*r2); gl_Position = projectionMatrix*eye;').replace('abs(gl_Position.xy)','abs(vec2(v.x*d*2.,v.y*d*1.6))')
- for(const k of ['uShed','uTurn','uHeld','uFly','uT','uGather','uMix','uPx','uYaw','uPitch','uForce','uSize','uGain','uAir','uAim','uView'])u[k]={value:0}
+ const vs=VS.replace('#version 300 es','').replace('void main(){','uniform mat4 projectionMatrix; uniform mat4 modelViewMatrix; void main(){').replace('gl_Position = vec4(v.x*d*2.*uView.x, -v.y*d*2.*uView.y, 0., 1.);','vec4 eye = modelViewMatrix*vec4(v.x,-v.y,v.z,1.); eye.xyz -= rush*modelViewMatrix[3].xyz*(.96+.30*r2); gl_Position = projectionMatrix*eye;').replace('abs(gl_Position.xy)','abs(vec2(v.x*d*uView.x,v.y*d*uView.y))')
+ for(const k of ['uShed','uTurn','uHeld','uFly','uT','uGather','uMix','uPx','uYaw','uPitch','uForce','uSize','uGain','uAir','uAim','uView','uStorm'])u[k]={value:0}
  const mat=new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:vs,fragmentShader:FS.replace('#version 300 es',''),uniforms:u,transparent:true,premultipliedAlpha:true,depthWrite:false,depthTest:true})
  const points=new T.Points(g,mat);points.renderOrder=-8;points.frustumCulled=false
  const depthMat=mat.clone();depthMat.uniforms=u;depthMat.colorWrite=false;depthMat.depthWrite=true
@@ -36,6 +36,9 @@ export async function dust(host){
  // The shader eases each grain over .02 either side of its rank, so a peak of
  // .31 keeps every moving grain inside 33%.
  const PEAK=.31,REST=.08,SETTLE=3,CYCLE=9
+ // How far loose dust may travel before it thins out: to the sides of a phone, further on a wide screen.
+ const view=new T.Vector2(small?.92:.62,.72)
+ let storm=0
  let serial=0,active=-1,epoch=0,held=1,fresh=true,formed=2.6,burst=0,cycle=0,side=0,share=REST,turn=0,still=false,waiting=null
  const rims=new WeakMap(),rim=buf=>rims.get(buf)??rims.set(buf,outline(buf.P)).get(buf)
  function order(k){rankRim(rim(current),serial*131+cycle,ranks[k].array);ranks[k].needsUpdate=true}
@@ -51,6 +54,7 @@ export async function dust(host){
    const cloud=waiting&&t<.6;waiting=null
    // Past the crossing, set off again from exactly where each grain is now.
    if(t>=.54||still){bind('a',current);start=cloud?time-.43*duration:time;held=cloud?1:t}
+   if(t>=1)storm=(storm+1)%64
    current=next;bind('b',next);rim(next);serial++;fresh=true
    if(still){start=time-duration;held=1;formed=time;burst=0}
  }
@@ -90,7 +94,7 @@ export async function dust(host){
    const s=lap%1
    turn=cycle?(side?s:1-s):0
  }
- const v={uShed:share,uTurn:turn,uHeld:held,uFly:p.fly,uT:time,uGather:p.paused?1:Math.min(1,time/2.6),uMix:mix,uPx:renderer.domElement.height*extent/(2*Math.tan(camera.fov*Math.PI/360)*camera.position.length()),uYaw:.15*Math.sin(time*.62)+p.x*.11+p.drift*.1,uPitch:-p.y*.04,uForce:force,uSize:(1+1.9*p.fly*p.fly)*.0021*Math.sqrt(140000/n)**.8,uGain:.88*(1-.80*p.fly*p.fly),uAir:1,uAim:aim,uView:new T.Vector2(1,.8)}
+ const v={uShed:share,uTurn:turn,uHeld:held,uFly:p.fly,uT:time,uGather:p.paused?1:Math.min(1,time/2.6),uMix:mix,uPx:renderer.domElement.height*extent/(2*Math.tan(camera.fov*Math.PI/360)*camera.position.length()),uYaw:.15*Math.sin(time*.62)+p.x*.11+p.drift*.1,uPitch:-p.y*.04,uForce:force,uSize:(1+1.9*p.fly*p.fly)*.0021*Math.sqrt(140000/n)**.8,uGain:.88*(1-.80*p.fly*p.fly),uAir:1,uAim:aim,uView:view,uStorm:storm}
  for(const k in v)u[k].value=v[k]
  host.dustStats={state:p.slots[active]?.id||names[idx],n,cycle,share,detached:Math.round(share*n),mix:v.uMix,gather:v.uGather}
  }
