@@ -1,0 +1,6 @@
+---
+// Words copied exactly from the Blut und Wille manuscript, and the chapter they come from.
+interface Props { from:string }
+const {from}=Astro.props;
+---
+<figure class="said"><blockquote><slot/></blockquote><figcaption>Blut und Wille, {from}</figcaption></figure>

@@ -19,6 +19,9 @@ body[data-side=photographer]{--ink:#0d090e;--band:#27162a;--band-2:#1d141e;--lin
 /* Person: reflection. Muted amber and sepia */
 body[data-side=person]{--ink:#14100a;--band:#392c16;--band-2:#4a3514;--line:#4a3b22;--line-strong:#83693a;--accent:#dcb16a;--accent-hover:#f3d08f;--focus:#fbe0a8;
  --paper-ink:#2a1e0c;--paper-muted:#60503a;--paper-accent:#6e4a10;--paper-accent-hover:#4c3207;--paper-line:#cab790}
+/* Philosophy: the book. Oxblood binding, gilt lettering */
+body[data-side=philosophy]{--ink:#13070a;--band:#43131a;--band-2:#33101b;--line:#5a2930;--line-strong:#a06168;--accent:#f0c585;--accent-hover:#ffdeac;--focus:#ffe6c0;
+ --paper-ink:#2a0d12;--paper-muted:#664047;--paper-accent:#8c1f2b;--paper-accent-hover:#64121c;--paper-line:#cfb29b}
 
 /* Map onto the tokens the whole site already uses */
 body.home,body[data-side]{--color-bg:var(--ink);--color-bg-raised:var(--band);--color-text:var(--ivory);--color-text-muted:var(--ivory-muted);--color-border:var(--line);

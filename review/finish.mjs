@@ -15,6 +15,7 @@ const sides = {
   builder: theme('#170b07', '#ee9966'),
   person: theme('#14100a', '#dcb16a'),
   journey: theme('#14100a', '#dcb16a'),
+  philosophy: theme('#13070a', '#f0c585'),
   photographer: theme('#0d090e', '#dac6a8'),
 };
 

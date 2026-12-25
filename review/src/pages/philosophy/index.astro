@@ -1,0 +1,148 @@
+---
+// Blut und Wille. <Said> holds words copied exactly from the manuscript, with the chapter they come from.
+// Everything else on the page is a summary written for the site.
+import Shell from '../../Shell.astro';
+import Said from '../../Said.astro';
+import depth from '../../depth.css?raw';
+import own from '../../philosophy.css?raw';
+const others=[
+ ['economist','desert/1-960.webp','48% 70%','Social Science'],
+ ['photographer','waterlines/1.jpg','50% 50%','Art'],
+ ['builder','arches.svg','56% 46%','Action'],
+ ['journey','journey-walker.webp','50% 40%','Journey'],
+];
+const contents=[['origins','Origins'],['self','Mind, heart and will'],['dormant','The Dormant Man'],['zero','The zero nobody questions'],['eunomia','Eunomia'],['torch','Keep the torch']];
+// An invented year. kind: counted = a number, zero = a box that says $0 of pay, none = no box at all.
+const year=[
+ ['counted','The hours at work','1,900'],
+ ['counted','The wage','$31,000'],
+ ['zero','Evenings spent nursing a parent at home','$0'],
+ ['zero','Shifts stayed late for, unpaid','$0'],
+ ['none','What the people they cared for taught them',''],
+ ['none','The course they never had time to take',''],
+];
+const kinds={counted:'Counted',zero:'Pay on record: zero',none:'No box'};
+---
+<Shell title="Philosophy" side="philosophy" path="/philosophy" description="Blut und Wille, the living philosophical work Lawrence Zhang is writing on what makes a complete person, what holds people back, and what we owe each other.">
+<style is:inline set:html={depth+own}></style>
+<article class="depth" data-side="philosophy">
+ <a class="back" href="/index.html#explore">← Perspectives</a>
+
+ <div class="opening">
+  <header><h1>Philosophy</h1><h2>What keeps a person from becoming whole?</h2></header>
+  <div class="stage"><div class="volume" role="img" aria-label="A red leather book titled Blut und Wille"><i class="back"></i><i class="pages"></i><i class="foot"></i><i class="binding"></i><i class="inside"></i><div class="cover"><div class="foil">Blut<br>und Wille<div class="seal">✧</div></div></div></div></div>
+  <div class="intro"><h3>Blood and will</h3><p><i>Blut und Wille</i> is my living philosophical work. I began it to put my ideas in order, and it will keep growing and changing for as long as I live.</p>
+  <p>The title comes from Bismarck’s <i>Eisen und Blut</i>, iron and blood. He was speaking of political power. I turned the phrase inward.</p></div>
+ </div>
+
+ <div class="book"><div class="paper">
+
+  <section class="front"><div>
+    <Said from="Introduction">But my focus is not on political conquest, but more so the conquest of one’s inner self.</Said>
+    <p>Blood, in the book, means pain and struggle. Will is what the struggle feeds.</p></div>
+   <div><nav aria-label="Contents"><ol>{contents.map(([id,name])=><li><a href={'#'+id}>{name}</a></li>)}</ol></nav>
+    <p class="note">Large red passages are my own words from the manuscript, with the chapter named underneath. The rest is a summary written for this page. “Man” in the book means any human being.</p></div></section>
+
+  <section id="origins"><div><h3>Origins</h3>
+    <p>I study economics. It gave me tools for understanding institutions: what they reward, what they count, and whom they leave out. But a tool does not tell you what it should be used for.</p>
+    <p>That part came from elsewhere. Different cultures, Catholic teachings and particularly the Bahá’í faith shaped the humanistic philosophy behind this book. They shaped the values I try to bring when I pick up the tools.</p>
+    <a href="/journey/index.html">The longer story is in Journey →</a></div>
+   <div><Said from="Economics">The final purpose of economics is to maximize the potential of mankind. Well, at least in the context of this book.</Said></div></section>
+
+  <section id="self"><div><h3>Mind, heart and will</h3>
+    <p>I divide consciousness into three. The mind turns information into knowledge. The heart wants real bonds with other people. The will holds on when neither has an answer.</p>
+    <Said from="Will">The mind desires truth, the heart desires ‘love’, and Will pursues greatness.</Said>
+    <p>They do not always want the same thing. I think that conflict can make a stronger self, if a person is willing to look at it honestly.</p>
+    <p>That is the work of the soul. It is not a fourth pillar. I leave it undefined and describe what it does: it is a mirror we hold within ourselves, and a guardrail on what we do to others.</p>
+    <Said from="Soul">I think the soul serves as the mirror for a person to reflect on themselves and their actions towards others.</Said></div>
+   <div class="triad" role="radiogroup" aria-labelledby="choice">
+    <svg viewBox="0 0 480 430" role="img" aria-label="A triangle joining mind, which desires truth, heart, which desires love, and will, which pursues greatness. The soul is an oval mirror behind it, and a gold point in the middle is you.">
+     <defs><linearGradient id="glass" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#c9b0a6"/><stop offset=".3" stop-color="#8d6a66"/><stop offset=".62" stop-color="#543036"/><stop offset="1" stop-color="#2d1218"/></linearGradient><clipPath id="oval"><ellipse cx="240" cy="244" rx="86" ry="106"/></clipPath>
+     <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c583"/><stop offset=".5" stop-color="#94682f"/><stop offset="1" stop-color="#cfa362"/></linearGradient>
+     <radialGradient id="hide" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#8f3a2c"/><stop offset="1" stop-color="#471310"/></radialGradient></defs>
+     <g class="mirror"><ellipse cx="240" cy="244" rx="90" ry="110" fill="url(#glass)" stroke="url(#gilt)" stroke-width="9"/><ellipse cx="240" cy="244" rx="85" ry="105" fill="none" stroke="#3a1712" stroke-opacity=".5" stroke-width="1.5"/>
+      <path clip-path="url(#oval)" fill="#fff" fill-opacity=".13" d="M130 300L290 110H318L130 334ZM130 352L330 114H338L130 362Z"/>
+      <g class="reflection"><path d="M240 300L192 206H288Z" fill="none" stroke="#f4cd8a" stroke-width="1.5"/><circle cx="240" cy="300" r="6"/><circle cx="192" cy="206" r="6"/><circle cx="288" cy="206" r="6"/></g>
+      <text class="soul" x="240" y="334">Soul</text></g>
+     <path class="edge" d="M240 66L70 360H410Z"/>
+     <g class="pull"><line class="p-mind" x1="240" y1="240" x2="240" y2="122"/><line class="p-heart" x1="240" y1="240" x2="119" y2="332"/><line class="p-will" x1="240" y1="240" x2="361" y2="332"/></g>
+     <g class="v-mind"><circle cx="240" cy="66" r="58"/><text x="240" y="68">Mind</text><text class="aim" x="240" y="90">truth</text></g>
+     <g class="v-heart"><circle cx="70" cy="360" r="58"/><text x="70" y="362">Heart</text><text class="aim" x="70" y="384">love</text></g>
+     <g class="v-will"><circle cx="410" cy="360" r="58"/><text x="410" y="362">Will</text><text class="aim" x="410" y="384">greatness</text></g>
+     <circle class="you" cx="240" cy="240" r="9"/></svg>
+    <p class="case" id="choice"><b>A decision to put to them.</b> You are offered the position you worked years for. Taking it means staying quiet about a mistake that someone else will be blamed for.</p>
+    <div class="picks">{[['mind','Mind'],['heart','Heart'],['will','Will'],['soul','The mirror']].map(([v,l])=><label><input type="radio" name="triad" value={v} checked={v==='mind'}>{l}</label>)}</div>
+    <div class="say" aria-live="polite">
+     <p class="s-mind">The mind wants what is true, and it knows whose mistake it was. It can also work out that silence is the best move for you. Best for you is not yet best for all.</p>
+     <p class="s-heart">The heart feels for the person who will take the blame. It also longs to be chosen. Both of those are real, and they pull apart.</p>
+     <p class="s-will">The will can overrule either one. It can carry you into the position, or give you the strength to speak and lose it. Strength alone does not say which.</p>
+     <div class="s-soul"><p>The mirror does not hand down a verdict. It shows you yourself, and what you are about to do to someone else. The mind can now weigh the harm along with the gain. The heart sees the person who would carry it. And the will has something worth being strong for.</p></div>
+    </div><p class="note">The decision is an example made for this page.</p></div>
+   <div class="turn"><h4>The sovereignty of self</h4>
+    <p>Growing all three has a purpose. In time a person should be able to judge for themselves what is right, what to do, and which path to walk. I call that the sovereignty of self. It is still a judgment made in front of the mirror, with other people in view.</p></div>
+   <div class="turn"><p>This is where one person’s awakening meets the society I hope for. Eunomia is made of people who can judge for themselves, and nobody can be ordered into that.</p>
+    <Said from="On the Ideologies We Inherit">And the creation of an ideal society is not by enforcing a structure upon others; but on creating sovereign man with full consciousness.</Said></div></section>
+
+  <section id="dormant"><div><h3>The Dormant Man</h3>
+    <p>Nietzsche’s “last man” is often used as one label for everyone who falls short. I think that is unjust. Before judging anyone, I want to know what is holding them.</p>
+    <Said from="The System’s Role">Any philosophy that condemns them rather than the structure that produced them has made the oppressor’s argument for him.</Said>
+    <p>These three describe a situation. They do not rank people, and nobody in them is worth less than anybody else.</p></div>
+   <ul class="states"><li><h4>The Veiled Man</h4><dl><dt>What holds him</dt><dd>Knowledge has been kept from him, so he cannot see that anything is missing.</dd><dt>What is his to do</dt><dd>Very little, until someone reaches him. He carries no blame.</dd></dl></li>
+    <li><h4>The System-Created Dormant Man</h4><dl><dt>What holds him</dt><dd>Class, poverty, geography, exclusion. He sees what he could be and the way is shut.</dd><dt>What is his to do</dt><dd>Keep his mind, heart and will alive. Opening the way is work for the rest of us too.</dd></dl></li>
+    <li><h4>The Chosen Dormant Man</h4><dl><dt>What holds him</dt><dd>Mostly himself. He knows, he has a path, and he takes comfort instead.</dd><dt>What is his to do</dt><dd>Choose again. No one can do it for him, but the potential is still there.</dd></dl></li></ul>
+   <div class="turn"><p>I am careful with the third. Comfort gets made normal and conformity gets rewarded, so what looks like a free choice may have been shaped long before anyone made it.</p>
+    <h4>Reformation and awakening</h4>
+    <p>So there are two kinds of work. Reformation takes down what stands in the way: the schooling someone never got, the poverty, the closed doors. Awakening speaks honestly to a person who could move and has not.</p></div>
+   <div class="turn"><p>Reform is necessary, but it cannot choose for anyone. A society could remove every barrier and still be full of people who settle for comfort. And telling people to wake up does little for someone behind a locked door.</p>
+    <Said from="The System’s Role">Both are necessary. Neither is sufficient alone.</Said></div></section>
+
+  <section id="zero"><div><h3>The zero nobody questions</h3>
+    <p>To measure a life, an institution has to shrink it into something it can write down. A word does this to a thought. A form does it to a year.</p>
+    <Said from="Abstraction">Compression necessarily discards information.</Said>
+    <p>Some of that loss nobody can avoid. Attention runs out, and no mind or system can count everything. Other things are left out because of what the institution was set up to care about. So I ask of any of them, whether a market, a ministry, a school or an app, what it left out, and whether the reason was a real limit or its own priorities.</p>
+    <p>On the form, some things get a box, and the box says zero. You can point at that zero and argue with it. Other things never had a box, so there is nothing on the page to dispute.</p>
+    <Said from="On Indifference">Assigning zero to something is a decision, made to look like the absence of one.</Said></div>
+   <div class="record"><p class="case"><b>One year of a care worker, and the form that records it.</b></p>
+    <label class="switch"><input type="checkbox"><i aria-hidden="true"></i>See only what the form sees</label>
+    <table><thead><tr><th scope="col">The year</th><th scope="col">The form</th></tr></thead><tbody>{year.map(([kind,what,value])=><tr class={kind}><th scope="row"><span>{what}</span></th><td><b>{value}</b><small>{kinds[kind as keyof typeof kinds]}</small></td></tr>)}</tbody></table>
+    <p class="note">An invented example. The numbers are made up.</p>
+    <p class="worth">Look at the evenings spent nursing a parent. As a record of pay, $0 is correct. Nobody paid. The mistake comes when someone reads that zero as what the evenings were worth. They were worth a great deal to the parent, and to everyone who would have had to do it otherwise.</p></div></section>
+
+  <section id="eunomia"><div><h3>Eunomia</h3>
+    <p>Eunomia is Greek for good order. It is my name for an ideal society, and I use it as a thought experiment that is still changing.</p>
+    <Said from="Eunomia">The principle of the Eunomia is simple, the sovereignty of man above all.</Said>
+    <p>People there join freely and leave freely, and each answers to their own judgment. But that only works if everyone in it is already whole. And people become whole with help: families, schools, some fair way to share what there is. Those are institutions, and institutions ask something of the individual.</p>
+    <p>So how do you build the thing that raises free people without ruling them? I have not solved it. My draft says as much:</p>
+    <Said from="Eunomia, Ending Note">Thus why I think my critique has some major philosophical inconsistency.</Said></div>
+   <div class="two"><div><h4>What ought to be</h4><p>How should people live together, and what do we owe each other? This is philosophy. Eunomia lives here. I can defend it with reasons, but no data will prove it.</p></div>
+    <div><h4>What is</h4><p>How do societies actually form, hold together and change? This is social science. A claim here has to meet evidence, and it can turn out wrong.</p>
+     <a href="/economist/index.html">Social Science →</a><a href="https://econcats.com/research/societal-structure-model">The Societal Structure Model on EconCats ↗</a></div>
+    <p class="closing"><span>I keep them apart on purpose.</span> What I hope for should not decide what I find.</p></div></section>
+ </div></div>
+
+ <section id="torch"><h3>Keep the torch</h3>
+  <p>An old woman who works in elder care asks a dying woman if she is ready to pass on her torch. The dying woman says no. She will keep it, because she needs it to light the others.</p>
+  <div class="field" aria-hidden="true">{Array.from({length:16},()=><i></i>)}</div>
+  <button id="pass" type="button" hidden>Light the others</button><p id="lit" class="sr" role="status"></p>
+  <Said from="Light, Torch">For she would not pass down her torch. Not because of self-preservation. But for she held the torch to light the torches held by others. And only when everyone holds a torch can there be enough to light the world.</Said>
+  <p>Becoming whole is not where it ends. Whatever I manage to become, I owe some of it to the person still standing in the dark.</p></section>
+
+ <nav class="journey" aria-label="Other Perspectives">{others.map(([to,img,at,name])=><a href={`/${to}/index.html`}><img loading="lazy" src={`/${img}`} alt="" style={`object-position:${at}`}><span class="glass"><b>{name}</b></span></a>)}</nav>
+</article>
+<script is:inline>
+{
+ // Without this script all sixteen torches are lit. With it, each press lets every lit torch light one more.
+ const all=[...document.querySelectorAll('.field i')], field=document.querySelector('.field'), button=document.getElementById('pass'), status=document.getElementById('lit');
+ // From the middle outwards, so the light spreads to its neighbours.
+ const order=all.map((torch,i)=>[Math.abs(i-7.4),torch]).sort((a,b)=>a[0]-b[0]).map(([,torch])=>torch);
+ let lit=1;
+ const draw=()=>{
+  order.forEach((torch,i)=>torch.classList.toggle('out',i>=lit));
+  field.style.setProperty('--lit',lit/16);
+  button.textContent=lit===1?'Light the others':lit===16?'Begin again':'Each lights another';
+ };
+ button.addEventListener('click',()=>{lit=lit===16?1:lit*2;draw();status.textContent=lit===1?'One torch is lit.':lit+' torches are lit. The first is still burning.'});
+ button.hidden=false;draw();
+}
+</script>
+</Shell>
