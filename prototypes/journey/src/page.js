@@ -17,6 +17,7 @@ const scrolled = () => clamp(scrollY / Math.max(1, root.scrollHeight - innerHeig
 function go(p) {
   scrollTo({ top: p * (root.scrollHeight - innerHeight) });
 }
+const travel = createTravel(() => root.classList.contains('live'));
 
 function show() {
   const live = !!scene && !wantsText && !reduced.matches;
@@ -28,6 +29,7 @@ function show() {
   stepper.hidden = !live;
   if (live) scene.start();
   else {
+    travel.stop();
     scene?.stop();
     for (const c of chapters) c.inert = false;
     for (const a of nav) a.removeAttribute('aria-current');
@@ -57,10 +59,18 @@ for (const link of document.querySelectorAll('[data-go]'))
   link.addEventListener('click', (event) => {
     if (!root.classList.contains('live')) return; // the plain link does it
     event.preventDefault();
-    go(stopProgress(Number(link.dataset.go)));
+    // Next door is a trip; further away is a cut.
+    const i = Number(link.dataset.go);
+    if (Math.abs(i - travel.heading()) <= 1) return travel.to(stopProgress(i));
+    travel.stop();
+    go(stopProgress(i));
   });
-back.addEventListener('click', () => go(stopProgress(Math.max(0, nearest(scrolled()) - 1))));
-forward.addEventListener('click', () => go(stopProgress(Math.min(5, nearest(scrolled()) + 1))));
+back.addEventListener('click', () => travel.to(stopProgress(Math.max(0, travel.heading() - 1))));
+forward.addEventListener('click', () => travel.to(stopProgress(Math.min(5, travel.heading() + 1))));
+// A turned phone or resized window keeps its place.
+addEventListener('resize', () => {
+  if (root.classList.contains('live') && !travel.busy()) go(stopProgress(nearest(scene.progress())));
+});
 document.getElementById('skip').addEventListener('click', (event) => {
   event.preventDefault();
   wantsText = true;
@@ -74,7 +84,7 @@ reduced.addEventListener('change', () => (reduced.matches ? show() : boot()));
 function overlay(p, paper) {
   const now = moment(p);
   const f = now.flight;
-  const sea = smooth(0.22, 0.38, f[2]) * (1 - smooth(0.62, 0.78, f[2]));
+  const sea = smooth(0.18, 0.32, f[2]) * (1 - smooth(0.7, 0.84, f[2]));
   chapters.forEach((c, k) => {
     const i = PLACE[k];
     const weight = i < 0 ? sea : (i ? smooth(0.72, 0.96, f[i - 1]) : 1) * (i < 5 ? 1 - smooth(0.05, 0.28, f[i]) : 1);
@@ -131,10 +141,13 @@ function run(world, tooSlow) {
     const gap = (now - (last || now)) / 1000;
     const dt = Math.min(0.05, gap);
     last = now;
-    const want = frozen ?? scrolled();
+    // A trip keeps its own time, even when frames are slow.
+    const travelled = frozen === null ? travel.advance(Math.min(0.25, gap)) : null;
+    const want = travelled ?? frozen ?? scrolled();
     if (shown === null) shown = want;
     const before = shown;
-    if (Math.abs(want - shown) > 0.3) {
+    if (travelled !== null) shown = want;
+    else if (Math.abs(want - shown) > 0.3) {
       // A long jump is a cut and the ink gathers again: the camera never whips across.
       shown = want;
       intro = Math.min(intro, 0.55);
@@ -158,6 +171,7 @@ function run(world, tooSlow) {
   // For screenshots and checks only.
   window.__journey = {
     seek(p, at = 6, gathered = 1) {
+      travel.stop();
       frozen = p;
       shown = p;
       world.setQuality(1);
@@ -170,7 +184,7 @@ function run(world, tooSlow) {
       frozen = null;
       paused = false;
     },
-    state: () => ({ progress: shown, frames, paused, quality: world.quality() }),
+    state: () => ({ progress: shown, frames, paused, quality: world.quality(), travelling: travel.busy() }),
     stops: Object.fromEntries(IDS.map((id, i) => [id, stopProgress(i)])),
     crossing: (FLIGHTS[2][0] + FLIGHTS[2][1]) / 2,
   };

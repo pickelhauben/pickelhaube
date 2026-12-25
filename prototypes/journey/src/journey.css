@@ -66,6 +66,8 @@ dd { margin: 0; }
 .live .chapter[inert] { pointer-events: none; }
 .live .chapter picture, .live .note { display: none; }
 .live .card { max-height: calc(100vh - 160px); overflow: auto; padding: 14px 18px 12px; background: rgb(247 239 227 / 90%); border-top: 1px solid var(--ink); }
+/* a swipe that reaches the end of a card stays there */
+@media (pointer: coarse) { .live .card { overscroll-behavior: contain; } }
 .live .crossing { width: auto; }
 .live .crossing h2 { font-size: 24px; margin: 0; }
 

@@ -42,6 +42,15 @@ node build.mjs && node stills.cjs && node build.mjs && node docs/storyboard.cjs
 - The sun lies on the water. The traveller has a reflection, and a shadow on the road. Cacti cast long shadows.
 - The near layer is painted on one sheet in code (`src/near.js`). The plants are scenery, not memories.
 
+## One scroll, one place
+
+- One wheel push, swipe, arrow key or Page Down travels to the next place and stops there. Ordinary crossings take about 3 seconds and the Pacific about 6.
+- The same push the other way turns back. A second push the same way arrives sooner.
+- A small nudge does nothing. Home, End, chapter links two or more places away, and Text view work as before.
+- Left between two places by the scrollbar, it carries on to one of them.
+- Two-finger zoom and a zoomed page move as usual. A long card scrolls inside itself.
+- The times are in `src/travel.js`.
+
 ## Audit and choices
 
 - Branch `claude/journey-ink`, made from the live `main` branch. The film branches are untouched.
@@ -82,7 +91,7 @@ The framed landscape and poem were not supplied, so nothing is copied from them.
 
 - Back link: `https://pickelhaube.vercel.app/#explore`
 - Anchors: `#xiantao`, `#wuhan`, `#beijing`, `#crossing`, `#socal`, `#sf`, `#tucson`
-- Native vertical scrolling, no shared scripts or stored data
+- Vertical input, one place per push in Scroll view. Text view scrolls freely. No shared scripts or stored data.
 
 ## Checked
 
@@ -91,6 +100,7 @@ Run in headless Chromium in a cloud container, with software graphics.
 | Check | Result |
 | --- | --- |
 | Mouse wheel, End, Home, Page Down, touch swipe | Travels |
+| One push by wheel, swipe or key | Goes one place and stops, turns back on the opposite push |
 | All six chapter links, previous and next, skip link | Work, one card up at a time |
 | `#wuhan` and `#sf` links | Arrive |
 | Long jump | Cuts, without sweeping across |
@@ -106,7 +116,7 @@ Run in headless Chromium in a cloud container, with software graphics.
 ## Not checked
 
 - No real phone, real graphics card, Safari or Firefox.
-- Real frame rate. On software graphics at full resolution, the deeper scenery draws about 12% slower at 1280×800 and 23% slower at 390×844 than the version before it. That says nothing about a real device.
+- Real frame rate. On software graphics at full resolution, the opening scene with the deeper scenery draws about 12% slower at 1280×800 and 23% slower at 390×844 than the version before it. Other places were not timed. That says nothing about a real device.
 - No screen reader session.
 - The walkthrough videos are rendered frame by frame. They show the look and the pacing, not real-time smoothness.
 
