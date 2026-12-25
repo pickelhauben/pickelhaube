@@ -70,3 +70,18 @@ fs.writeFileSync(
   `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
 );
 console.log(`✓ ${pages.length} pages finished, ${listed.length} in the sitemap`);
+
+// Serve the pinned ESM build from this origin, including its MIT notice.
+const space = path.join(dist, 'space');
+fs.copyFileSync('node_modules/three/build/three.module.min.js', path.join(space, 'three.js'));
+fs.copyFileSync('node_modules/three/LICENSE', path.join(space, 'three-license.txt'));
+
+// Carry the selected doorway over the destination while the new page appears.
+const home = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+const doorway = home.split('<template shadowrootmode="open">')[1].split('</template>')[0];
+const entry = '<template id="entry">' + doorway + '</template><script src="/space/arrive.js" defer></script>';
+for (const side of ['economist', 'photographer', 'builder', 'person', 'philosophy']) {
+  const target = path.join(dist, side, 'index.html');
+  const html = fs.readFileSync(target, 'utf8');
+  fs.writeFileSync(target, html.replace('</body>', () => entry + '</body>'));
+}
