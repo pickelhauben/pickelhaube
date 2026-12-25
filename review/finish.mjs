@@ -56,8 +56,8 @@ for (const file of pages) {
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, await renderOgImage(title, label, sides[file.split('/')[0]] ?? hub));
   }
-  // The resume page has no text yet, so search engines are not pointed at it.
-  if (!['404.html', 'resume/index.html'].includes(file)) listed.push(`${origin}/${route(file)}`);
+  // The resume and poetry pages have no text yet, so search engines are not pointed at them.
+  if (!['404.html', 'resume/index.html', 'poetry/index.html'].includes(file)) listed.push(`${origin}/${route(file)}`);
 }
 if (missing.length) throw new Error(`Links to missing files:\n${missing.join('\n')}`);
 

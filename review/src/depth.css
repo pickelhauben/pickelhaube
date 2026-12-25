@@ -41,3 +41,7 @@
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-group(*){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}}
 @media(max-width:800px){.depth .journey .glass{inset:4px 4px auto;width:fit-content;max-width:calc(100% - 8px);padding:4px 8px}.depth .journey b{font-size:clamp(17px,4.8vw,22px)}.depth .journey a small{display:none}}
 @media(max-width:600px){.depth h2 span[lang]{display:block}}
+.depth .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(16px,2.2vw,32px);width:min(100% - 2*var(--gutter,20px),1240px);margin:clamp(40px,8vh,80px) auto}
+.depth .rooms a{display:block;padding:20px 0;border-top:1px solid var(--line-strong,currentColor);text-decoration:none;color:inherit}
+.depth .rooms b{display:block;font:500 clamp(28px,3vw,40px)/1.1 var(--font-serif)}
+.depth .rooms small{display:block;margin-top:6px;font-size:15px}

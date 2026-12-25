@@ -1,22 +1,22 @@
 (()=>{
 const host=document.querySelector('#perspectives'),r=host.shadowRoot
 if(!r)return
-const $=s=>r.querySelector(s),scene=$('#scene'),dir=$('#directory'),toggle=$('.bar button'),cards=[...r.querySelectorAll('.print')],names=[...dir.children].map(a=>a.textContent),motion=matchMedia('(prefers-reduced-motion: reduce)')
-const last=cards.length-1
-let focus=-1,start=0,step=1,raf=0
+const $=s=>r.querySelector(s),scene=$('#scene'),dir=$('#directory'),toggle=$('.listing'),cards=[...r.querySelectorAll('.print')],names=cards.map(c=>c.querySelector('.caption').textContent),motion=matchMedia('(prefers-reduced-motion: reduce)')
+// Five perspectives turn with the scroll; Photography and Poetry travel with Art and can be chosen the same way.
+const MAJOR=5,ART=1,last=MAJOR-1,sequence=[0,1,5,6,2,3,4]
+let start=0,step=1,raf=0
 host.style.setProperty('--steps',last)
 const notes=[
  'Questions about incentives, institutions and human decisions.',
- 'Photographs from Waterlines and Desert.',
+ 'Photography and poetry.',
  'Building institutions and handing leadership on.',
  'Places and experiences that shaped my path.',
- 'Blut und Wille and the question of becoming whole.'
+ 'Blut und Wille and the question of becoming whole.',
+ 'Desert, in three photographs.',
+ 'No poems are published here yet.'
 ]
-let selected=-1,anchor=0,changed=0,prior=-1
-const info=document.createElement('div')
-info.className='overview'
-info.setAttribute('aria-live','polite')
-$('#open').before(info)
+let selected=-1,changed=0,prior=-1
+const info=$('.overview'),title=$('.name'),within=$('.within'),reset=$('.reset')
 // A preview left alone goes back to the portrait. Any tap or key starts the wait again.
 const REST=12000
 let resting=0
@@ -25,19 +25,22 @@ function rest(){
  if(selected>=0)resting=setTimeout(()=>{
  if(paused||document.hidden||host.departure)return rest()
  const held=r.activeElement;clear()
- if(held&&(held===$('#open')||held===reset))$('.cycle')?.focus({preventScroll:true})
+ if(held&&$('.readout').contains(held))$('.cycle')?.focus({preventScroll:true})
  },REST)
 }
+function label(){
+ cards.forEach((a,k)=>{a.setAttribute('aria-label',(k===selected?'Enter ':'Preview ')+names[k]+(k>last?', part of Art':''));a.classList.toggle('front',k===selected);a.style.removeProperty('--light')})
+ choices.forEach((b,k)=>b.setAttribute('aria-current',k===selected))
+}
 function select(i){if(host.departure)return
- if(i<0||i>last)return
+ if(i<0||i>=cards.length)return
  if(selected<0&&!history.state?.atlasPreview)history.pushState({...history.state,atlasPreview:true},'',location.href)
- prior=selected; selected=i; changed=performance.now();anchor=scrollY
- scene.classList.toggle('selected',i>=0)
- info.textContent=notes[i]
+ prior=selected; selected=i; changed=performance.now()
+ scene.classList.add('selected')
+ title.textContent=names[i];info.textContent=notes[i];within.hidden=i!==ART
  $('#open').textContent='Enter '+names[i]+' →'
  $('#open').href=cards[i].href
- cards.forEach((a,k)=>a.setAttribute('aria-label',(k===i?'Enter ':'Preview ')+names[k]))
- rest();queue()
+ label();rest();queue()
 }
 function cancelExit(){
  clearTimeout(host.exitTimer);host.departure=0;scene.style.pointerEvents='';field.style.opacity='';scene.style.opacity='';queue()
@@ -46,29 +49,39 @@ addEventListener('popstate',()=>{cancelExit();clear(false)})
 function clear(pop=true){if(host.departure)return
  if(pop&&selected>=0&&history.state?.atlasPreview)history.back()
  prior=selected;selected=-1;changed=performance.now()
- scene.classList.remove('selected');info.textContent='Choose a perspective to preview it.'
+ scene.classList.remove('selected');title.textContent=info.textContent=''
  $('#open').removeAttribute('href');$('#open').textContent=''
- cards.forEach((a,k)=>a.setAttribute('aria-label','Preview '+names[k]))
- rest();queue()
+ label();rest();queue()
 }
 function choose(e,i){
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
  if(selected===i){enter(e,i);return}
  e.preventDefault();select(i)
 }
-cards.map((c,i)=>{
- const b=document.createElement('button')
- b.textContent=names[i];b.onclick=()=>select(i);$('.rail').append(b)
+cards.forEach((c,i)=>{
  c.dataset.name=names[i];c.onclick=e=>choose(e,i)
  c.onkeydown=e=>{if(e.key===' '){e.preventDefault();c.click()}}
- return b
 })
-const reset=document.createElement('button')
-reset.className='reset';reset.textContent='Back to identity';reset.onclick=()=>{clear();requestAnimationFrame(()=>$('.cycle')?.focus({preventScroll:true}))}
-$('.readout').append(reset)
-clear()
+// The menu: every perspective, also one that is passing behind the Atlas, and the page's few tools.
+const menu=$('.menu'),panel=$('#panel'),choices=[]
+function open(on,back){if(panel.hidden!==on)return;panel.hidden=!on;menu.setAttribute('aria-expanded',on);if(!on&&back)menu.focus({preventScroll:true})}
+menu.onclick=()=>open(panel.hidden)
+for(const i of sequence){
+ const b=choices[i]=document.createElement('button');b.textContent=names[i];if(i>last)b.className='sub'
+ b.onclick=()=>{open(false);if(scene.hidden)location.assign(cards[i].href);else{select(i);$('#open').focus({preventScroll:true})}}
+ $('.choices').append(b)
+ if(i>last){const c=b.cloneNode(true);c.onclick=()=>{select(i);$('#open').focus({preventScroll:true})};within.append(c)}
+}
+$('.helper').onclick=e=>{const h=$('#help');h.hidden=!h.hidden;e.currentTarget.setAttribute('aria-expanded',!h.hidden)}
+r.addEventListener('pointerdown',e=>{if(!$('.corner').contains(e.target))open(false)})
+$('.corner').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('.corner').contains(e.relatedTarget))open(false)})
+// A drag through the dust is not a tap.
+let press=null
+r.addEventListener('pointerdown',e=>{press=[e.clientX,e.clientY]})
+r.addEventListener('click',e=>{if(press&&e.detail&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>10){e.preventDefault();e.stopImmediatePropagation()}press=null},true)
+reset.onclick=()=>{clear();requestAnimationFrame(()=>$('.cycle')?.focus({preventScroll:true}))}
 const slot=$('.portrait')
-let latest,adapter,radial=1
+let latest,adapter
 function send(){if(latest)adapter?.frame({...latest,visible:!document.hidden&&!scene.hidden&&host.getBoundingClientRect().top<innerHeight&&host.getBoundingClientRect().bottom>0})}
 function size(){adapter?.resize(slot.clientWidth,slot.clientHeight,Math.min(2,devicePixelRatio))}
 host.attachPortrait=factory=>{
@@ -685,7 +698,7 @@ const spec={
 let render,init=false,paused=false
 scene.classList.add('still')
 const field=$('.space'),pause=$('.freeze')
-function fail(e){console.warn(e);render=null;field.hidden=true;field.parentNode.classList.remove('ready');pause.hidden=true;scene.classList.add('still');slot.replaceChildren();queue()}
+function fail(e){console.warn(e);render=null;field.hidden=true;field.parentNode.classList.remove('ready');pause.hidden=true;scene.classList.add('still');slot.replaceChildren();still();queue()}
 field.addEventListener('webglcontextlost',()=>fail('context lost'))
 function queue(){if(!raf)raf=requestAnimationFrame(t=>{raf=0;draw(t)})}
 host.redraw=queue
@@ -693,7 +706,8 @@ pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Resume':'Pause';queu
 document.addEventListener('visibilitychange',()=>{rest();queue()})
 for(const e of ['pointerdown','keydown'])r.addEventListener(e,rest)
 function cosmos(p,t){
-if(!p.visible||host.getBoundingClientRect().top>=innerHeight||host.getBoundingClientRect().bottom<=0)return
+if(!p.visible)return
+const seen=host.getBoundingClientRect();if(seen.top>=innerHeight||seen.bottom<=0)return
 if(!init){
 init=true;if(!field.getContext("webgl2")){fail("using still");return}import('/space/scene.js').then(a=>{render=a.mount(field,spec,host);scene.classList.remove('still');pause.hidden=false;queue()}).catch(fail)
 }
@@ -704,7 +718,7 @@ function draw(stamp=performance.now()){
  if(scene.hidden)return
  const p=Math.max(0,Math.min(last,(scrollY-start)/step)),t=p%1
  const phase=Math.floor(p)+t-Math.sin(t*2*Math.PI)*.105
- const w=scene.clientWidth,h=scene.clientHeight,m=w<760
+ const m=innerWidth<760
  const n=Math.round(phase),j=Math.floor(phase),q=phase-j, pulse=Math.sin(q*Math.PI)**2
  const dir=[1,-1,-1,1,1][j]
  const side=[-.062,.071,-.038,.065,-.045]
@@ -712,48 +726,33 @@ function draw(stamp=performance.now()){
  const x=(mix(side[j],side[j+1]??0)+pulse*dir*.164)*(m?.57:1)
  const y=(mix(.01*Math.cos(j*3),.01*Math.cos((j+1)*3))+.093*Math.sin(q*Math.PI*2)*dir*pulse)
  const drift=Math.sin(q*2*Math.PI)*pulse
- const pin=$('.pin')
- pin.style.setProperty('--beam',50+30*drift+'%')
  const pose={phase,index:n,pulse,drift,x,y,visible:!document.hidden&&!scene.hidden}
 
  const blend=Math.min(1,Math.max(0,(stamp-changed)/620))
  Object.assign(pose,{selected,prior,blend:paused?1:blend*blend*(3-2*blend)})
- pose.fly=host.departure?Math.max(0,Math.min(1,(stamp-host.departure)/1140)):0;scene.style.opacity=1-Math.min(1,pose.fly*3);field.style.opacity=1-Math.max(0,(pose.fly-.68)*2.8);cosmos(pose,stamp);latest=pose;send()
- cards.forEach((c,i)=>{
- const s=Object.values(spec.layouts[w/h<.8?'phone':'wide'].objects)[i]
- const [u,v]=s.screen,a=s.turnDeg,f=Math.max(0,1-Math.abs(phase-i))
- const zed=s.cssZ/1500+f*.05, dx=(u-.5)*(1-zed),dy=(v-.5)*(1-zed)
- const vars={dx:w*dx+'px',dy:h*dy+'px',dz:radial*zed+'px',bank:(i-2)*1.7+drift*7+'deg',yaw:a*(1-f*.86)+drift*17+'deg',scale:.84+.23*f,light:.82+.18*f,alpha:1}
- for(const k in vars)c.style.setProperty('--'+k,vars[k])
- c.classList.toggle('front',selected===i)
- c.style.zIndex=selected===i?'9':'1'
- if(!render){
- c.style.setProperty('--left',(50+32*Math.cos(i*1.257-1.9))+'%')
- c.style.setProperty('--top',(42+25*Math.sin(i*1.257-1.9))+'%')
- }
- })
-
-if(n===focus)return
- focus=n
+ pose.fly=host.departure?Math.max(0,Math.min(1,(stamp-host.departure)/1140)):0;if(pose.fly){scene.style.opacity=1-Math.min(1,pose.fly*3);field.style.opacity=1-Math.max(0,(pose.fly-.68)*2.8)}cosmos(pose,stamp);latest=pose;send()
+}
+// Without the moving scene: five places round the portrait, and Art's two beside it.
+function still(){
+ cards.forEach((c,i)=>{const k=i>last?ART:i,a=k*1.257-1.9,j=i>last?(i-last)*2-3:0,narrow=innerWidth<760
+ c.style.transform='';c.style.zIndex=i>last?2:1
+ c.style.setProperty('--left',50+32*Math.cos(a)+j*(narrow?11:5)+(i>last&&narrow?-3:0)+'%');c.style.setProperty('--top',44+27*Math.sin(a)+(i>last?(narrow?11:15):0)+'%')})
 }
 function measure(){
  start=host.getBoundingClientRect().top+scrollY
  step=(host.offsetHeight-$('.pin').offsetHeight)/last||1
- if(scene.hidden)return;const w=scene.clientWidth,h=scene.clientHeight
- const rad=Math.min(w*(w<760?.60:.412),h*.86)
- scene.style.setProperty('--radius',rad+'px');scene.style.setProperty('--persp',rad*2.95+'px')
- radial=rad*2.95;size();draw()
+ if(scene.hidden)return;if(!render)still();size();draw()
 }
 function mode(list){
  if(list)clear(false)
- scene.hidden=list;dir.hidden=!list;toggle.textContent=list?'Spatial view':'List view'
+ scene.hidden=list;dir.hidden=!list;$('.pin').classList.toggle('listed',list);toggle.textContent=list?'Atlas view':'List view'
  toggle.hidden=motion.matches;host.classList.toggle('active',!list);measure();send()
 }
-toggle.onclick=()=>{mode(!scene.hidden);window.scrollTo(0,start)}
-function stepBy(d){select(selected<0?(d>0?0:last):(selected+d+cards.length)%cards.length)}
-$('#back').onclick=()=>stepBy(-1);$('#next').onclick=()=>stepBy(1)
+toggle.onclick=()=>{open(false,true);mode(!scene.hidden);window.scrollTo(0,start)}
+function stepBy(d){const n=sequence.length;select(sequence[selected<0?(d>0?0:n-1):(sequence.indexOf(selected)+d+n)%n])}
 r.addEventListener('keydown',e=>{
- if(scene.hidden)return
+ if(e.key==='Escape'&&!panel.hidden){open(false,true);return}
+ if(scene.hidden||$('.corner').contains(e.target))return
  if(e.key==='Escape'){cancelExit();clear();$('.cycle')?.focus({preventScroll:true});return}
  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
  e.preventDefault();stepBy(e.key==='ArrowLeft'?-1:1)
@@ -767,11 +766,11 @@ const listInfo=document.createElement('div')
  listInfo.className='listInfo'
  listInfo.setAttribute('aria-live','polite')
  let listed=-1
- ;[...dir.children].forEach((a,i)=>a.onclick=e=>{
+ ;[...dir.children].forEach(a=>a.onclick=e=>{const i=names.indexOf(a.textContent)
  if(listed===i||e.metaKey||e.ctrlKey)return
  e.preventDefault();listed=i;listInfo.textContent=notes[i]+' '
- const link=a.cloneNode(false);link.textContent='Enter '+names[i]+' →';listInfo.append(link);a.after(listInfo)
+ const link=a.cloneNode(false);link.className='';link.textContent='Enter '+names[i]+' →';listInfo.append(link);a.after(listInfo)
  })
- mode(motion.matches)
+ clear(false);mode(motion.matches)
 })()
 
