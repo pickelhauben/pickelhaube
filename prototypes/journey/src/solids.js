@@ -208,7 +208,9 @@ function beijing(m) {
   m.roof(x, y, z, 11.8, 5.2, 2.3, 6.4, 0.75, TILE);
   for (const s of [-1, 1]) m.box(x + s * 3.2, y + 2.3, z, 0.4, 0.7, 0.35, DARK, 0, 0.14);
 
-  // The outer wall with its doorways, and the tower at its corner.
+  // The moat's stone bank, then the outer wall with its doorways and the tower at its corner.
+  m.box(154, 0, -18.4, 52, 0.3, 2.6, STONE);
+  m.box(154, 0.3, -17.3, 52, 0.08, 0.4, MARBLE);
   m.box(154, 0, -20.5, 50, 1.05, 0.9, RED);
   m.box(154, 1.05, -20.5, 50.2, 0.18, 1.25, TILE);
   for (const dx of [141.5, 146.8, 151.2, 156.5]) {

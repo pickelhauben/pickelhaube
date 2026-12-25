@@ -11,11 +11,12 @@ const sizes = { wide: { width: 1200, height: 750 }, tall: { width: 390, height: 
     await page.goto(page_);
     await page.waitForFunction(() => window.__journey);
     await page.addStyleTag({ content: '.top, .chapters, .chapter, .step, .skip, body::before { display: none !important; }' });
+    await page.evaluate(() => (document.querySelector('canvas').dataset.bare = 1));
     const moments = await page.evaluate(() => ({ ...window.__journey.stops, crossing: window.__journey.crossing }));
     for (const [name, p] of Object.entries(moments)) {
       await page.evaluate((p) => window.__journey.seek(p), p);
       const shot = await page.screenshot();
-      await sharp(shot).webp({ quality: 78 }).toFile(path.join(__dirname, `assets/still-${name}-${shape}.webp`));
+      await sharp(shot).webp({ quality: 68 }).toFile(path.join(__dirname, `assets/still-${name}-${shape}.webp`));
     }
     await page.close();
   }

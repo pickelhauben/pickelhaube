@@ -24,7 +24,7 @@ const data = (path, type) => `data:${type};base64,${read(path).toString('base64'
 const blank = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 const font = data('../../review/public/_astro/CormorantGaramond-latin-wght.woff2', 'font/woff2');
 const css = read('src/journey.css').toString().replace('{{font}}', () => font);
-const parts = ['maths', 'world', 'land', 'solids', 'points', 'shaders', 'scene', 'page'];
+const parts = ['maths', 'world', 'land', 'solids', 'points', 'near', 'shaders', 'scene', 'page'];
 const js = `(() => {\n'use strict';\n${parts.map((p) => read(`src/${p}.js`).toString()).join('\n')}})();`;
 const page = read('src/index.html').toString();
 const html = (

@@ -27,9 +27,21 @@ vec3 mirrored(vec3 p, float time) {
 
 const SKY_VS = `attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
 const SKY_FS = `${HEAD}${PAPER}
-uniform vec3 sun, discTone; uniform float sunAlpha;
+uniform vec3 sun, discTone, air; uniform float sunAlpha, horizon, water, time;
 void main() {
   vec3 c = sheet(gl_FragCoord.xy);
+  // Air thickens towards the horizon, and the water darkens a little towards the eye.
+  float far = (gl_FragCoord.y - horizon) / res.y;
+  c = mix(c, air, 0.13 * exp(-abs(far) * 9.0) + 0.05 * water * smoothstep(0.02, 0.45, -far));
+  // The light lies on the water under the sun, broken into level strokes.
+  float deep = max(0.0, -far);
+  float column = exp(-pow((gl_FragCoord.x - sun.x) / (sun.z * (0.7 + deep * 5.0)), 2.0));
+  float shine = column * water * sunAlpha * 0.55 * exp(-deep * 2.6);
+  if (far < -0.004 && shine > 0.01) {
+    vec2 lap = vec2(gl_FragCoord.x / res.y * 22.0, pow(deep, 0.75) * 120.0 - time * 0.7);
+    float glint = smoothstep(0.52, 0.78, noise(lap) * 0.7 + noise(lap * vec2(2.7, 1.0) + 7.0) * 0.3);
+    c = mix(c, discTone + vec3(0.1, 0.16, 0.1), shine * glint);
+  }
   vec2 d = gl_FragCoord.xy - sun.xy;
   float r = length(d) / sun.z;
   float ragged = (noise(gl_FragCoord.xy / sun.z * 9.0) - 0.5) * 0.1;
@@ -49,7 +61,7 @@ void main() {
   gl_Position = mvp * vec4(mirror > 0.5 ? mirrored(pos, time) : pos, 1.0);
 }`;
 const LAND_FS = `${HEAD}${PAPER}
-uniform vec3 eye, ink, haze; uniform float mirror, reveal, seed, rock;
+uniform vec3 eye, ink, haze, light, glow; uniform float mirror, reveal, seed, rock;
 varying vec3 w, n; varying vec2 f;
 void main() {
   // Ink spreading into wet paper.
@@ -73,34 +85,59 @@ void main() {
   // Bare rock: level beds, inked unevenly, under a firm top edge.
   float bed = smoothstep(0.52, 0.8, noise(vec2(w.x * 0.45 + seed, w.y * 3.3 + noise(vec2(w.x * 0.8, seed)))));
   d += rock * (0.1 + 0.3 * bed * (0.4 + 0.6 * dry) + 0.2 * smoothstep(0.93, 0.99, v)) * smoothstep(0.04, 0.3, v);
-  d *= mix(0.78, 1.0, dry) * spread;
-  float air = clamp((dist - 22.0) / 150.0, 0.0, 0.72);
-  float amount = clamp(d, 0.0, 0.96) * (1.0 - air) * (mirror > 0.5 ? 0.26 * smoothstep(0.0, 0.25, v) : 1.0);
-  gl_FragColor = vec4(mix(bg, mix(ink, haze, air), amount), 1.0);
+  // One sun: the flank turned from it drinks more ink, the flank towards it keeps the paper.
+  vec3 face = normalize(n); if (face.z < 0.0) face = -face;
+  // (the slopes' lean to either side is exaggerated, as a painter would)
+  float sunlit = smoothstep(0.02, 0.8, dot(normalize(face * vec3(2.4, 1.0, 1.0)), light));
+  float shade = (1.0 - sunlit) * smoothstep(0.08, 0.5, v);
+  d = d * mix(1.45, 0.34, sunlit) + 0.3 * shade * wash;
+  d *= mix(1.18, 0.86, smoothstep(35.0, 120.0, dist)) * mix(0.78, 1.0, dry) * spread;
+  float air = clamp((dist - 22.0) / 135.0, 0.0, 0.76);
+  // Mist lies in the valleys, so each range stands clear of the one behind.
+  float foot = smoothstep(0.02, 0.42, v + sin(w.x * 0.23 + seed) * 0.07 + sin(w.x * 0.61 + seed * 1.7) * 0.05);
+  d *= mix(1.0, 0.12 + 0.88 * foot, smoothstep(28.0, 75.0, dist));
+  float amount = clamp(d, 0.0, 0.96) * (1.0 - air) * (mirror > 0.5 ? 0.3 * smoothstep(0.0, 0.25, v) : 1.0);
+  // cool in the shade, warm where the sun reaches
+  vec3 wet = mix(ink, vec3(0.2, 0.25, 0.36), shade * 0.35);
+  vec3 c = mix(bg, mix(wet, haze, air), amount);
+  c = mix(c, c * glow, sunlit * smoothstep(0.12, 0.8, v) * (1.0 - air * 0.55) * spread * (mirror > 0.5 ? 0.3 : 1.0));
+  gl_FragColor = vec4(c, 1.0);
 }`;
 
 const SOLID_VS = `attribute vec3 pos; attribute vec3 nor; attribute vec3 col;
-uniform mat4 mvp; uniform float mirror, time;
+uniform mat4 mvp; uniform float mirror, time, lay; uniform vec3 light;
 varying vec3 w, n, k;
 ${MIRROR}
 void main() {
   w = pos; n = nor; k = col;
-  gl_Position = mvp * vec4(mirror > 0.5 ? mirrored(pos, time) : pos, 1.0);
+  vec3 p = mirror > 0.5 ? mirrored(pos, time) : pos;
+  // the shadow is the same shape, laid on the ground away from the sun
+  if (lay > 0.5) p = vec3(pos.x - sign(light.x) * pos.y * 0.75, 0.04, pos.z + 1.2 * pos.y);
+  gl_Position = mvp * vec4(p, 1.0);
 }`;
 const SOLID_FS = `${HEAD}${PAPER}
-uniform vec3 eye, haze; uniform float mirror, reveal;
+uniform vec3 eye, haze, light, glow; uniform float mirror, reveal, lay;
 varying vec3 w, n, k;
 void main() {
+  if (lay > 0.5) {
+    if (w.y < 0.08) discard; // what already lies flat casts nothing
+    gl_FragColor = vec4(0.3, 0.15, 0.13, 0.34 * reveal);
+    return;
+  }
   // A landmark comes and goes as one see-through wash, a little sooner in some parts than others.
   float wet = smoothstep(0.0, 1.0, reveal * 1.35 - 0.35 * noise(w.xy * 0.18 + w.z * 0.07));
   if (wet < 0.01) discard;
   vec3 look = eye - w;
   vec3 face = dot(n, look) < 0.0 ? -n : n;
-  float lit = 0.5 + 0.5 * dot(normalize(face), vec3(-0.45, 0.74, 0.5));
+  vec3 to = normalize(face);
+  float lit = smoothstep(-0.15, 0.8, dot(to, light));
   // Colour laid on unevenly, the paper showing where the brush skipped.
   float dry = noise(vec2(w.x * 2.6 + w.z * 2.6, w.y * 11.0));
   float pool = noise(w.xy * 1.4 + w.z);
-  vec3 tone = k * (0.72 + 0.42 * lit) * (0.93 + 0.14 * pool);
+  vec3 tone = mix(k * vec3(0.55, 0.56, 0.68), k * glow * 1.34 + 0.045, lit) * (0.93 + 0.14 * pool);
+  tone *= mix(0.7, 1.0, smoothstep(0.0, 2.6, w.y));
+  // the sun catches the edges turned towards it
+  tone += vec3(0.34, 0.22, 0.1) * pow(1.0 - abs(dot(to, normalize(look))), 3.0) * lit;
   float amount = 0.98 - 0.13 * smoothstep(0.7, 0.96, dry);
   float air = clamp((length(look) - 30.0) / 130.0, 0.0, 0.75);
   amount *= (1.0 - air * 0.6) * (mirror > 0.5 ? 0.22 : 1.0);
@@ -227,7 +264,7 @@ void main() {
 /* The traveller: layers of one drawing, bent in the wind. q runs over a layer's box in the
    drawing's own pixels; pivot, turn and stretch swing a leg or the staff. */
 const FIGURE_VS = `attribute vec2 q; uniform mat4 mvp; uniform vec4 box, tile; uniform vec3 at; uniform vec2 pivot, shift;
-uniform float turn, stretch, lean, unit, time, wind; varying vec2 uv;
+uniform float turn, stretch, lean, unit, time, wind, lay; varying vec2 uv;
 void main() {
   uv = tile.xy + q * tile.zw;
   vec2 p = box.xy + q * box.zw;
@@ -239,15 +276,48 @@ void main() {
   p = pivot + vec2(k * d.x + s * d.y, -s * d.x + k * d.y) + shift;
   vec2 o = vec2(p.x - 740.0, 1272.0 - p.y) * unit; // from between the feet
   s = sin(lean); k = cos(lean);
-  gl_Position = mvp * vec4(at + vec3(k * o.x + s * o.y, -s * o.x + k * o.y, 0.0), 1.0);
+  vec3 q3 = at + vec3(k * o.x + s * o.y, -s * o.x + k * o.y, 0.0);
+  float high = max(q3.y, 0.0);
+  if (lay > 1.5) q3 = vec3(q3.x - high * 0.75, 0.045, q3.z + high * 1.2); // shadow on the road
+  else if (lay > 0.5) q3 = vec3(q3.x + sin(q3.y * 6.0 + time * 0.9) * 0.09 + sin(q3.y * 15.0 - time * 1.4) * 0.05, -q3.y * 0.82, q3.z); // in the water
+  gl_Position = mvp * vec4(q3, 1.0);
 }`;
 const FIGURE_FS = `${HEAD}
-uniform sampler2D mark; uniform float alpha; varying vec2 uv;
+uniform sampler2D mark; uniform float alpha, lay; varying vec2 uv;
 void main() {
   vec4 t = texture2D(mark, uv);
-  float a = t.a * alpha;
+  if (lay > 1.5) {
+    if (t.a < 0.5) discard;
+    gl_FragColor = vec4(0.3, 0.16, 0.12, 0.34 * alpha);
+    return;
+  }
+  float a = t.a * alpha * (lay > 0.5 ? 0.24 : 1.0);
   if (a < 0.01) discard;
   gl_FragColor = vec4(t.rgb, a);
+}`;
+
+/* The near layer: the lens's blur comes from reading a smaller copy of the sheet. */
+const NEAR_VS = `attribute vec2 q; uniform mat4 mvp; uniform vec3 at; uniform float size, flip, shape, time;
+varying vec2 uv;
+void main() {
+  vec2 cell = vec2(q.x + 0.5, 0.5 - q.y);
+  if (flip > 0.5) cell.x = 1.0 - cell.x;
+  uv = (vec2(mod(shape, 2.0), floor(shape / 2.0)) + cell) * 0.5;
+  // boughs swing from their top, plants on the ground from their tips
+  float loose = shape < 0.5 ? 0.5 - q.y : shape < 1.5 ? 0.25 : (0.5 + q.y) * 0.3;
+  vec3 p = at + vec3(q * size, 0.0);
+  p.x += sin(time * 0.9 + q.y * 3.0 + at.x) * 0.018 * size * loose;
+  gl_Position = mvp * vec4(p, 1.0);
+}`;
+const NEAR_FS = `${HEAD}
+uniform sampler2D mark; uniform vec3 ink, haze, paper; uniform float alpha, soft, ceiling, pixel; varying vec2 uv;
+void main() {
+  vec4 t = texture2D(mark, uv, soft);
+  // thin behind the header, so its words stay easy to read
+  float a = t.a * alpha * (1.0 - 0.85 * smoothstep(ceiling - 36.0 * pixel, ceiling + 12.0 * pixel, gl_FragCoord.y));
+  if (a < 0.01) discard;
+  vec3 tone = mix(mix(ink, haze, 0.1), mix(paper, haze, 0.35), t.r);
+  gl_FragColor = vec4(tone, a);
 }`;
 
 const MARK_VS = `attribute vec2 q; uniform mat4 mvp; uniform vec3 at; uniform vec2 box; varying vec2 uv;

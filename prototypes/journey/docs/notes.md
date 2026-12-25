@@ -34,6 +34,14 @@ node build.mjs && node stills.cjs && node build.mjs && node docs/storyboard.cjs
 - Three names card at Tucson.
 - Words moved into `content.mjs`, ready for a second language.
 
+## Deeper scenery
+
+- One sun per place lights the hills and landmarks: warm where it reaches, cool where it does not.
+- Mist lies at the foot of the far ranges, and low islets mark the distance across the water.
+- A near layer of willow, pine, rocks and prickly pear passes the camera, soft as a lens leaves it. It thins behind the header.
+- The sun lies on the water. The traveller has a reflection, and a shadow on the road. Cacti cast long shadows.
+- The near layer is painted on one sheet in code (`src/near.js`). The plants are scenery, not memories.
+
 ## Audit and choices
 
 - Branch `claude/journey-ink`, made from the live `main` branch. The film branches are untouched.
@@ -93,12 +101,12 @@ Run in headless Chromium in a cloud container, with software graphics.
 | Automatic accessibility check (axe), moving and still | No violations found |
 | Header text over the moving scene, 41 moments | Worst pixel 10.2:1 |
 | Loading | About 2.5 s to start, from disk |
-| Network | Nothing fetched. About 910 KB in one file. |
+| Network | Nothing fetched. About 1.1 MB in one file. |
 
 ## Not checked
 
 - No real phone, real graphics card, Safari or Firefox.
-- Real frame rate. On software graphics, frames at reduced resolution arrive every 50 to 100 ms. That says nothing about a real device.
+- Real frame rate. On software graphics at full resolution, the deeper scenery draws about 12% slower at 1280×800 and 23% slower at 390×844 than the version before it. That says nothing about a real device.
 - No screen reader session.
 - The walkthrough videos are rendered frame by frame. They show the look and the pacing, not real-time smoothness.
 

@@ -53,6 +53,17 @@ function createScene(canvas, image, traveller) {
   const dot = program(DOT_VS, DOT_FS);
   const mark = program(MARK_VS, MARK_FS);
   const figure = program(FIGURE_VS, FIGURE_FS);
+  const near = program(NEAR_VS, NEAR_FS);
+  const sheetTexture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, sheetTexture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paintNear());
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  // Each place's sun comes from the side it is painted on; its light is ochre, fainter in the bay's fog.
+  const LIGHT = MOOD.map((m) => unit([Math.sign(m.sun[0]) * 0.8, 0.52, 0.3]));
+  const GLOW = MOOD.map((_, i) => mix3([1, 1, 1], [0.95, 0.74, 0.48], i === 4 ? 0.4 : 0.6));
 
   const triangle = buffer(new Float32Array([-1, -1, 3, -1, -1, 3]));
   const quad = buffer(new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5, 0.5]));
@@ -91,6 +102,7 @@ function createScene(canvas, image, traveller) {
   const grid = buffer(new Float32Array(mesh));
 
   // Where the figure stands and how each limb is swung. Angles lean or swing forwards.
+  const FIGURE_HEIGHT = 3.05; // the same person, standing or walking
   const HIP = [795, 840];
   const HAND = [1012, 560];
   const about = ([x, y], [cx, cy], angle) => {
@@ -107,7 +119,7 @@ function createScene(canvas, image, traveller) {
     return {
       at: [x, y + Math.sin(time * 1.1) * 0.045, -7],
       lean: lean + rock,
-      unit: 2.8 / 1190,
+      unit: FIGURE_HEIGHT / 1190,
       legs: [{ turn: 0, shift: [0, 0] }, { turn: -0.6, shift: [0, 0] }],
       staff: { turn: -0.08 + 0.17 * Math.sin(beat + 1.2), stretch: 1.4, shift: [0, 0] },
     };
@@ -122,7 +134,7 @@ function createScene(canvas, image, traveller) {
     return {
       at: [0, 0.02 + 0.035 * Math.sin(beat) ** 2, -6.5],
       lean: 0,
-      unit: 3.2 / 1190,
+      unit: FIGURE_HEIGHT / 1190,
       legs: [leg(1), leg(-1)],
       staff: { turn: 0.11 * Math.sin(beat), stretch: 1, shift: [0, -26 * Math.max(0, Math.cos(beat))] },
     };
@@ -194,7 +206,7 @@ function createScene(canvas, image, traveller) {
     const eye = [camX, (portrait ? 4.2 : 3.6) + sea * 0.9 + (seg === 2 ? 0 : hop * 0.3), portrait ? 19 : 15];
     const at = [camX + hop * 0.5, portrait ? 3.2 : 4.3, -20];
     const mvp = multiply(perspective(fov, W / H, 0.5, 400), lookAt(eye, at));
-    return { camX, eye, mvp, fov };
+    return { camX, eye, at, mvp, fov };
   }
 
   function project(m, p) {
@@ -220,7 +232,7 @@ function createScene(canvas, image, traveller) {
     resize();
     const now = moment(progress);
     const { seg, t, flight } = now;
-    const { camX, eye, mvp, fov } = view(now);
+    const { camX, eye, at, mvp, fov } = view(now);
     const mood = moodAt(seg, t);
     const common = (prog) => {
       gl.uniform2f(prog.uniforms.res, W, H);
@@ -238,6 +250,10 @@ function createScene(canvas, image, traveller) {
     gl.uniform3f(sky.uniforms.sun, sunAt[0], sunAt[1], Math.min(H, W * 1.5) * size);
     gl.uniform3fv(sky.uniforms.discTone, mood.disc);
     gl.uniform1f(sky.uniforms.sunAlpha, strength * smooth(0, 0.6, intro));
+    gl.uniform1f(sky.uniforms.horizon, project(mvp, [camX, eye[1], -1000])[1]);
+    gl.uniform1f(sky.uniforms.water, 1 - smooth(0.3, 0.9, flight[4])); // none in the desert
+    gl.uniform3fv(sky.uniforms.air, mix3(MOOD[seg].air, MOOD[seg + 1].air, smooth(0.2, 0.8, t)));
+    gl.uniform1f(sky.uniforms.time, time);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     // A landmark part-way in or out lays down its depth first, then one even see-through coat,
@@ -253,6 +269,19 @@ function createScene(canvas, image, traveller) {
         gl.uniform1f(solid.uniforms.mirror, mirror);
         gl.uniform1f(solid.uniforms.time, time);
         gl.uniform1f(solid.uniforms.reveal, reveal[place]);
+        gl.uniform3fv(solid.uniforms.light, LIGHT[place]);
+        gl.uniform3fv(solid.uniforms.glow, GLOW[place]);
+        gl.uniform1f(solid.uniforms.lay, 0);
+        // In the desert everything upright throws a long shadow. Writing depth keeps
+        // overlapping parts from darkening twice.
+        if (place === 5 && !mirror && !fading) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.uniform1f(solid.uniforms.lay, 1);
+          gl.drawArrays(gl.TRIANGLES, 0, m.count);
+          gl.uniform1f(solid.uniforms.lay, 0);
+          gl.disable(gl.BLEND);
+        }
         if (!fading) return gl.drawArrays(gl.TRIANGLES, 0, m.count);
         gl.disable(gl.BLEND);
         gl.depthMask(true);
@@ -278,8 +307,13 @@ function createScene(canvas, image, traveller) {
       gl.uniform1i(u.mark, 0);
       gl.uniform1f(u.time, time);
       gl.bindTexture(gl.TEXTURE_2D, figureTexture);
-      for (const [alpha, pose] of [[boat, boat > 0.005 && boatman(time)], [walk, walk > 0.005 && walker(time, camX)]]) {
+      // [how visible, pose, 1 = its reflection, 2 = its shadow]: the doubles first
+      const boating = boat > 0.005 && boatman(time);
+      const walking = walk > 0.005 && walker(time, camX);
+      for (const [alpha, pose, cast] of [[boat, boating, 1], [walk, walking, 2], [boat, boating, 0], [walk, walking, 0]]) {
         if (!pose) continue;
+        gl.depthMask(cast === 2);
+        gl.uniform1f(u.lay, cast);
         gl.uniform3f(u.at, beside + pose.at[0], pose.at[1], pose.at[2]);
         gl.uniform1f(u.lean, pose.lean);
         gl.uniform1f(u.unit, pose.unit);
@@ -301,6 +335,7 @@ function createScene(canvas, image, traveller) {
         draw(FIGURE.leg, pose.legs[0]);
         draw(FIGURE.front, {}, HIP, 1);
       }
+      gl.depthMask(false);
     }
 
     // Hills and landmarks: reflections first, then the things themselves over them.
@@ -324,6 +359,8 @@ function createScene(canvas, image, traveller) {
         gl.uniform1f(land.uniforms.reveal, reveal[place]);
         gl.uniform1f(land.uniforms.seed, hill.seed);
         gl.uniform1f(land.uniforms.rock, hill.rock);
+        gl.uniform3fv(land.uniforms.light, LIGHT[place]);
+        gl.uniform3fv(land.uniforms.glow, GLOW[place]);
         gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0);
       }
       landmarks(mirror, false);
@@ -383,7 +420,44 @@ function createScene(canvas, image, traveller) {
       gl.uniform1i(mark.uniforms.mark, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
+
+    drawNear(reveal, { camX, eye, at, fov, mvp }, mood, time); // nearest of all, over everything
     return mood.paper;
+  }
+
+  function drawNear(reveal, { camX, eye, at, fov, mvp }, mood, time) {
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    use(near, quad, [['q', 2, 0]], 2);
+    const u = near.uniforms;
+    gl.bindTexture(gl.TEXTURE_2D, sheetTexture);
+    gl.uniformMatrix4fv(u.mvp, false, mvp);
+    gl.uniform1i(u.mark, 0);
+    gl.uniform1f(u.time, time);
+    gl.uniform3fv(u.paper, mood.paper);
+    const pixel = W / (canvas.clientWidth || W); // canvas pixels to one CSS pixel
+    gl.uniform1f(u.pixel, pixel);
+    gl.uniform1f(u.ceiling, canvas.dataset.bare ? H * 2 : H - 112 * pixel); // no header on a still
+    for (const [place, shape, across, up, z, height, flip] of NEAR[portrait ? 'tall' : 'wide']) {
+      const home = STOPS[place] + (portrait ? LEAN[place] : 0);
+      // gone before its cut edge could drift into the open
+      const alpha = reveal[place] * (1 - smooth(4, 11, Math.abs(camX - home)));
+      if (alpha < 0.005) continue;
+      const away = eye[2] - z;
+      const half = away * Math.tan(fov / 2);
+      const middle = eye[1] + ((at[1] - eye[1]) * away) / (eye[2] - at[2]);
+      // Held near the edge it was composed for while the camera rests, then swept past.
+      const x = home + clamp(camX - home, -3.5, 3.5) * 0.65;
+      gl.uniform3f(u.at, x + across * half * (W / H), middle + up * half, z);
+      gl.uniform1f(u.size, height * half * 2);
+      gl.uniform1f(u.shape, shape);
+      gl.uniform1f(u.flip, flip);
+      gl.uniform1f(u.alpha, alpha * (place === 5 ? 0.92 : 0.86));
+      gl.uniform1f(u.soft, 0.6 + Math.max(0, z - 2) * 0.28);
+      gl.uniform3fv(u.ink, MOOD[place].ink);
+      gl.uniform3fv(u.haze, MOOD[place].air);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
   }
   return {
     draw,
