@@ -5,17 +5,51 @@ const $=s=>r.querySelector(s),scene=$('#scene'),dir=$('#directory'),toggle=$('.b
 const last=cards.length-1
 let focus=-1,start=0,step=1,raf=0
 host.style.setProperty('--steps',last)
-function go(i){
+const notes=[
+ 'Questions about incentives, institutions and human decisions.',
+ 'Photographs from Waterlines and Desert.',
+ 'Building institutions and handing leadership on.',
+ 'Places and experiences that shaped my path.',
+ 'Blut und Wille and the question of becoming whole.'
+]
+let selected=-1,anchor=0,changed=0,prior=-1
+const info=document.createElement('div')
+info.className='overview'
+info.setAttribute('aria-live','polite')
+$('#open').before(info)
+function select(i){
  if(i<0||i>last)return
- window.scrollTo({top:start+i*step,behavior:'smooth'})
+ prior=selected; selected=i; changed=performance.now();anchor=scrollY
+ scene.classList.toggle('selected',i>=0)
+ info.textContent=notes[i]
+ $('#open').textContent='Enter '+names[i]+' →'
+ $('#open').href=cards[i].href
+ cards.forEach((a,k)=>a.setAttribute('aria-label',(k===i?'Enter ':'Preview ')+names[k]))
+ queue()
 }
-const buttons=cards.map((c,i)=>{
- let b=document.createElement('button')
- b.textContent=names[i];b.onclick=()=>go(i);$('.rail').append(b)
- c.setAttribute('aria-label',names[i]);c.tabIndex=-1
- c.onclick=e=>{if(i!==focus&&!e.ctrlKey&&!e.metaKey){e.preventDefault();go(i)}}
+function clear(){
+ prior=selected;selected=-1;changed=performance.now()
+ scene.classList.remove('selected');info.textContent='Choose a perspective to preview it.'
+ $('#open').removeAttribute('href');$('#open').textContent=''
+ cards.forEach((a,k)=>a.setAttribute('aria-label','Preview '+names[k]))
+ queue()
+}
+function choose(e,i){
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+ if(selected===i){enter(e,i);return}
+ e.preventDefault();select(i)
+}
+cards.map((c,i)=>{
+ const b=document.createElement('button')
+ b.textContent=names[i];b.onclick=()=>select(i);$('.rail').append(b)
+ c.dataset.name=names[i];c.onclick=e=>choose(e,i)
+ c.onkeydown=e=>{if(e.key===' '){e.preventDefault();c.click()}}
  return b
 })
+const reset=document.createElement('button')
+reset.className='reset';reset.textContent='Return to portrait';reset.onclick=()=>{clear();requestAnimationFrame(()=>$('.cycle')?.focus({preventScroll:true}))}
+$('.readout').append(reset)
+clear()
 const slot=$('.portrait')
 let latest,adapter,radial=1
 function send(){if(latest)adapter?.frame({...latest,visible:!document.hidden&&!scene.hidden&&host.getBoundingClientRect().top<innerHeight&&host.getBoundingClientRect().bottom>0})}
@@ -40,8 +74,8 @@ function enter(e,i){
  card.animate([{transform:getComputedStyle(card).transform},{transform:to}],{duration:490,easing:'cubic-bezier(.2,.65,.24,1)',fill:'forwards'})
  setTimeout(()=>{try{sessionStorage.setItem('atlas-door',JSON.stringify([i,Date.now()]))}catch{}location.assign(card.href)},500)
 }
-cards.forEach((c,i)=>{c.onclick=e=>enter(e,i);c.tabIndex=0;c.dataset.name=names[i]})
-$('#open').onclick=e=>enter(e,focus)
+$('#open').onclick=e=>{if(selected>=0)enter(e,selected)}
+slot.removeAttribute('aria-hidden')
 addEventListener('pageshow',()=>{scene.classList.remove('leaving');cards.forEach(c=>{c.classList.remove('chosen');c.getAnimations().forEach(a=>a.cancel())});measure()})
 
 const spec={
@@ -632,7 +666,7 @@ const spec={
 };
 let render,init=false,paused=false
 const field=$('.space'),pause=$('.freeze')
-function fail(e){console.warn(e);render=null;field.hidden=true;field.parentNode.classList.remove('ready');pause.hidden=true}
+function fail(e){console.warn(e);render=null;field.hidden=true;field.parentNode.classList.remove('ready');pause.hidden=true;scene.classList.add('still');queue()}
 field.addEventListener('webglcontextlost',()=>fail('context lost'))
 function queue(){if(!raf)raf=requestAnimationFrame(t=>{raf=0;draw(t)})}
 pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Resume':'Pause';queue()}
@@ -660,6 +694,9 @@ function draw(stamp=performance.now()){
  const pin=$('.pin')
  pin.style.setProperty('--beam',50+30*drift+'%')
  const pose={phase,index:n,pulse,drift,x,y,visible:!document.hidden&&!scene.hidden}
+ if(selected>=0&&Math.abs(scrollY-anchor)>45)clear()
+ const blend=Math.min(1,Math.max(0,(stamp-changed)/620))
+ Object.assign(pose,{selected,prior,blend:paused?1:blend*blend*(3-2*blend)})
  cosmos(pose,stamp);latest=pose;send()
  cards.forEach((c,i)=>{
  const s=Object.values(spec.layouts[w/h<.8?'phone':'wide'].objects)[i]
@@ -667,15 +704,16 @@ function draw(stamp=performance.now()){
  const zed=s.cssZ/1500+f*.05, dx=(u-.5)*(1-zed),dy=(v-.5)*(1-zed)
  const vars={dx:w*dx+'px',dy:h*dy+'px',dz:radial*zed+'px',bank:(i-2)*1.7+drift*7+'deg',yaw:a*(1-f*.86)+drift*17+'deg',scale:.84+.23*f,light:.82+.18*f,alpha:1}
  for(const k in vars)c.style.setProperty('--'+k,vars[k])
- c.classList.toggle('front',n===i)
+ c.classList.toggle('front',selected===i)
+ c.style.zIndex=selected===i?'9':'1'
+ if(!render){
+ c.style.setProperty('--left',selected===i?'50%':(50+32*Math.cos(i*1.257-1.9))+'%')
+ c.style.setProperty('--top',selected===i?'42%':(42+25*Math.sin(i*1.257-1.9))+'%')
+ }
  })
 
 if(n===focus)return
  focus=n
- $('#open').href=cards[n].href;$('#open').textContent=names[n]
- $('#count').textContent='0'+(n+1)+' / 0'+cards.length
- buttons.forEach((b,i)=>b.setAttribute('aria-current',i===n))
- $('#back').disabled=n===0;$('#next').disabled=n===last
 }
 function measure(){
  start=host.getBoundingClientRect().top+scrollY
@@ -686,20 +724,33 @@ function measure(){
  radial=rad*2.95;size();draw()
 }
 function mode(list){
+ if(list)clear()
  scene.hidden=list;dir.hidden=!list;toggle.textContent=list?'Spatial view':'List view'
  toggle.hidden=motion.matches;host.classList.toggle('active',!list);measure();send()
 }
 toggle.onclick=()=>{mode(!scene.hidden);window.scrollTo(0,start)}
-$('#back').onclick=()=>go(focus-1);$('#next').onclick=()=>go(focus+1)
+function stepBy(d){select(selected<0?(d>0?0:last):(selected+d+cards.length)%cards.length)}
+$('#back').onclick=()=>stepBy(-1);$('#next').onclick=()=>stepBy(1)
 r.addEventListener('keydown',e=>{
- if(scene.hidden||!['ArrowLeft','ArrowRight'].includes(e.key))return
- e.preventDefault();const i=Math.min(last,Math.max(0,focus+(e.key==='ArrowLeft'?-1:1)))
- buttons[i].focus({preventScroll:true});go(i)
+ if(scene.hidden)return
+ if(e.key==='Escape'){clear();return}
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault();stepBy(e.key==='ArrowLeft'?-1:1)
+ $('#open').focus({preventScroll:true})
 })
 motion.onchange=()=>mode(motion.matches)
 addEventListener('scroll',()=>{queue()},{passive:true})
 addEventListener('resize',measure);addEventListener('load',measure)
 new ResizeObserver(measure).observe(document.body)
-mode(motion.matches)
+const listInfo=document.createElement('div')
+ listInfo.className='listInfo'
+ listInfo.setAttribute('aria-live','polite')
+ let listed=-1
+ ;[...dir.children].forEach((a,i)=>a.onclick=e=>{
+ if(listed===i||e.metaKey||e.ctrlKey)return
+ e.preventDefault();listed=i;listInfo.textContent=notes[i]+' '
+ const link=a.cloneNode(false);link.textContent='Enter '+names[i]+' →';listInfo.append(link);a.after(listInfo)
+ })
+ mode(motion.matches)
 })()
 

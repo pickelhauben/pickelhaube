@@ -40,22 +40,22 @@ export function prepare(T,scene,host,renderer,assets){
  const k=Math.tan(camera.fov*Math.PI/360)
  slots.forEach(({root,id,item,link,span,satellites},i)=>{
  const a=view.anchors[id],u=time*.077+i*2.3+p.phase*.44, f=Math.max(0,1-Math.abs(p.phase-i))
- const z=defs[i][2]*(phone?1.32:1)
- const home=new T.Vector3(...a.position),eye=new T.Vector3(...view.eye)
- root.position.copy(eye).lerp(home,(eye.z-z)/(eye.z-home.z))
- const distance=root.position.distanceTo(eye),unit=2*k*distance
- if(phone&&i===2){root.position.x-=unit*.018;root.position.y-=unit*.027}if(phone&&i===4){root.position.y+=.043*unit;root.position.x-=.029*unit}
- root.position.x+=unit*(phone?.006:.014)*Math.sin(u)
- root.position.y+=unit*.008*Math.cos(u*1.13)
- root.position.z+=.082*Math.sin(u+.73)
- root.rotation.set(.11*Math.cos(u),a.rotationY+.13*Math.sin(u)+.11*p.drift,.085*Math.cos(u*1.2))
- const size=unit*defs[i][1]*(phone?.61:1.04)*(1+.075*f)
+ const amount=i===p.selected?p.blend:i===p.prior?1-p.blend:0
+ const theta=i*Math.PI*.4-1.94+time*.082+p.phase*.82
+ const z=Math.sin(theta+.36)*1.2+defs[i][2]*.26
+ const cx=.5+(.313+.02*Math.sin(theta*2))*Math.cos(theta)*(1-amount)
+ const cy=.42+(.235*Math.sin(theta)+.016*Math.sin(2*theta))*(1-amount)
+ const distance=camera.position.length()-z*(1-amount)-amount*.8
+ const v=new T.Vector3(cx*2-1,1-cy*2,.5).unproject(camera).sub(camera.position)
+ root.position.copy(camera.position).addScaledVector(v,distance/v.dot(camera.getWorldDirection(new T.Vector3())))
+ root.rotation.set(.1*Math.cos(u),(.45*a.rotationY+.29*Math.sin(u)+.11*p.drift)*(1-amount),.08*Math.cos(u))
+ const size=2*k*distance*defs[i][1]*(phone?.56:.98)*(1+.12*z+amount*.68)
  root.scale.setScalar(size/span)
  if(satellites)Object.values(satellites).forEach((o,j)=>{const angle=u+j*Math.PI;o.position.set(.64*Math.cos(angle),.27*Math.sin(angle),.39*Math.sin(angle)).multiplyScalar(span)})
  item.frame?.({...p,seconds:time})
  const pt=root.position.clone().project(camera)
  link.style.setProperty('--left',(1+pt.x)*50+'%');link.style.setProperty('--top',(1-pt.y)*50+'%')
- link.style.setProperty('--extent',Math.max(44,size*h/(2*k*root.position.distanceTo(camera.position)))+'px')
+ link.style.setProperty('--extent',Math.max(48,size*h/(2*k*distance))+'px')
  })
  host.positions=()=>slots.map(s=>[s.id,...s.root.position.toArray().map(x=>+x.toFixed(3))])
  }}
