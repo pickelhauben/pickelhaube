@@ -48,34 +48,28 @@ body[data-side=philosophy] .depth .opening h2{font-size:clamp(44px,6vw,86px);lin
 .depth .said figcaption{display:block;margin-top:8px;font:500 14px/1.5 var(--font-sans);color:var(--color-text-muted)}
 .front .said{margin-top:0}
 .front>div>nav+p{margin:24px 0 0}
+.front .note+.note{margin-top:12px}
 .depth .front ol{list-style:none;margin:0;padding:0}
 .depth .front li{max-width:none;margin:0;border-bottom:1px solid var(--color-border)}
 .depth .front li a{min-height:48px;font:600 23px/1.2 var(--font-serif);color:var(--paper-ink);text-decoration:none}
 .depth .front li a:is(:hover,:focus-visible){color:var(--paper-accent);text-decoration:underline;text-underline-offset:5px}
 #origins>div+div .said{margin-top:8px}
-#origins blockquote{font-size:clamp(30px,3.4vw,50px);line-height:1.1;max-width:15ch}
+#origins>div:not(.turn) blockquote{font-size:clamp(30px,3.4vw,50px);line-height:1.1;max-width:15ch}
 
-/* Mind, heart, will, and the mirror behind them. Radios drive it, so it works without a script. */
+/* Mind, heart and will. Radios drive it, so it works without a script. */
 .triad svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto 24px;overflow:visible}
 .triad text{fill:#f4cd8a;text-anchor:middle;font:600 28px var(--font-serif)}
 .triad .aim{font:500 15px var(--font-sans);fill:#f0dcc0}
-.triad .soul{font-size:26px}
 .triad .edge{fill:none;stroke:#8c5a34;stroke-width:1.5}
 .triad [class^=v-] circle{fill:url(#hide);stroke:#d2a560;stroke-width:2;filter:drop-shadow(0 6px 7px #3a140f66)}
 .triad .pull line{stroke:#f4cd8a;stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round;opacity:.35}
 .triad .you{fill:#ffe7b5;stroke:#7d4c1f;stroke-width:1.5}
-.triad .reflection{opacity:0}
-.triad .reflection circle{fill:#f4cd8a}
-.triad .mirror ellipse{filter:brightness(.8)}
-.triad :is(.you,.pull line,.reflection,.mirror ellipse,[class^=v-]){transition:transform .4s cubic-bezier(.2,.7,.2,1),opacity .4s,filter .4s}
+.triad :is(.you,.pull line,[class^=v-]){transition:transform .4s cubic-bezier(.2,.7,.2,1),opacity .4s,filter .4s}
 .triad:has([value=mind]:checked) .you{transform:translate(0,-82px)}
 .triad:has([value=heart]:checked) .you{transform:translate(-62px,47px)}
 .triad:has([value=will]:checked) .you{transform:translate(62px,47px)}
 .triad:has([value=mind]:checked) .p-mind,.triad:has([value=heart]:checked) .p-heart,.triad:has([value=will]:checked) .p-will{opacity:1}
 .triad:has([value=mind]:checked) :is(.v-heart,.v-will),.triad:has([value=heart]:checked) :is(.v-mind,.v-will),.triad:has([value=will]:checked) :is(.v-mind,.v-heart){filter:saturate(.45) brightness(.82)}
-.triad:has([value=soul]:checked) .reflection{opacity:.95}
-.triad:has([value=soul]:checked) .pull line{opacity:0}
-.triad:has([value=soul]:checked) .mirror ellipse{filter:brightness(1.35)}
 .depth .case{max-width:52ch}
 .picks{display:flex;flex-wrap:wrap;gap:8px}
 .picks label{position:relative;display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border:1px solid var(--color-border-strong);border-radius:24px;font:600 16px/1 var(--font-sans);white-space:nowrap;cursor:pointer}
@@ -85,7 +79,7 @@ body[data-side=philosophy] .depth .opening h2{font-size:clamp(44px,6vw,86px);lin
 .picks label:has(:focus-visible){outline:3px solid var(--color-focus);outline-offset:3px}
 .say{display:grid;margin:20px 0 8px}
 .say>*{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .3s}
-.triad:has([value=mind]:checked) .s-mind,.triad:has([value=heart]:checked) .s-heart,.triad:has([value=will]:checked) .s-will,.triad:has([value=soul]:checked) .s-soul{visibility:visible;opacity:1}
+.triad:has([value=mind]:checked) .s-mind,.triad:has([value=heart]:checked) .s-heart,.triad:has([value=will]:checked) .s-will{visibility:visible;opacity:1}
 
 /* The three states */
 .depth .states{list-style:none;margin:0;padding:0}
@@ -120,10 +114,93 @@ body .depth .states dt{font:600 14px/1.55 var(--font-sans);letter-spacing:0;colo
 .switch:has(:checked) i{background:radial-gradient(circle at 33px 13px,#fdf3df 9px,#0000 9.6px) var(--paper-accent)}
 .switch:has(:focus-visible){outline:3px solid var(--color-focus);outline-offset:3px;border-radius:8px}
 
+/* What is newer than the manuscript */
+.depth .draft{width:fit-content;margin:0 0 20px;padding:3px 10px;border:1px solid var(--color-border-strong);border-radius:4px;font:500 14px/1.5 var(--font-sans);color:var(--color-text-muted)}
+.draft b{color:var(--color-accent)}
+.depth .lead{font:600 clamp(25px,2.1vw,30px)/1.28 var(--font-serif);max-width:26ch;text-wrap:pretty}
+.depth .paper .inline{display:inline;min-height:0}
+.paper .wide{grid-column:1/-1}
+.depth .three,.depth .asks{grid-template-columns:auto 1fr;gap:10px 20px;align-items:baseline;margin:24px 0}
+body .depth :is(.three,.asks) dt{font:600 21px/1.3 var(--font-serif);letter-spacing:0;color:var(--paper-ink)}
+.depth .asks{align-content:start;gap:18px 24px;margin:40px 0 0}
+
+/* Desire to pursuit: four steps down, and passion leading back up */
+.depth .path{position:relative;list-style:none;margin:8px 0 0;padding:0 44px 0 0}
+.path:after{content:"";position:absolute;right:8px;top:16px;bottom:44px;width:20px;border:2px dashed #b98a4f;border-left:0;border-radius:0 18px 18px 0}
+.path:before{content:"";position:absolute;right:24px;top:11px;border:6px solid #0000;border-right:9px solid #94682f;border-left:0}
+.depth .path li{position:relative;max-width:none;margin:0;padding:0 0 30px 44px}
+.path li:before{content:"";position:absolute;left:4px;top:7px;width:18px;height:18px;border:2px solid var(--paper-accent);border-radius:50%;background:#fffaf0}
+.path li:last-child:before{background:var(--paper-accent)}
+.path li:not(:last-child):after{content:"";position:absolute;left:14px;top:31px;bottom:-3px;width:2px;background:var(--paper-accent)}
+.path b{display:block;font:600 25px/1.25 var(--font-serif)}
+.path span{display:block;max-width:40ch}
+.depth .again{margin-top:0}
+.four{width:100%;table-layout:fixed;border-collapse:collapse;font:500 16px/1.35 var(--font-sans)}
+.four thead th{padding:0 8px 8px 0;text-align:left;font:600 14px/1.4 var(--font-sans);color:var(--color-text-muted)}
+.four .who{padding:16px 0 4px;text-align:left;font:600 21px/1.25 var(--font-serif);border-top:1px solid var(--color-border)}
+.four td{padding:4px 8px 18px 0;vertical-align:top}
+.four .shut{font-weight:700;color:var(--paper-accent);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.four .nil{font-weight:700}
+
+/* A society in seven stages. Stage n shows .f1 to .fn; radios drive it, so it works without a script. */
+.model{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 144px;align-items:center;margin-top:32px}
+.model svg{display:block;width:100%;height:auto;overflow:visible}
+.model text{fill:var(--paper-ink);text-anchor:middle;font:600 20px var(--font-serif);paint-order:stroke;stroke:#f5ecd8;stroke-width:5px;stroke-linejoin:round}
+.model .person{fill:#6d2019}
+.model .arrow path{fill:none;stroke:#8c5a34;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.model .scarce{fill:#d9a441;stroke:#7d4c1f;stroke-width:1.5}
+.model .needs line{stroke:#94682f;stroke-width:1.5;stroke-dasharray:1 6;stroke-linecap:round}
+.model .ties line{stroke:#a98a68;stroke-width:1.5}
+.model .friction{fill:none;stroke:#b3261e;stroke-width:2.5;stroke-linejoin:round}
+.model .family line{stroke:#8c1f2b;stroke-width:4;stroke-linecap:round}
+.model .guild line{stroke:#7d4c1f;stroke-width:4;stroke-dasharray:.1 7;stroke-linecap:round}
+.model .command line{stroke:#30131a;stroke-width:2}.model .command circle{fill:none;stroke:#30131a;stroke-width:2}
+.model .market line{stroke:#7a5a12;stroke-width:3;stroke-dasharray:10 6}
+.model .hull{fill:#fffaf08c;stroke:#8d5f55;stroke-width:1.5}
+.model .post{fill:#471310;stroke:#d2a560;stroke-width:2}
+.model .ring{fill:#e9c98a33;stroke:#94682f;stroke-width:4}
+.model .bond{fill:none;stroke:#7a5a12;stroke-width:3;stroke-dasharray:10 6}
+.model .whole{transform-origin:0 0}
+.model svg :is(g,circle,path){transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1)}
+.model:has([value="1"]:checked) :is(.needs,.f3,.f4,.only4,.f5,.f6,.f7),
+.model:has([value="2"]:checked) :is(.f3,.f4,.only4,.f5,.f6,.f7),
+.model:has([value="3"]:checked) :is(.needs,.f4,.only4,.f5,.f6,.f7),
+.model:has([value="4"]:checked) :is(.needs,.ties,.f5,.f6,.f7),
+.model:has([value="5"]:checked) :is(.needs,.ties,.only4,.f6,.f7),
+.model:has([value="6"]:checked) :is(.needs,.ties,.only4,.f7),
+.model:has([value="7"]:checked) :is(.needs,.ties,.only4,.names){opacity:0}
+.model:is(:has([value="3"]:checked),:has([value="4"]:checked)) .arrow{opacity:.35}
+.model:is(:has([value="5"]:checked),:has([value="6"]:checked),:has([value="7"]:checked)) .arrow{opacity:0}
+.model:has([value="7"]:checked) .whole{transform:translate(17px,41px) scale(.402)}
+.model .telling h4{margin-top:0}
+.model .say{margin-top:28px}
+.model .picks label{padding:0 15px}
+.model:has([value="1"]:checked) .t1,.model:has([value="2"]:checked) .t2,.model:has([value="3"]:checked) .t3,.model:has([value="4"]:checked) .t4,.model:has([value="5"]:checked) .t5,.model:has([value="6"]:checked) .t6,.model:has([value="7"]:checked) .t7{visibility:visible;opacity:1}
+.paper details{border:0;padding-top:0}
+.two.turn h4{margin-top:0}
+.paper summary{width:fit-content;min-height:48px;padding:12px 0;font:600 16px/1.5 var(--font-sans);color:var(--paper-accent);cursor:pointer}
+.paper details ol{columns:2;column-gap:144px;margin:12px 0 20px;padding-left:1.4em}
+.paper details li{break-inside:avoid;padding-left:4px}
+.depth .orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 80px repeat(2,minmax(0,1fr));gap:0 32px;list-style:none;margin:32px 0 0;padding:0}
+.depth .orders li{margin:0;padding:18px 0 24px;border-top:1px solid var(--color-border)}
+/* The empty third column is the gutter */
+@media(min-width:901px){.orders li:nth-child(4n+3){grid-column:4}.orders li:nth-child(4n+4){grid-column:5}}
+.depth .orders dl{display:block;margin:0}
+body .depth .orders dt{font:600 14px/1.5 var(--font-sans);letter-spacing:0;color:var(--color-text-muted)}
+.depth .orders dd{margin-bottom:8px}
+.depth .forms{list-style:none;margin-bottom:0;padding:28px 0 0}
+.depth .forms li{display:grid;grid-template-columns:72px 1fr;gap:24px;max-width:none;margin:0 0 20px}
+.forms h4{margin-bottom:4px}.depth .forms p{margin:0}
+.forms svg{width:72px;height:72px}.forms path{fill:none;stroke:#94682f;stroke-width:2}.forms circle{fill:#6d2019}.forms .hub{fill:#d2a560;stroke:#6d2019;stroke-width:2.5}
+
+/* The tested model's own form */
+.record .part td{border-style:dashed}
+.record .part b{font:600 18px/1.3 var(--font-serif);margin-bottom:4px}
+
 /* Ought and is */
 .two h4{margin-top:8px}
 .two>div+div{margin-top:24px;padding-top:24px;border-top:1px solid var(--color-border)}
-.depth .two .closing{max-width:18ch;margin:48px 0 0;font:600 clamp(34px,3.6vw,54px)/1.08 var(--font-serif);color:var(--paper-ink);text-wrap:balance}
+.depth .closing{max-width:18ch;margin:48px 0 0;font:600 clamp(34px,3.6vw,54px)/1.08 var(--font-serif);color:var(--paper-ink);text-wrap:balance}
 .closing span{display:block;margin-bottom:12px;font:400 18px/1.5 var(--font-sans)}
 
 /* The torch: the book is behind you and the room is dark */
@@ -159,7 +236,14 @@ body .depth .states dt{font:600 14px/1.55 var(--font-sans);letter-spacing:0;colo
  .depth .paper .turn+.turn{margin-top:16px;padding-top:0;border:0}
  .said blockquote:before{float:none;margin:0}
  .depth #torch{padding:72px 0 64px}
- .triad .aim{font-size:20px}.triad text{font-size:32px}.triad .soul{font-size:30px}.picks label{padding:0 13px}
+ .model{display:block}.model .telling{margin-top:28px}.model text{font-size:25px}.model .picks label{padding:0 13px}
+ .paper details ol{columns:1}
+ .depth .orders{grid-template-columns:1fr 1fr;gap:0 24px}.depth .orders li:nth-child(n){padding:16px 0}
+ .depth .forms{padding-top:0}.depth .forms li{grid-template-columns:56px 1fr;gap:16px}.forms svg{width:56px;height:56px}
+ .four :is(th,td){overflow-wrap:normal}.four thead th{padding-right:0;letter-spacing:-.01em}
+ .depth .asks{grid-template-columns:1fr;gap:0}.depth .asks dd{margin-bottom:12px}
+ .depth .paper .turn+.turn:has(>h4){margin-top:32px;padding-top:28px;border-top:1px solid var(--color-border)}
+ .triad .aim{font-size:20px}.triad text{font-size:32px}.picks label{padding:0 13px}
  .field{gap:0;justify-content:space-between}.field i{width:3px}.field i:before{width:11px;height:22px;margin-left:-5.5px}
 }
 /* Scrolling opens the cover. Browsers without scroll timelines, and reduced motion, keep the closed book. */
@@ -167,7 +251,7 @@ body .depth .states dt{font:600 14px/1.55 var(--font-sans);letter-spacing:0;colo
  .volume .cover{animation:cover linear both;animation-timeline:scroll();animation-range:0 44svh}
  @keyframes cover{to{transform:translateZ(13cqw) rotateY(-98deg)}}
 }}
-@media (prefers-reduced-motion:reduce){.depth :is(.triad *,.say>*,.record *,.switch i,.field:before,.field i:before){transition:none}}
+@media (prefers-reduced-motion:reduce){.depth :is(.triad *,.model *,.say>*,.record *,.switch i,.field:before,.field i:before){transition:none}}
 
 /* Small-screen reading edition */
 @media(max-width:900px){
@@ -176,9 +260,12 @@ body .depth .states dt{font:600 14px/1.55 var(--font-sans);letter-spacing:0;colo
  .depth[data-side=philosophy] :is(p,li,dd,dt){font:500 18px/1.68 system-ui,sans-serif;letter-spacing:normal;color:var(--color-text)}
  .depth[data-side=philosophy] :is(.note,figcaption,small,label){font:500 16px/1.55 system-ui,sans-serif;color:var(--color-text-muted)}
  .depth[data-side=philosophy] .said blockquote{font:600 23px/1.44 Georgia,serif;color:var(--color-accent)}
+ .depth[data-side=philosophy] .lead{font:600 23px/1.44 Georgia,serif}
+ .depth[data-side=philosophy] .closing{font:600 32px/1.2 Georgia,serif}
  .depth[data-side=philosophy] :is(h1,h2,h3){font-family:Georgia,serif;line-height:1.18;color:var(--color-text)}
  .depth[data-side=philosophy] h1{font:600 18px/1.6 system-ui,sans-serif;color:#ffdaab}
  .depth[data-side=philosophy] h2{font-size:clamp(32px,8vw,42px)}
  .depth[data-side=philosophy] .picks label:has(:checked){color:#fff6e5;background:#841932}
  .depth :focus-visible{outline:3px solid currentColor;outline-offset:4px}
 }
+@media(max-width:370px){.four{font-size:14px}.four thead th{font-size:12px;letter-spacing:-.03em}}

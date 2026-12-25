@@ -1,8 +1,9 @@
 ---
 // Blut und Wille. <Said> holds words copied exactly from the manuscript, with the chapter they come from.
-// Everything else on the page is a summary written for the site.
+// Everything else is draft prose for the site. It has moved ahead of the manuscript, so <Draft> marks what is new or revised.
 import Shell from '../../Shell.astro';
 import Said from '../../Said.astro';
+import Draft from '../../Draft.astro';
 import depth from '../../depth.css?raw';
 import own from '../../philosophy.css?raw';
 const others=[
@@ -11,7 +12,7 @@ const others=[
  ['builder','arches.svg','56% 46%','Action'],
  ['journey','journey-walker.webp','50% 40%','Journey'],
 ];
-const contents=[['origins','Origins'],['self','Mind, heart and will'],['dormant','The Dormant Man'],['zero','The zero nobody questions'],['eunomia','Eunomia'],['torch','Keep the torch']];
+const contents=[['origins','Origins'],['self','Mind, heart and will'],['pursuit','Pursuit'],['dormant','The Dormant Man'],['society','How a society takes shape'],['zero','The zero nobody questions'],['evidence','What is measured, and what is not'],['eunomia','Eunomia'],['torch','Keep the torch']];
 // An invented year. kind: counted = a number, zero = a box that says $0 of pay, none = no box at all.
 const year=[
  ['counted','The hours at work','1,900'],
@@ -22,14 +23,57 @@ const year=[
  ['none','The course they never had time to take',''],
 ];
 const kinds={counted:'Counted',zero:'Pay on record: zero',none:'No box'};
+// Pursuit: the same four steps for four invented people. Three of them end in "None".
+const steps=['Desire','Motivation','Opportunity','Action'];
+const four:[string,string[]][]=[
+ ['One enrolls',['Yes','Strong','Open','Under way']],
+ ['One is shut out: no bus, and a late shift',['Yes','Strong','Shut','None']],
+ ['One prefers the quiet job they have',['Slight','Goes elsewhere','Open','None']],
+ ['One will not hear about it',['Never asked','Never asked','Open','None']],
+];
+// The society drawing. Each stage adds to the one before; [name, title, text].
+const stages=[
+ ['People','People, each after something','Individual people are the building blocks. Each brings evolved predispositions, a history and a place, and out of these come desires. The arrows are pursuits. They do not all point the same way.'],
+ ['Need','What they need is scarce, and held by others','Few pursuits can be finished alone. Time, food, skill and attention run short, and much of what one person needs is in someone else’s hands. That gives people a reason to deal with each other.'],
+ ['Ties','Ties form, and so does friction','People talk, keep promises, return favors and learn whom to trust. Cooperation grows from this. It never covers everything: some pursuits collide, and the jagged line stays in the drawing from here on.'],
+ ['Orders','Repeated ties settle into orders','An order is a coordination logic. It answers one kind of problem with its own way of deciding and its own rewards. Four of the eight are drawn here. You cannot see an order directly, only people acting by it.'],
+ ['Organizations','Organizations and institutions carry them','An organization is people enacting one or more orders. The bakery runs on family and market together. Institutions, the small posts on the lines, are lasting rules and mechanisms that hold an arrangement in place, such as contract law.'],
+ ['Settlement','A society is a settlement','The ring is a society: a stable compromise among organizations built on different orders. Stable does not mean fair, and not everyone inside agreed to it. Some settlements are bargains. Others are one side giving way.'],
+ ['Union','Societies settle with each other','A nation, a realm or a federation is a second settlement, made among societies that each have their own. The parts are separate populations, so in principle one of them can leave.'],
+];
+const around=(x:number,y:number,r:number,n=5)=>[[x,y],...Array.from({length:n},(_,i)=>{const a=(i/n)*2*Math.PI-Math.PI/2;return [Math.round(x+r*Math.cos(a)),Math.round(y+r*Math.sin(a))]})];
+const groups=[around(136,148,42),around(344,148,42),around(240,318,42)];
+// One heading per person, in degrees, scattered on purpose.
+const headings=[20,250,310,75,160,205,20,330,15,100,150,215,60,190,345,120,30,265];
+// The eight orders: name, what it coordinates around, how it decides, what it rewards with.
+const orders=[
+ ['Family','Blood ties and care of the young.','Kin duty and the word of elders.','Love and inheritance.'],
+ ['Community','What neighbors hold in common.','Shared norms and reputation.','Belonging and respect.'],
+ ['Market','Exchange.','Price.','Money and profit.'],
+ ['Command','Rule over people and territory.','Orders given under law.','Office and authority.'],
+ ['Force','Contests between groups over what each needs.','Command and rank.','Rank and honor.'],
+ ['Narrative','Shared meaning, sacred or secular.','Doctrine and common belief.','Grace and standing.'],
+ ['Guild','A craft and those skilled in it.','Bargaining, and license from peers.','Mastery and a license to practice.'],
+ ['Inquiry','Truth.','Evidence and the judgment of peers.','Recognition and credentials.'],
+];
+// What the frozen EconCats model has a measure for. part = a stand-in, none = no measure at all.
+const boxes=[
+ ['part','Material means','Income per person, ten-year growth'],
+ ['part','Access to politics','Electoral democracy, and whether a regime sits between open and closed'],
+ ['part','Upheaval nearby or recent','A recent regime end, regime ends in the region'],
+ ['none','Trust and reciprocity',''],
+ ['none','Love, meaning, the search for truth',''],
+ ['none','What people want, and whether they can pursue it',''],
+ ['none','Whether a society is good to live in',''],
+];
 ---
-<Shell title="Philosophy" side="philosophy" path="/philosophy" description="Blut und Wille, the living philosophical work Lawrence Zhang is writing on what makes a complete person, what holds people back, and what we owe each other.">
+<Shell title="Philosophy" side="philosophy" path="/philosophy" description="Blut und Wille, the living philosophical work Lawrence Zhang is writing on what people pursue, what holds them back, and how a society takes shape around them.">
 <style is:inline set:html={depth+own}></style>
 <article class="depth" data-side="philosophy">
  <a class="back" href="/index.html#explore">← Perspectives</a>
 
  <div class="opening">
-  <header><h1>Philosophy</h1><h2>What keeps a person from becoming whole?</h2></header>
+  <header><h1>Philosophy</h1><h2>What do people pursue, and what stands in the way?</h2></header>
   <div class="stage"><div class="volume" role="img" aria-label="A red leather book titled Blut und Wille"><i class="back"></i><i class="pages"></i><i class="foot"></i><i class="binding"></i><i class="inside"></i><div class="cover"><div class="foil">Blut<br>und Wille<div class="seal">✧</div></div></div></div></div>
   <div class="intro"><h3>Blood and will</h3><p><i>Blut und Wille</i> is my living philosophical work. I began it to put my ideas in order, and it will keep growing and changing for as long as I live.</p>
   <p>The title comes from Bismarck’s <i>Eisen und Blut</i>, iron and blood. He was speaking of political power. I turned the phrase inward.</p></div>
@@ -41,60 +85,126 @@ const kinds={counted:'Counted',zero:'Pay on record: zero',none:'No box'};
     <Said from="Introduction">But my focus is not on political conquest, but more so the conquest of one’s inner self.</Said>
     <p>Blood, in the book, means pain and struggle. Will is what the struggle feeds.</p></div>
    <div><nav aria-label="Contents"><ol>{contents.map(([id,name])=><li><a href={'#'+id}>{name}</a></li>)}</ol></nav>
-    <p class="note">Large red passages are my own words from the manuscript, with the chapter named underneath. The rest is a summary written for this page. “Man” in the book means any human being.</p></div></section>
+    <p class="note">Large red passages are my own words from the manuscript, with the chapter named underneath. They have not been changed. Everything else is a draft for this page.</p>
+    <p class="note">In December 2026 I began revising several ideas. Sections marked <b>New</b> or <b>Revised</b> have moved ahead of the manuscript, which has not been rewritten yet. “Man” in the book means any human being.</p></div></section>
 
   <section id="origins"><div><h3>Origins</h3>
     <p>I study economics. It gave me tools for understanding institutions: what they reward, what they count, and whom they leave out. But a tool does not tell you what it should be used for.</p>
     <p>That part came from elsewhere. Different cultures, Catholic teachings and particularly the Bahá’í faith shaped the humanistic philosophy behind this book. They shaped the values I try to bring when I pick up the tools.</p>
     <a href="/journey/index.html">The longer story is in Journey →</a></div>
-   <div><Said from="Economics">The final purpose of economics is to maximize the potential of mankind. Well, at least in the context of this book.</Said></div></section>
+   <div><Said from="Economics">The final purpose of economics is to maximize the potential of mankind. Well, at least in the context of this book.</Said></div>
+   <div class="turn"><h4>Faith, story and meaning</h4><Draft kind="New"/>
+    <p>Faith can give people an ethical purpose they share and a bond with others who hold it. Shared stories do this outside religion too. They tell people what is worth doing and who they are doing it with.</p>
+    <p>Once a story has an institution to carry it, it can also set limits: which questions may be asked, which lives are approved of. The same tradition may open one person’s path and narrow another’s.</p></div>
+   <div class="turn"><p>So I try to keep three things apart: what a person believes, what an institution does with that belief, and what it has meant in my own life. Criticizing the second is no verdict on the first. And what those traditions gave me is my own experience. It proves nothing about religion in general.</p>
+    <Said from="Religion">Religion can and should be a compass for mind, a guidance for heart but if followed blindly it will lead people away from the truth.</Said></div></section>
 
-  <section id="self"><div><h3>Mind, heart and will</h3>
-    <p>I divide consciousness into three. The mind turns information into knowledge. The heart wants real bonds with other people. The will holds on when neither has an answer.</p>
+  <section id="self"><div><h3>Mind, heart and will</h3><Draft kind="Revised"/>
+    <p>I divide consciousness into three. I treat them as capacities a person can practice. They are a way of asking questions of yourself, and I don’t offer them as a theory of psychology.</p>
+    <dl class="three"><dt>Mind</dt><dd>examines what is true and what is possible.</dd><dt>Heart</dt><dd>cares for people, for relationships and for what we value.</dd><dt>Will</dt><dd>acts, stays committed, and changes course when the other two show it is wrong.</dd></dl>
     <Said from="Will">The mind desires truth, the heart desires ‘love’, and Will pursues greatness.</Said>
-    <p>They do not always want the same thing. I think that conflict can make a stronger self, if a person is willing to look at it honestly.</p>
-    <p>That is the work of the soul. It is not a fourth pillar. I leave it undefined and describe what it does: it is a mirror we hold within ourselves, and a guardrail on what we do to others.</p>
-    <Said from="Soul">I think the soul serves as the mirror for a person to reflect on themselves and their actions towards others.</Said></div>
+    <p>They do not always want the same thing. I think that conflict can make a stronger self, if a person is willing to look at it honestly.</p></div>
    <div class="triad" role="radiogroup" aria-labelledby="choice">
-    <svg viewBox="0 0 480 430" role="img" aria-label="A triangle joining mind, which desires truth, heart, which desires love, and will, which pursues greatness. The soul is an oval mirror behind it, and a gold point in the middle is you.">
-     <defs><linearGradient id="glass" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#c9b0a6"/><stop offset=".3" stop-color="#8d6a66"/><stop offset=".62" stop-color="#543036"/><stop offset="1" stop-color="#2d1218"/></linearGradient><clipPath id="oval"><ellipse cx="240" cy="244" rx="86" ry="106"/></clipPath>
-     <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c583"/><stop offset=".5" stop-color="#94682f"/><stop offset="1" stop-color="#cfa362"/></linearGradient>
-     <radialGradient id="hide" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#8f3a2c"/><stop offset="1" stop-color="#471310"/></radialGradient></defs>
-     <g class="mirror"><ellipse cx="240" cy="244" rx="90" ry="110" fill="url(#glass)" stroke="url(#gilt)" stroke-width="9"/><ellipse cx="240" cy="244" rx="85" ry="105" fill="none" stroke="#3a1712" stroke-opacity=".5" stroke-width="1.5"/>
-      <path clip-path="url(#oval)" fill="#fff" fill-opacity=".13" d="M130 300L290 110H318L130 334ZM130 352L330 114H338L130 362Z"/>
-      <g class="reflection"><path d="M240 300L192 206H288Z" fill="none" stroke="#f4cd8a" stroke-width="1.5"/><circle cx="240" cy="300" r="6"/><circle cx="192" cy="206" r="6"/><circle cx="288" cy="206" r="6"/></g>
-      <text class="soul" x="240" y="334">Soul</text></g>
+    <svg viewBox="0 0 480 430" role="img" aria-label="A triangle joining mind, which examines, heart, which cares, and will, which acts. A gold point in the middle is you.">
+     <defs><radialGradient id="hide" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#8f3a2c"/><stop offset="1" stop-color="#471310"/></radialGradient></defs>
      <path class="edge" d="M240 66L70 360H410Z"/>
      <g class="pull"><line class="p-mind" x1="240" y1="240" x2="240" y2="122"/><line class="p-heart" x1="240" y1="240" x2="119" y2="332"/><line class="p-will" x1="240" y1="240" x2="361" y2="332"/></g>
-     <g class="v-mind"><circle cx="240" cy="66" r="58"/><text x="240" y="68">Mind</text><text class="aim" x="240" y="90">truth</text></g>
-     <g class="v-heart"><circle cx="70" cy="360" r="58"/><text x="70" y="362">Heart</text><text class="aim" x="70" y="384">love</text></g>
-     <g class="v-will"><circle cx="410" cy="360" r="58"/><text x="410" y="362">Will</text><text class="aim" x="410" y="384">greatness</text></g>
+     <g class="v-mind"><circle cx="240" cy="66" r="58"/><text x="240" y="68">Mind</text><text class="aim" x="240" y="90">examines</text></g>
+     <g class="v-heart"><circle cx="70" cy="360" r="58"/><text x="70" y="362">Heart</text><text class="aim" x="70" y="384">cares</text></g>
+     <g class="v-will"><circle cx="410" cy="360" r="58"/><text x="410" y="362">Will</text><text class="aim" x="410" y="384">acts</text></g>
      <circle class="you" cx="240" cy="240" r="9"/></svg>
     <p class="case" id="choice"><b>A decision to put to them.</b> You are offered the position you worked years for. Taking it means staying quiet about a mistake that someone else will be blamed for.</p>
-    <div class="picks">{[['mind','Mind'],['heart','Heart'],['will','Will'],['soul','The mirror']].map(([v,l])=><label><input type="radio" name="triad" value={v} checked={v==='mind'}>{l}</label>)}</div>
+    <div class="picks">{[['mind','Mind'],['heart','Heart'],['will','Will']].map(([v,l])=><label><input type="radio" name="triad" value={v} checked={v==='mind'}>{l}</label>)}</div>
     <div class="say" aria-live="polite">
-     <p class="s-mind">The mind wants what is true, and it knows whose mistake it was. It can also work out that silence is the best move for you. Best for you is not yet best for all.</p>
+     <p class="s-mind">The mind knows whose mistake it was. It can also work out that silence is the best move for you. Best for you is not yet best for all.</p>
      <p class="s-heart">The heart feels for the person who will take the blame. It also longs to be chosen. Both of those are real, and they pull apart.</p>
-     <p class="s-will">The will can overrule either one. It can carry you into the position, or give you the strength to speak and lose it. Strength alone does not say which.</p>
-     <div class="s-soul"><p>The mirror does not hand down a verdict. It shows you yourself, and what you are about to do to someone else. The mind can now weigh the harm along with the gain. The heart sees the person who would carry it. And the will has something worth being strong for.</p></div>
-    </div><p class="note">The decision is an example made for this page.</p></div>
+     <p class="s-will">The will can carry you into the position, or give you the strength to speak and lose it. It can also turn back after a wrong start. Strength alone does not say which.</p>
+    </div><p>None of the three settles it alone. The choice is made by the person who has listened to all of them.</p><p class="note">The decision is an example made for this page.</p></div>
    <div class="turn"><h4>The sovereignty of self</h4>
-    <p>Growing all three has a purpose. In time a person should be able to judge for themselves what is right, what to do, and which path to walk. I call that the sovereignty of self. It is still a judgment made in front of the mirror, with other people in view.</p></div>
-   <div class="turn"><p>This is where one person’s awakening meets the society I hope for. Eunomia is made of people who can judge for themselves, and nobody can be ordered into that.</p>
+    <p>By sovereignty of self I mean being able to judge and decide for yourself, with other people in view. It grows with practice and with help. Someone who has less of it, for whatever reason, is no less a person.</p></div>
+   <div class="turn"><p>Judgment can be taught and supported. It cannot be ordered into anyone, and that limits what any design for a society can do.</p>
     <Said from="On the Ideologies We Inherit">And the creation of an ideal society is not by enforcing a structure upon others; but on creating sovereign man with full consciousness.</Said></div></section>
 
-  <section id="dormant"><div><h3>The Dormant Man</h3>
+  <section id="pursuit"><div><h3>Pursuit</h3><Draft kind="New"/>
+    <p class="lead">Pursuit is desire put into action.</p>
+    <p>People want to survive and to be comfortable. They want love and company, children, knowledge, meaning, influence. Some want control over others. I don’t think one of these sits underneath all the rest.</p>
+    <p>Some desires seem to begin in predispositions we are born with. Others are learned, from a family, a place or a time. Their order of importance shifts over a life, and some of them move us before we have noticed them.</p>
+    <p>Wanting something is still a long way from doing it. In between come a reason strong enough to move, and a world that leaves some way open.</p></div>
+   <div><ol class="path">
+     <li><b>Desire</b><span>What we seek, whether or not we can name it.</span></li>
+     <li><b>Motivation</b><span>What moves us from wanting toward doing.</span></li>
+     <li><b>Opportunity</b><span>Whether means, time, health and other people leave a way open.</span></li>
+     <li><b>Action</b><span>The desire at work in the world. This is pursuit.</span></li></ol>
+    <p class="again"><b>Passion</b> is what brings us back to it. And what we learn by acting can change what we want next.</p>
+    <p class="note">A sketch of how I use these words. It isn’t an established theory of how people behave.</p></div>
+   <div class="turn"><h4>Four people, one course</h4>
+    <p>A free evening course opens in a town. Four people hear about it, and one signs up.</p>
+    <p>Look down the last column. Three of them did nothing, and from outside those three look the same. One was stopped. One wanted a different life, which is theirs to want. One never let the question in. An honest account of people has to tell these apart before it judges anyone.</p></div>
+   <div class="turn"><table class="four"><caption class="sr">Four invented people and how far each got from desire to action</caption><thead><tr>{steps.map((name)=><th scope="col">{name}</th>)}</tr></thead>
+     {four.map(([who,marks])=><tbody><tr><th class="who" scope="rowgroup" colspan="4">{who}</th></tr><tr>{marks.map((mark)=><td class={mark==='None'?'nil':mark==='Shut'?'shut':undefined}>{mark}</td>)}</tr></tbody>)}</table>
+    <p class="note">An invented example.</p></div></section>
+
+  <section id="dormant"><div><h3>The Dormant Man</h3><Draft kind="Revised"/>
     <p>Nietzsche’s “last man” is often used as one label for everyone who falls short. I think that is unjust. Before judging anyone, I want to know what is holding them.</p>
     <Said from="The System’s Role">Any philosophy that condemns them rather than the structure that produced them has made the oppressor’s argument for him.</Said>
-    <p>These three describe a situation. They do not rank people, and nobody in them is worth less than anybody else.</p></div>
-   <ul class="states"><li><h4>The Veiled Man</h4><dl><dt>What holds him</dt><dd>Knowledge has been kept from him, so he cannot see that anything is missing.</dd><dt>What is his to do</dt><dd>Very little, until someone reaches him. He carries no blame.</dd></dl></li>
-    <li><h4>The System-Created Dormant Man</h4><dl><dt>What holds him</dt><dd>Class, poverty, geography, exclusion. He sees what he could be and the way is shut.</dd><dt>What is his to do</dt><dd>Keep his mind, heart and will alive. Opening the way is work for the rest of us too.</dd></dl></li>
-    <li><h4>The Chosen Dormant Man</h4><dl><dt>What holds him</dt><dd>Mostly himself. He knows, he has a path, and he takes comfort instead.</dd><dt>What is his to do</dt><dd>Choose again. No one can do it for him, but the potential is still there.</dd></dl></li></ul>
-   <div class="turn"><p>I am careful with the third. Comfort gets made normal and conformity gets rewarded, so what looks like a free choice may have been shaped long before anyone made it.</p>
-    <h4>Reformation and awakening</h4>
-    <p>So there are two kinds of work. Reformation takes down what stands in the way: the schooling someone never got, the poverty, the closed doors. Awakening speaks honestly to a person who could move and has not.</p></div>
-   <div class="turn"><p>Reform is necessary, but it cannot choose for anyone. A society could remove every barrier and still be full of people who settle for comfort. And telling people to wake up does little for someone behind a locked door.</p>
+    <p>These three describe a situation, and a person can move between them. They do not rank people, and nobody in them is worth less than anybody else.</p></div>
+   <ul class="states"><li><h4>The Veiled Man</h4><dl><dt>What is in the way</dt><dd>Knowledge has been kept from them, so they cannot see that anything is missing.</dd><dt>What would help</dt><dd>Someone who reaches them, and a chance to see more. They carry no blame.</dd></dl></li>
+    <li><h4>The System-Created Dormant Man</h4><dl><dt>What is in the way</dt><dd>Class, poverty, geography, exclusion. They see what they could do, and the way is shut.</dd><dt>What would help</dt><dd>Opening the way. That is work for the rest of us too.</dd></dl></li>
+    <li><h4>The Chosen Dormant Man</h4><dl><dt>What is in the way</dt><dd>A closed mind. They have a real chance to question, learn or act, and the ability to take it, and they refuse even to look.</dd><dt>What would help</dt><dd>An honest question, asked with respect. Only they can take it up.</dd></dl></li></ul>
+   <div class="turn"><h4>What dormancy is not</h4>
+    <p>A quiet life is not dormancy. Neither is wanting comfort. Someone can look at the alternatives, choose a small and settled life, and be wide awake.</p>
+    <p>Nor is it dormancy to be poor, ill, tired, disabled or shut out. Those limit what a person can do. They say nothing about whether the mind is open.</p></div>
+   <div class="turn"><p>The manuscript is harsher here. It counts choosing comfort over struggle as dormancy, and I no longer think that is right. What I still criticize is the refusal itself: to question, to discover, to learn, when a person truly could.</p>
+    <p>I am careful even with that. Conformity gets rewarded, so what looks like a free refusal may have been shaped long before anyone made it.</p></div>
+   <div class="turn"><h4>Reformation and awakening</h4>
+    <p>So there are two kinds of work. Reformation takes down what stands in the way, such as the schooling someone never got or the door that was closed to them, so that exploring becomes possible. Awakening encourages a person to want to.</p></div>
+   <div class="turn"><p>Reform cannot do the exploring for anyone. And telling people to wake up does little for someone behind a locked door.</p>
     <Said from="The System’s Role">Both are necessary. Neither is sufficient alone.</Said></div></section>
+
+  <section id="society"><div><h3>How a society takes shape</h3><Draft kind="New"/>
+    <p>People pursue different things, and hardly any of them can do it alone. My working answer to how a society comes out of that is the <b>Societal Structure Model</b>.</p></div>
+   <div><p>What follows is the idea behind it, drawn as a picture. It is a way of thinking, and nothing in it has been measured. The part that has been tested is much smaller, and I come to it <a class="inline" href="#evidence">further down</a>.</p></div>
+   <div class="model" role="radiogroup" aria-label="Seven stages in how a society takes shape">
+    <svg viewBox="0 0 480 446" role="img" aria-label="A drawing in seven stages. Eighteen people with arrows pointing different ways are joined by ties and one line of friction. The ties become orders, the groups become a bakery, a clinic and a council, a ring encloses them as one society, and that society joins two others.">
+     <g class="whole">
+      <circle class="ring f6" cx="240" cy="222" r="214"/>
+      <g class="f5">{groups.map(([[x,y]])=><circle class="hull" cx={x} cy={y} r="65"/>)}</g>
+      <g class="needs">{[[240,196],[222,226],[258,226]].map(([x,y])=><path class="scarce" d={`M${x} ${y-10}l9 10-9 10-9-10z`}/>)}
+       {groups.map((g,i)=>g.filter((_,k)=>k%2===1).map(([x,y])=><line x1={x} y1={y} x2="240" y2="215"/>))}</g>
+      <g class="ties f3">{groups.map((g)=>g.slice(1).map(([x,y],k)=><><line x1={g[0][0]} y1={g[0][1]} x2={x} y2={y}/><line x1={x} y1={y} x2={g[1+(k+1)%5][0]} y2={g[1+(k+1)%5][1]}/></>))}
+       <line x1="176" y1="135" x2="304" y2="135"/><line x1="161" y1="182" x2="215" y2="276"/></g>
+      <path class="friction f3" d="M319 182l-14 8 7 12-16 6 7 13-16 6 7 13-16 6 7 12-14 6"/>
+      <g class="f4">
+       <g class="family">{groups[0].slice(1).map(([x,y],k)=><><line x1="136" y1="148" x2={x} y2={y}/><line x1={x} y1={y} x2={groups[0][1+(k+1)%5][0]} y2={groups[0][1+(k+1)%5][1]}/></>)}</g>
+       <g class="guild">{groups[1].slice(1).map(([x,y],k)=><><line x1="344" y1="148" x2={x} y2={y}/><line x1={x} y1={y} x2={groups[1][1+(k+1)%5][0]} y2={groups[1][1+(k+1)%5][1]}/></>)}</g>
+       <g class="command">{groups[2].slice(1).map(([x,y])=><line x1="240" y1="318" x2={x} y2={y}/>)}<circle cx="240" cy="318" r="13"/></g>
+       <g class="market"><line x1="176" y1="135" x2="304" y2="135"/><line x1="161" y1="182" x2="215" y2="276"/></g></g>
+      {groups.flat().map(([x,y],i)=><g transform={`translate(${x} ${y})`}><g class="arrow" transform={`rotate(${headings[i]})`}><path d="M8 0H24M19 -4.5L24 0L19 4.5"/></g><circle class="person" r="6"/></g>)}
+      <g class="f5">{[[240,135],[188,229]].map(([x,y])=><rect class="post" x={x-7} y={y-9} width="14" height="18"/>)}</g>
+      <g class="only4"><text x="136" y="82">Family</text><text x="344" y="82">Guild</text><text x="240" y="396">Command</text><text x="240" y="122">Market</text></g>
+      <g class="f5 names"><text x="136" y="74">Bakery</text><text x="344" y="74">Clinic</text><text x="240" y="405">Council</text></g>
+     </g>
+     <g class="f7 others">{[[366,130],[240,344]].map(([x,y])=><g><circle class="ring" cx={x} cy={y} r="86"/>{around(x,y,46,3).slice(1).map(([a,b])=><><circle class="hull" cx={a} cy={b} r="25"/>{around(a,b,12,3).map(([p,q])=><circle class="person" cx={p} cy={q} r="2.6"/>)}</>)}</g>)}
+      <path class="bond" d="M200 130H280M159 204L195 270M321 203L285 271"/>{[[240,130],[177,237],[303,237]].map(([x,y])=><rect class="post" x={x-7} y={y-9} width="14" height="18"/>)}</g>
+    </svg>
+    <div class="telling"><div class="picks">{stages.map(([name],i)=><label><input type="radio" name="stage" value={i+1} checked={i===0}>{name}</label>)}</div>
+     <div class="say" aria-live="polite">{stages.map(([,title,text],i)=><div class={'t'+(i+1)}><h4>{title}</h4><p>{text}</p></div>)}</div>
+     <p class="note">An invented town. The number of people and the shapes mean nothing in themselves.</p></div>
+   </div>
+   <details class="turn wide"><summary>Read the whole chain as text</summary>
+    <ol><li><b>Predispositions and context.</b> What people are born inclined to, and where and when they live.</li><li><b>Individual desire.</b> What each person seeks.</li><li><b>Pursuit.</b> Desire put into action.</li><li><b>Interdependence and scarce means.</b> People need what others have, and there is not enough of everything.</li><li><b>Communication, trust, reciprocity and cooperation.</b> Conflict comes along with them.</li><li><b>Order.</b> A coordination logic, with a rule for deciding and its own incentives, that serves one kind of coordination problem.</li><li><b>Organization.</b> People enacting one or more orders.</li><li><b>Institution.</b> Lasting rules and mechanisms that support an arrangement.</li><li><b>Settlement, or society.</b> A stable compromise among organizations built on different orders.</li><li><b>Union of societies.</b> A second settlement, among societies.</li></ol>
+    <p>The chain also runs back. The society a person is born into shapes what they want and what they are able to try.</p></details>
+   <div class="turn"><h4>Eight orders</h4>
+    <p>These eight are a working list. I expect it to change. Most real organizations answer to more than one: a hospital mixes guild, market and command. The state is a mix as well, of command, force and narrative.</p></div>
+   <div class="turn"><p>To coordinate is not always to rank. Neighbors who share a well coordinate through norms, with nobody in charge. And an order works in both directions. It grows out of what people do together, and then it decides what the next person is able to pursue.</p></div>
+   <ul class="orders wide">{orders.map(([name,center,rule,reward])=><li><h4>{name}</h4><dl><dt>Holds together</dt><dd>{center}</dd><dt>Decides by</dt><dd>{rule}</dd><dt>Rewards with</dt><dd>{reward}</dd></dl></li>)}</ul>
+   <div class="turn"><h4>When conditions change</h4>
+    <p>An arrangement that worked can stop working. A river moves, a trade dies, the young leave. Then people have to reorganize, and that costs something: time, trust, and whatever the old arrangement protected.</p>
+    <p>I don’t believe one form of governance is right everywhere. Each has conditions it depends on.</p></div>
+   <ul class="turn forms">
+    <li><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 36L36 10M36 36L60 26M36 36L52 60M36 36L20 60M36 36L12 26"/><circle class="hub" cx="36" cy="36" r="8"/>{[[36,10],[60,26],[52,60],[20,60],[12,26]].map(([x,y])=><circle cx={x} cy={y} r="4.5"/>)}</svg><div><h4>One center</h4><p>Can move quickly and pool what everyone has. It depends on the center being trusted, and on news from the edges reaching it.</p></div></li>
+    <li><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M12 14L26 14L19 28ZM46 14L60 14L53 28ZM29 46L43 46L36 60Z"/>{[[12,14],[26,14],[19,28],[46,14],[60,14],[53,28],[29,46],[43,46],[36,60]].map(([x,y])=><circle cx={x} cy={y} r="4.5"/>)}</svg><div><h4>Many local groups</h4><p>Can fit the place and notice change early. It depends on people taking part, and it struggles with problems that cross borders.</p></div></li>
+    <li><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M18 18L54 18L36 54ZM18 18L8 34M18 18L30 6M54 18L64 34M54 18L42 6M36 54L22 62M36 54L50 62"/>{[[18,18],[54,18],[36,54]].map(([x,y])=><circle class="hub" cx={x} cy={y} r="7"/>)}{[[8,34],[30,6],[64,34],[42,6],[22,62],[50,62]].map(([x,y])=><circle cx={x} cy={y} r="4.5"/>)}</svg><div><h4>Several overlapping centers</h4><p>Can let one part try something without risking the rest. It costs more to coordinate, and it can blur who is responsible.</p></div></li></ul></section>
 
   <section id="zero"><div><h3>The zero nobody questions</h3>
     <p>To measure a life, an institution has to shrink it into something it can write down. A word does this to a thought. A form does it to a year.</p>
@@ -108,16 +218,34 @@ const kinds={counted:'Counted',zero:'Pay on record: zero',none:'No box'};
     <p class="note">An invented example. The numbers are made up.</p>
     <p class="worth">Look at the evenings spent nursing a parent. As a record of pay, $0 is correct. Nobody paid. The mistake comes when someone reads that zero as what the evenings were worth. They were worth a great deal to the parent, and to everyone who would have had to do it otherwise.</p></div></section>
 
-  <section id="eunomia"><div><h3>Eunomia</h3>
-    <p>Eunomia is Greek for good order. It is my name for an ideal society, and I use it as a thought experiment that is still changing.</p>
-    <Said from="Eunomia">The principle of the Eunomia is simple, the sovereignty of man above all.</Said>
-    <p>People there join freely and leave freely, and each answers to their own judgment. But that only works if everyone in it is already whole. And people become whole with help: families, schools, some fair way to share what there is. Those are institutions, and institutions ask something of the individual.</p>
-    <p>So how do you build the thing that raises free people without ruling them? I have not solved it. My draft says as much:</p>
-    <Said from="Eunomia, Ending Note">Thus why I think my critique has some major philosophical inconsistency.</Said></div>
-   <div class="two"><div><h4>What ought to be</h4><p>How should people live together, and what do we owe each other? This is philosophy. Eunomia lives here. I can defend it with reasons, but no data will prove it.</p></div>
+  <section id="evidence"><div><h3>What is measured, and what is not</h3><Draft kind="New"/>
+    <p>I owe my own work the same question. What did it leave out?</p>
+    <p>The test I have run on societies is published on EconCats. Its current version, Stage R, takes six facts known at the start of a decade and estimates one thing: whether a country’s regime will change within ten years, as the V-Dem dataset records it.</p>
+    <p>That is far narrower than the picture above. Several of its measures are stand-ins, and most of what this page is about has no measure in it at all. A missing box is a gap. It doesn’t mean the thing is absent, or worth nothing.</p>
+    <a href="https://www.econcats.com/research/societal-structure-model">The tested model and its failures, on EconCats ↗</a></div>
+   <div class="record"><table><caption class="sr">Ideas on this page and what the tested model has for each</caption><thead><tr><th scope="col">On this page</th><th scope="col">In the tested model</th></tr></thead><tbody>{boxes.map(([kind,what,value])=><tr class={kind}><th scope="row"><span>{what}</span></th><td>{value&&<b>{value}</b>}<small>{kind==='part'?'A stand-in':'No box'}</small></td></tr>)}</tbody></table></div>
+   <div class="two turn"><div><h4>What ought to be</h4><p>How should people live together, and what do we owe each other? This is philosophy. I can defend it with reasons, but no data will prove it.</p></div>
     <div><h4>What is</h4><p>How do societies actually form, hold together and change? This is social science. A claim here has to meet evidence, and it can turn out wrong.</p>
-     <a href="/economist/index.html">Social Science →</a><a href="https://econcats.com/research/societal-structure-model">The Societal Structure Model on EconCats ↗</a></div>
+     <a href="/economist/index.html">Social Science →</a></div></div>
+   <div class="turn"><p>The model has had one clean test, on one decade. If it does well, that shows the six facts carry some information about regimes. It would not make this philosophy true. If it does badly, that would not make it false. And a regime that lasts is not the same as a good society.</p>
     <p class="closing"><span>I keep them apart on purpose.</span> What I hope for should not decide what I find.</p></div></section>
+
+  <section id="eunomia"><div><h3>Eunomia</h3><Draft kind="Revised"/>
+    <p>Eunomia is Greek for good order. I use it for the society I hope for, and it is still a thought experiment.</p>
+    <p class="lead">A good order lets people discover and pursue their own ends, without taking from anyone else the real capacity to do the same.</p>
+    <p>It doesn’t need everyone to want the same thing, or to be finished before they arrive. Someone who mostly wants a comfortable life belongs there as much as anyone. It would still have conflict, and it would still make mistakes.</p></div>
+   <div><h4>What I wrote before</h4>
+    <Said from="Eunomia">The principle of the Eunomia is simple, the sovereignty of man above all.</Said>
+    <p>That first version imagined people who were already complete, living without social contracts or laws. But people grow with help, from families, schools and some fair way to share what there is. Those are arrangements too, and they ask something of us. The draft knew it had a problem:</p>
+    <Said from="Eunomia, Ending Note">Thus why I think my critique has some major philosophical inconsistency.</Said></div>
+   <div class="turn"><h4>Agreements that can be undone</h4>
+    <p>A social contract can make a pursuit possible that no one could manage alone. What matters is how it was made, who can refuse it, and whether it can change. Another passage in the manuscript already leans this way:</p>
+    <Said from="Preset of Eunomia">Eunomia will be constructed on the basis of voluntary establishment of social contract; and the social contract needs to be revocatable and non-forced.</Said>
+    <p>Real societies fall short of that. Many of their terms were never agreed to, and some were forced. Calling an arrangement a contract does not show that anyone consented.</p></div>
+   <dl class="turn asks"><dt>Consent</dt><dd>People can say no, and it counts.</dd><dt>Reciprocity</dt><dd>What is asked of one is asked of others.</dd><dt>Voice</dt><dd>Those who live under a rule can speak about it and be heard.</dd><dt>Limits on domination</dt><dd>No one’s pursuit gets to close off everyone else’s.</dd><dt>Revision</dt><dd>Terms can be reopened when they stop working.</dd><dt>Learning</dt><dd>Mistakes are noticed, admitted and used.</dd></dl>
+   <div class="turn"><h4>What education is for</h4>
+    <p>Education helps a person find out what they might pursue, and gives them the means to act on it: thinking critically, communicating, working with others, and skills they can use.</p></div>
+   <div class="turn"><p>These are things I would look for in a good order. They are not a blueprint. How to arrange them depends on the place and the people, and I don’t claim that a best design exists or that any society has been perfectly ordered.</p></div></section>
  </div></div>
 
  <section id="torch"><h3>Keep the torch</h3>
@@ -125,7 +253,7 @@ const kinds={counted:'Counted',zero:'Pay on record: zero',none:'No box'};
   <div class="field" aria-hidden="true">{Array.from({length:16},()=><i></i>)}</div>
   <button id="pass" type="button" hidden>Light the others</button><p id="lit" class="sr" role="status"></p>
   <Said from="Light, Torch">For she would not pass down her torch. Not because of self-preservation. But for she held the torch to light the torches held by others. And only when everyone holds a torch can there be enough to light the world.</Said>
-  <p>Becoming whole is not where it ends. Whatever I manage to become, I owe some of it to the person still standing in the dark.</p></section>
+  <p>Finding your own way is not where it ends. Whatever I manage to become, I owe some of it to the person still standing in the dark.</p></section>
 
  <nav class="journey" aria-label="Other Perspectives">{others.map(([to,img,at,name])=><a href={`/${to}/index.html`}><img loading="lazy" src={`/${img}`} alt="" style={`object-position:${at}`}><span class="glass"><b>{name}</b></span></a>)}</nav>
 </article>
