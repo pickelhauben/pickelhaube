@@ -1,0 +1,6 @@
+---
+// Marks Philosophy sections whose ideas are newer than the manuscript.
+interface Props { kind:'New'|'Revised' }
+const {kind}=Astro.props;
+---
+<p class="draft"><b>{kind}</b> draft, December 2026</p>
