@@ -24,7 +24,7 @@ export function prepare(T,scene,host,renderer,assets){
  const span=Math.max(dims.x,dims.y,dims.z)
  if(!Number.isFinite(span)||!span)throw Error('Missing object bounds')
  s.item?.destroy?.();s.root.clear();s.item=a
- const pivot=new T.Group();pivot.add(a.object);pivot.position.sub(box.getCenter(new T.Vector3()));s.root.add(pivot);s.span=span;s.satellites=satellites;if(satellites)s.root.add(...Object.values(satellites))
+ const pivot=new T.Group();pivot.add(a.object);if(a.centre){const b=new T.Box3().setFromObject(a.centre);a.centre.position.sub(b.getCenter(new T.Vector3()));a.centreSpan=Math.max(...b.getSize(new T.Vector3()).toArray())}pivot.position.sub(box.getCenter(new T.Vector3()));s.root.add(pivot);s.span=span;s.satellites=satellites;if(satellites)s.root.add(...Object.values(satellites))
  a.object.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})
  }
  host.attachPerspective=replace

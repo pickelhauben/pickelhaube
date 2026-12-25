@@ -102,11 +102,11 @@ export async function dust(host){
 
  // Reuse the already decoded meshes. Sample triangles in proportion to surface area.
  function sample(slot,n){
-   const obj=slot.item.object, tris=[]
+   const obj=slot.item.centre||slot.item.object, tris=[], span=slot.item.centreSpan||slot.span
    let area=0,seed=87191
    const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
    const pos=new Float32Array(3*n),norm=new Float32Array(2*n),data=new Uint8Array(2*n)
-   if(slot.id==='action'){
+   if(obj.material?.map){
      const c=document.createElement('canvas');c.width=c.height=256
      const ctx=c.getContext('2d');ctx.drawImage(obj.material.map.image,0,0,256,256)
      const pixels=ctx.getImageData(0,0,256,256).data,mask=[]
@@ -118,7 +118,7 @@ export async function dust(host){
      }
    }else{
      obj.updateWorldMatrix(true,true)
-     const inv=slot.root.matrixWorld.clone().invert()
+     const inv=(slot.item.centre?new T.Matrix4():slot.root.matrixWorld.clone()).invert()
      obj.traverse(o=>{
        if(!o.isMesh)return
        const m=inv.clone().multiply(o.matrixWorld)
@@ -143,7 +143,7 @@ export async function dust(host){
        let lo=0,hi=tris.length-1
        while(lo<hi){const mid=(lo+hi)>>1;if(tris[mid].area<t)lo=mid+1;else hi=mid}
        const tr=tris[lo],u=Math.sqrt(rnd()),v=rnd()
-       xyz.copy(tr.a).multiplyScalar(1-u).addScaledVector(tr.b,u*(1-v)).addScaledVector(tr.c,u*v).applyEuler(tilt).multiplyScalar(.81/slot.span)
+       xyz.copy(tr.a).multiplyScalar(1-u).addScaledVector(tr.b,u*(1-v)).addScaledVector(tr.c,u*v).applyEuler(tilt).multiplyScalar(.81/span)
        pos.set([xyz.x,-xyz.y,xyz.z],3*i)
        normal.copy(tr.normal).applyEuler(tilt)
        const l=Math.abs(normal.x)+Math.abs(normal.y)+Math.abs(normal.z)

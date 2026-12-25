@@ -23,7 +23,7 @@ export async function model(id){
  const g=new T.BufferGeometry(),p=j.materials[k].pbrMetallicRoughness
  g.setAttribute('position',new T.Float32BufferAttribute(v.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(v.n,3));g.setIndex(v.i)
  const color=new T.Color().fromArray(p.baseColorFactor||[1,1,1])
- const mat=new T.MeshStandardMaterial({color,metalness:(p.metallicFactor??1)*.75,roughness:p.roughnessFactor??1,side:T.DoubleSide,emissive:color.clone().multiplyScalar(.085)})
+ const mat=new T.MeshStandardMaterial({color,metalness:(p.metallicFactor??1)*.75,roughness:p.roughnessFactor??1,side:T.DoubleSide,emissive:j.materials[k].emissiveFactor?new T.Color().fromArray(j.materials[k].emissiveFactor):color.clone().multiplyScalar(.085)})
  group.add(new T.Mesh(g,mat))
  }
  return group
@@ -40,23 +40,25 @@ export async function light(id){
  g.setIndex(new T.BufferAttribute(new Uint16Array(b,28+n+(faces.byteOffset||0),I.count),1))
  const strip=(pick,space)=>{const t=new T.DataTexture(Uint8Array.from(palette.flatMap(pick),x=>Math.round(x*255)),k,1);t.colorSpace=space;t.needsUpdate=true;return t}
  const map=strip(({color})=>[...new T.Color().fromArray(color).convertLinearToSRGB().toArray(),1],T.SRGBColorSpace)
+ const glow=strip(({color,glow})=>[...(glow?new T.Color().fromArray(glow):new T.Color().fromArray(color).multiplyScalar(.085)).convertLinearToSRGB().toArray(),1],T.SRGBColorSpace)
  const surface=strip(({metallic,roughness})=>[0,roughness,metallic*.75,1],T.NoColorSpace)
- const mesh=new T.Mesh(g,new T.MeshStandardMaterial({map,metalnessMap:surface,roughnessMap:surface,metalness:1,roughness:1,side:T.DoubleSide,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.085}))
+ const mesh=new T.Mesh(g,new T.MeshStandardMaterial({map,metalnessMap:surface,roughnessMap:surface,metalness:1,roughness:1,side:T.DoubleSide,emissive:0xffffff,emissiveMap:glow}))
  mesh.position.fromArray(j.nodes[0].translation);mesh.scale.fromArray(j.nodes[0].scale)
  return new T.Group().add(mesh)
 }
 export async function pieces(){
- const ids=['socialScience','art','journey','philosophy','camera','poetry']
+ const small=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches,ids=['socialScience','art','journey','philosophy','camera','poetry','action']
  // Phones, upright or on their side, get the light copies; if one is missing, its original is used.
- const load=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches?id=>light(id).catch(e=>{console.warn(e);return model(id)}):model
+ const load=small?id=>light(id).catch(e=>{console.warn(e);return model(id)}):model
  // The camera and the poem are ornaments: without them the rest still appears.
  const groups=await Promise.all(ids.map(id=>['camera','poetry'].includes(id)?load(id).catch(e=>console.warn(id,e)):load(id)))
- const badge=await new T.TextureLoader().loadAsync('/esa-emblem.png');badge.colorSpace=T.SRGBColorSpace
- const seal=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:badge,alphaTest:.45,side:T.DoubleSide}))
+ // On phones a bolder, simpler Action orbits; the form in the centre is still taken from the full sculpture.
+ const orbit=small&&await light('action-orbit').catch(e=>console.warn(e))
  function center(obj){const b=new T.Box3().setFromObject(obj);obj.position.sub(b.getCenter(new T.Vector3()));return Math.max(...b.getSize(new T.Vector3()).toArray())}
  const span=center(groups[1])
  return id=>({satellites})=>{
  if(id==='art')for(const [i,s] of Object.values(satellites).entries()){const obj=groups[4+i];if(!obj)continue;s.add(obj);s.scale.setScalar(span*.29/center(obj))}
- return {object:id==='action'?seal:groups[ids.indexOf(id)]}
+ const object=groups[ids.indexOf(id)]
+ return id==='action'&&orbit?{object:orbit,centre:object}:{object}
  }
 }
