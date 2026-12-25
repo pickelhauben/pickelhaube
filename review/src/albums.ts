@@ -5,7 +5,7 @@
  *   1. Export it as WebP at 480, 1280 and 2048 px on the long edge, with EXIF and GPS removed.
  *   2. Save the files as review/public/<album>/<name>-480.webp, <name>-1280.webp, <name>-2048.webp.
  *   3. Add one line below. The order of the lines is the order on the page.
- * Counts, sizes, links between photographs and the list of series are worked out from this file.
+ * Counts, sizes, the books and their thickness are worked out from this file.
  */
 export interface Photo {
   /** Path under review/public, without the size and extension. */
@@ -16,6 +16,9 @@ export interface Photo {
 export interface Album {
   slug: string;
   title: string;
+  /** Colour of the book's cloth, and of the lettering on it. */
+  cloth: string;
+  ink: string;
   photos: Photo[];
 }
 
@@ -25,6 +28,8 @@ export const collections = {
     {
       slug: 'desert',
       title: 'Desert',
+      cloth: '#8b4727',
+      ink: '#f6e3cd',
       photos: [
         { file: 'desert/1', alt: 'A lone walker crosses dark ridges beneath a vast pale sky.' },
         { file: 'desert/2', alt: 'A dark figure faces a sunlit copper mountain across the plain.' },
@@ -37,6 +42,8 @@ export const collections = {
     {
       slug: 'waterlines',
       title: 'Waterlines',
+      cloth: '#1d4650',
+      ink: '#dcebe8',
       photos: [
         {
           file: 'waterlines/gull',
@@ -68,6 +75,8 @@ export const collections = {
     {
       slug: 'urban-geometry',
       title: 'Urban Geometry',
+      cloth: '#3a3b40',
+      ink: '#ececec',
       photos: [
         {
           file: 'urban-geometry/skyline-in-fog',
@@ -82,6 +91,14 @@ export const collections = {
           alt: 'Symmetrical stone steps climb to an ornate gabled building under a streaked sky.',
         },
         {
+          file: 'urban-geometry/tall-windows',
+          alt: 'An empty hall in black and white: tall slanted windows, a heavy concrete column, and blurred lettering on a brick wall.',
+        },
+        {
+          file: 'urban-geometry/curved-facade',
+          alt: 'The curved white bands of a modern building, with two paintings visible behind its windows.',
+        },
+        {
           file: 'urban-geometry/pebbles',
           alt: 'Smooth dark pebbles fill a shoreline, with one blurred figure far off.',
         },
@@ -90,6 +107,8 @@ export const collections = {
     {
       slug: 'traces',
       title: 'Traces',
+      cloth: '#4a2f45',
+      ink: '#efe3d6',
       photos: [
         {
           file: 'traces/tree-and-fence',
