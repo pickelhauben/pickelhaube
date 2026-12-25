@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7efe3">
+<title>Journey · private prototype</title>
+<script>
+  // Hold the still pages back while the scene starts, and never for long.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('booting');
+    setTimeout(() => document.documentElement.classList.remove('booting'), 5000);
+  }
+</script>
+<style>{{css}}</style>
+</head>
+<body>
+<a class="skip" href="#xiantao" id="skip">Skip to the words</a>
+<header class="top">
+  <a href="https://pickelhaube.vercel.app/#explore">← Site</a>
+  <h1>Journey <span lang="zh-Hant">旅程</span></h1>
+  <div>
+    <button type="button" id="pause" aria-pressed="false" aria-label="Pause moving water and reeds" hidden>Pause</button>
+    <button type="button" id="mode" hidden>Text view</button>
+  </div>
+</header>
+<nav class="chapters" aria-label="Chapters">
+  <ol>
+    {{nav}}
+  </ol>
+  <i aria-hidden="true"></i>
+</nav>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main>
+  {{chapters}}
+</main>
+<div class="step" hidden>
+  <button type="button" id="prev" aria-label="Previous chapter">←</button>
+  <button type="button" id="next" aria-label="Next chapter">→</button>
+</div>
+<div class="track" aria-hidden="true"></div>
+<footer class="note">Private prototype.</footer>
+<img id="mark" src="{{mark}}" alt="" hidden>
+<img id="traveller" src="{{traveller}}" alt="" hidden>
+<script>{{js}}</script>
+</body>
+</html>

@@ -14,6 +14,7 @@ const sides = {
   economist: theme('#0a1417', '#93c2bd'),
   builder: theme('#170b07', '#ee9966'),
   person: theme('#14100a', '#dcb16a'),
+  journey: theme('#14100a', '#dcb16a'),
   photographer: theme('#0d090e', '#dac6a8'),
 };
 
