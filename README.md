@@ -85,6 +85,8 @@ The essay, in Markdown.
 - Order the photos deliberately: the sequence is part of the story. 8–20 strong photos beat 40 average ones.
 - Set `draft: false` when it's ready; Photography then appears in the menu.
 
+**Add a photograph to the live Photography page.** The live site is built from `review/`. Album order, titles and photographs are in `review/src/albums.ts`, which explains the steps at the top.
+
 **Update /now.** Edit `src/content/pages/now.md` and change `updated`. The home page "Currently" section reads the same file.
 
 **Change colors or type.** Everything is a custom property in `src/styles/tokens.css`.

@@ -1,0 +1,87 @@
+---
+// Every album in ../../albums.ts, in order, one photograph at a time.
+import fs from 'node:fs';
+import path from 'node:path';
+import sharp from 'sharp';
+import { collections } from '../../albums';
+
+const albums = collections.photography;
+const publicDir = path.resolve('review/public');
+/** The sizes on disk for one photograph, smallest first: photo-480.webp, photo-1280.webp ... */
+async function sizes(photo: string) {
+  const dir = path.join(publicDir, path.dirname(photo));
+  const name = path.basename(photo);
+  const files = fs
+    .readdirSync(dir)
+    .filter((file) => file.startsWith(name + '-') && /^\d+\.webp$/.test(file.slice(name.length + 1)));
+  if (!files.length) throw new Error(`No image files for ${photo} in ${dir}`);
+  const found = await Promise.all(
+    files.map(async (file) => {
+      const { width, height } = await sharp(path.join(dir, file)).metadata();
+      return { url: `../${path.dirname(photo)}/${file}`, width: width!, height: height! };
+    }),
+  );
+  return found.sort((a, b) => a.width - b.width);
+}
+
+const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const two = (n: number) => String(n).padStart(2, '0');
+// Desert keeps its first addresses: #frame-1, #frame-2, #frame-3.
+const anchor = (slug: string, n: number) => (slug === 'desert' ? 'frame' : slug) + '-' + n;
+
+const sections = await Promise.all(
+  albums.map(async (album, a) => {
+    const total = album.photos.length;
+    const nextAlbum = albums[a + 1];
+    const figures = await Promise.all(
+      album.photos.map(async ({ file, alt }, i) => {
+        const set = await sizes(file);
+        const full = set.at(-1)!;
+        // Shown whole, at most 80% of the screen high, so a tall photograph is narrower.
+        const tall = full.height > full.width && Math.round((80 * full.width) / full.height);
+        return {
+          id: anchor(album.slug, i + 1),
+          alt,
+          full,
+          src: (set.find(({ width }) => width >= 800) ?? full).url,
+          srcset: set.map(({ url, width }) => `${url} ${width}w`).join(', '),
+          sizes: tall ? `(max-width: 600px) 100vw, ${tall}vh` : '(max-width: 960px) 100vw, 1180px',
+          style: tall ? `--tall:${tall}svh` : undefined,
+          label: `Open ${album.title} photograph ${i + 1} at full size`,
+          count: `${two(i + 1)} / ${two(total)}`,
+          first: !a && !i,
+          next:
+            i + 1 < total
+              ? { href: '#' + anchor(album.slug, i + 2), text: 'Next photograph ↓' }
+              : nextAlbum
+                ? { href: '#' + nextAlbum.slug, text: `Next series: ${nextAlbum.title} ↓` }
+                : { href: '#main', text: 'Back to the start ↑' },
+        };
+      }),
+    );
+    return { ...album, figures, frames: `${words[total] ?? total} frame${total === 1 ? '' : 's'}` };
+  }),
+);
+const description = `Photographs by Lawrence Zhang, in series: ${albums.map(({ title }) => title).join(', ')}.`;
+const head = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script>
+      // Apply a saved theme choice before anything paints (see ThemeToggle.astro).
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    </script><meta name="viewport" content="width=device-width, initial-scale=1"><title>Photography · Lawrence Zhang</title><meta name="description" content="${description}"><link rel="canonical" href="https://pickelhaube.vercel.app/photography"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Lawrence Zhang · Writing" href="../rss.xml"><!-- Open Graph / link previews --><meta property="og:site_name" content="Lawrence Zhang"><meta property="og:type" content="website"><meta property="og:title" content="Photography · Lawrence Zhang"><meta property="og:description" content="${description}"><meta property="og:url" content="https://pickelhaube.vercel.app/photography"><meta property="og:image" content="https://pickelhaube.vercel.app/og/photography.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="../_astro/Base.ember.css"><style>body:has(.sequence){--color-bg:#120908;--color-text:#f4e9dc;--color-text-muted:#cdb8aa;--color-border:#4b2c24;--color-accent:#f5c24a;--color-accent-hover:#ffdc85}.sequence h2{scroll-margin-top:12vh;font:500 clamp(3.25rem, 7vw, 6rem)/1 var(--font-serif);letter-spacing:-.055em;margin-bottom:2rem}.sequence figure{margin:0 auto;scroll-margin-top:6vh}.sequence figure+figure{margin-top:clamp(4rem,13vh,10rem)}.sequence img{object-fit:contain;width:100%;height:auto;max-height:80svh;display:block}.sequence figure>a{cursor:zoom-in;display:block}.sequence figure[style]{width:min(100%,var(--tall))}.sequence+.sequence{margin-top:clamp(5rem,16vh,12rem)}.series{display:flex;flex-wrap:wrap;gap:0 1.75rem;margin-bottom:1.5rem;font:500 1rem var(--font-sans)}.series a{color:var(--color-text);display:inline-flex;gap:.45em;align-items:center;min-height:44px;text-underline-offset:5px}.series small{color:var(--color-text-muted);font-size:.85rem}.sequence figcaption{color:var(--color-text-muted);font:500 .85rem var(--font-sans);justify-content:space-between;align-items:center;display:flex}.sequence figcaption a{padding:1rem 0}@media (width<=600px){.sequence figure{margin-inline:calc(-1 * var(--gutter))}.sequence figcaption{padding-inline:var(--gutter)}.sequence figure[style]{width:auto}}
+</style><link rel="stylesheet" href="../_astro/palette.v1.css"><link rel="stylesheet" href="../_astro/type.v1.css"></head><body><a class="skip-link" href="#main">Skip to content</a><header class="site-header mast"><a class="sign" href="../index.html"><img src="../signature-gold.webp" alt="Lawrence Zhang, home" width="600" height="133"></a><a href="../index.html#explore">Perspectives ↓</a><nav aria-label="Main"><a href="index.html" aria-current="page">Photography</a><a href="../work/index.html">Projects</a><a href="../writing/index.html">Writing</a><a href="../about/index.html">About</a><a href="../contact/index.html">Contact</a></nav></header><main id="main" class="container">`;
+const foot = `</main><footer class="endpaper"><a href="../index.html#explore">Which side of me<br>do you know? ↗</a><nav aria-label="More"><a href="../now/index.html">Now</a><a href="../contact/index.html">Contact</a><a href="https://github.com/pickelhauben">GitHub ↗</a><a href="#main">Top ↑</a></nav></footer></body></html>`;
+---
+<Fragment set:html={head} /><h1 class="visually-hidden">Photography</h1>
+<nav class="series" aria-label="Series">{sections.map(({ slug, title, photos }) => <a href={'#' + slug}>{title} <small>{photos.length}</small></a>)}</nav>
+{sections.map(({ slug, title, frames, figures }) => (
+  <section class="sequence" aria-labelledby={slug}>
+    <p class="label" style="font-size:14px">{frames}</p>
+    <h2 class="hand" id={slug} tabindex="-1">{title}</h2>
+    {figures.map((f) => (
+      <figure tabindex="-1" id={f.id} style={f.style}><a href={f.full.url} aria-label={f.label}><img loading={f.first ? undefined : 'lazy'} width={f.full.width} height={f.full.height} alt={f.alt} src={f.src} srcset={f.srcset} sizes={f.sizes} /></a><figcaption><span>{f.count}</span><a href={f.next.href}>{f.next.text}</a></figcaption></figure>
+    ))}
+  </section>
+))}
+<Fragment set:html={foot} />
