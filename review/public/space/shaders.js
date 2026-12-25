@@ -14,7 +14,9 @@ export const discVertex = `in vec2 aUv; in float aLayer; out float vLayer; out v
   vec4 mv = viewMatrix * w; vView = mv.xyz; vDepth = -mv.z; gl_Position = projectionMatrix * mv; vBack = pow(max(dot(normalize(mv.xyz), normalize(mat3(viewMatrix) * uBack)), 0.0), uScatter.y); }`;
 // The ring lies below and behind everything that orbits, so it is drawn smaller on its own and laid under the scene at one depth.
 export const layVertex = `out vec2 vP; void main(){ vP = position.xy * 0.5 + 0.5; vec4 far = projectionMatrix * vec4(0.0, 0.0, -40.0, 1.0); gl_Position = vec4(position.xy, far.z / far.w, 1.0); }`;
-export const layFragment = `uniform sampler2D uRing; in vec2 vP; out vec4 outColor; void main(){ vec4 c = texture(uRing, vP);
+export const layFragment = `uniform sampler2D uRing; in vec2 vP; out vec4 outColor; void main(){ vec2 t = 0.5 / vec2(textureSize(uRing, 0));
+  // four half-step looks, so the smaller picture's edges do not show as steps
+  vec4 c = 0.25 * (texture(uRing, vP + t) + texture(uRing, vP - t) + texture(uRing, vP + vec2(t.x, -t.y)) + texture(uRing, vP + vec2(-t.x, t.y)));
   float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5; outColor = vec4(max(c.rgb + n * (1.6 / 255.0) * step(0.004, c.a), 0.0), c.a); }`;
 const ringNoise = `// value noise from a small texture whose three channels repeat every 832, 64 and 26 cells round the ring, so no seam shows as it turns
 vec3 ringNoise(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return texture(uNoise, (i + f + 0.5) / vec2(256.0, 832.0)).rgb; }

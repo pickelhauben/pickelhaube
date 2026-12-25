@@ -37,7 +37,7 @@ function select(i){if(host.departure)return
  if(selected<0&&!history.state?.atlasPreview)history.pushState({...history.state,atlasPreview:true},'',location.href)
  prior=selected; selected=i; changed=performance.now()
  scene.classList.add('selected')
- title.textContent=names[i];info.textContent=notes[i];within.hidden=i!==ART
+ title.textContent=names[i];info.textContent=notes[i];within.hidden=i!==ART;info.classList.toggle('unseen',i===ART)
  $('#open').textContent='Enter '+names[i]+' →'
  $('#open').href=cards[i].href
  label();rest();queue()

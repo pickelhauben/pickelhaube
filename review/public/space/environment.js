@@ -19,7 +19,7 @@ export function createPerspectivesEnvironment(THREE, spec, { lod = 'full', rende
     renderer.setRenderTarget(target); renderer.render(scene, new THREE.Camera()); renderer.setRenderTarget(before); mat.dispose(); geometry.dispose(); return target;
   }
   const weave = paint(new THREE.PlaneGeometry(2, 2), S.weaveVertex, S.weaveFragment, { uNoise: { value: noise } }, 1024, 1024, { wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 });
-  const ringScene = new THREE.Scene(), ring = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), finer = lod === 'lite' ? 0.6 : 0.8, buffer = new THREE.Vector2();
+  const ringScene = new THREE.Scene(), ring = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), finer = lod === 'lite' ? 0.6 : 0.7, buffer = new THREE.Vector2();
   let profileTexture = null, occluder = null, disc = null, occluderOn = true;
   const material = (vertexShader, fragmentShader, uniforms, extra = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...extra });
   const attr = (g, name, array, size) => g.setAttribute(name, new THREE.BufferAttribute(array, size));

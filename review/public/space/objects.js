@@ -82,9 +82,9 @@ export function prepare(T,scene,host,renderer,assets){
  })
  })
  // A name that would land on a nearer sculpture steps aside until it has passed.
- const all=[...slots,...moons];for(const s of all){const {x,y,box,z}=s.at,ly=y+box/2+11,hidden=p.selected>=0&&ly>h-165&&Math.abs(x-w/2)<230||all.some(o=>o!==s&&o.at.z>z&&Math.hypot(o.at.x-x,o.at.y-ly)<o.at.px*.5);if(s.place.hidden!==hidden){s.place.hidden=hidden;s.link.classList.toggle('covered',hidden)}}
+ const all=[...slots,...moons],half=s=>s.link.dataset.name.length*3.7+8;for(const s of all){const {x,y,box,z}=s.at,ly=y+box/2+11,hidden=p.selected>=0&&ly>h-165&&Math.abs(x-w/2)<230||all.some(o=>o!==s&&o.at.z>z&&Math.hypot(Math.max(0,Math.abs(o.at.x-x)-half(s)*.6),o.at.y-ly)<o.at.px*.5);if(s.place.hidden!==hidden){s.place.hidden=hidden;s.link.classList.toggle('covered',hidden)}}
  // Names keep inside the picture, and a companion's name gives way to any other.
- const half=s=>s.link.dataset.name.length*3.7+8;for(const s of all){const {x,y,box}=s.at,r=half(s),inn=Math.round(Math.max(0,r-x+4)-Math.max(0,x+r+4-w));if(s.place.inn!==inn){s.place.inn=inn;s.link.style.setProperty('--in',inn+'px')}s.at.lx=x+inn;s.at.ly=y+box/2+11}
+ for(const s of all){const {x,y,box}=s.at,r=half(s),inn=Math.round(Math.max(0,r-x+4)-Math.max(0,x+r+4-w));if(s.place.inn!==inn){s.place.inn=inn;s.link.style.setProperty('--in',inn+'px')}s.at.lx=x+inn;s.at.ly=y+box/2+11}
  for(const m of moons){const clash=!m.place.hidden&&all.some(o=>o!==m&&!(o.moon&&o.at.z<m.at.z)&&!o.place.hidden&&Math.abs(o.at.ly-m.at.ly)<15&&Math.abs(o.at.lx-m.at.lx)<half(o)+half(m)-8);if(m.place.clash!==clash){m.place.clash=clash;m.link.classList.toggle('clash',clash)}}
  host.positions=()=>[...slots,...moons].map(s=>[s.id,...s.root.position.toArray().map(x=>+x.toFixed(3)),s.at])
  }}
