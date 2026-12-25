@@ -1,6 +1,6 @@
 (()=>{
 const [i,time]=(() => {try{return JSON.parse(sessionStorage.getItem('atlas-door')||'[]')}catch{return []}})()
-sessionStorage.removeItem('atlas-door')
+try{sessionStorage.removeItem('atlas-door')}catch{}
 if(!(Date.now()-time<4500)||matchMedia('(prefers-reduced-motion: reduce)').matches)return
 const el=document.createElement('div'),s=el.attachShadow({mode:'open'})
 s.append(document.querySelector('#entry').content.cloneNode(true))

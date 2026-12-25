@@ -6,13 +6,15 @@ const {side}=Astro.params;
 const shells=import.meta.glob<string>('../../source/*.html',{query:'?raw',import:'default',eager:true});
 const shell=shells['../../source/'+side+'.html'];
 const link=(label:string,path:string)=>path.startsWith('https:')?`<a href="${path}">${label} ↗</a>`:`<a href="../${path}">${label} →</a>`;
-// The last thing on each side: all four pictures. Following one carries its
+// The last thing on each side: all five pictures. Following one carries its
 // picture into the next page (see view-transition-name below).
-const sides:Record<string,[string,string]>={
- economist:['desert/1-960.webp','Roads, water and regimes'],
- builder:['arches.svg','What outlasts the person who starts it'],
- person:['desert/2-960.webp','A name, and some questions'],
- photographer:['desert/3-960.webp','Desert, in three photographs'],
+// The addresses keep their first names, so old links still work.
+const sides:Record<string,[string,string,string]>={
+ economist:['Social Science','desert/1-960.webp','Roads, water and regimes'],
+ photographer:['Art','desert/3-960.webp','Desert, in three photographs'],
+ builder:['Action','arches.svg','What outlasts the person who starts it'],
+ journey:['Journey','desert/2-960.webp','A name, and some questions'],
+ philosophy:['Philosophy','philosophy-book.webp','Blut und Wille'],
 };
 const about:Record<string,string>={
  economist:'Research and case studies by Lawrence Zhang on Michigan’s Depression-era roads, Tucson’s water and why regimes end.',
@@ -21,16 +23,15 @@ const about:Record<string,string>={
  photographer:'Desert and Waterlines, two photographic sequences by Lawrence Zhang.',
 };
 // Where each picture's subject sits, so the tall crop keeps it in frame.
-const focus:Record<string,string>={economist:'48% 70%',builder:'56% 46%',person:'23% 64%',photographer:'50% 54%'};
-const cap=(s:string)=>s[0].toUpperCase()+s.slice(1);
-const journey=`<nav class="journey" aria-label="Four sides">${Object.entries(sides).map(([name,[img,line]])=>name===side
- ?`<span aria-current="page"><img src="../${img}" alt="" style="object-position:${focus[name]}"><span class="glass"><b>${cap(name)}</b><small>You are here</small></span></span>`
- :`<a href="../${name}/index.html"><img loading="lazy" src="../${img}" alt="" style="view-transition-name:${name};object-position:${focus[name]}"><span class="glass"><b>${cap(name)}</b><small>${line}</small></span></a>`).join('')}</nav>`;
+const focus:Record<string,string>={economist:'48% 70%',builder:'56% 46%',journey:'23% 64%',photographer:'50% 54%',philosophy:'50% 55%'};
+const journey=`<nav class="journey" aria-label="Perspectives">${Object.entries(sides).map(([name,[title,img,line]])=>name===side
+ ?`<span aria-current="page"><img src="../${img}" alt="" style="object-position:${focus[name]}"><span class="glass"><b>${title}</b><small>You are here</small></span></span>`
+ :`<a href="../${name}/index.html"><img loading="lazy" src="../${img}" alt="" style="view-transition-name:${name};object-position:${focus[name]}"><span class="glass"><b>${title}</b><small>${line}</small></span></a>`).join('')}</nav>`;
 const size=[[2048,1021],[2048,1016],[1602,1962]];
 const hero=(i:number,alt:string)=>`<img width="${size[i-1][0]}" height="${size[i-1][1]}" style="view-transition-name:${side}" src="../desert/${i}-960.webp" srcset="../desert/${i}-960.webp 960w, ../desert/${i}-1280.webp 1280w, ../desert/${i}-2048.webp ${i===3?1602:2048}w" sizes="(max-width:800px) 100vw, 50vw" alt="${alt}">`;
 const study=(slug:string,label='Read the case study')=>link(label,'work/'+slug+'/index.html');
 const pages: Record<string,string>={
- economist:`<header><h1>Economist</h1><h2>Who pays, who gains, and what happens when it stops working?</h2></header>
+ economist:`<header><h1>Social Science</h1><h2>Who pays, who gains, and what happens when it stops working?</h2></header>
  <section><div>${hero(1,'A walker crossing a ridge under a pale sky').replace('50vw','1240px')}<small>Economic history　 /　 Michigan, 1929–1940</small></div>
  <div><h3>Paying for Michigan’s roads</h3><p>Michigan funded highways with a tax on gasoline. Then the Depression hit the car industry. I put together twelve years of state records to see what happened to the roads.</p>
  <dl><dt>−37%</dt><dd>Construction spending from 1929 to 1934</dd><dt>1936</dt><dd>The highest year: $31.2 million then, and still the highest after adjusting for prices</dd></dl>
@@ -41,7 +42,7 @@ const pages: Record<string,string>={
  <section><div><h3>What is a subject for?</h3><small>Provisional　 /　 Education. Outline only</small></div><div><p>My working idea is that a subject can be taught as training in how to think. The evidence that thinking skills carry over from one subject to another is weak, so the idea may be wrong. I haven’t collected data yet.</p>${link('Where education fits','work/societal-structure-model/index.html#next-education')}</div></section>
  <section><h3>Student research at ESA</h3><div><p>I’d like economics students to be able to try research with a question of their own. The association’s plan for spring 2027 lets them form a team, choose a question and a dataset, check in during the semester and present what they find.</p>
  ${link('Research published by ESA','https://econcats.com/research')}</div></section>`,
- builder:`<header><h1>Builder</h1><h2>Who runs the next meeting?</h2></header>
+ builder:`<header><h1>Action</h1><h2>Who runs the next meeting?</h2></header>
  <section><div><img style="view-transition-name:builder" src="../arches.svg" alt="A sequence of sunlit arches"><small>Provisional illustration</small></div>
  <div><h3>Three groups, one association</h3><p>I founded the Economics Student Association by bringing three groups together. Each had something people came for, so the work was deciding what to keep.</p>
  <dl><dt>3</dt><dd>Eller Economics Society<br>Women in Economics Club<br>Omicron Delta Epsilon, Arizona Beta</dd><dt>1</dt><dd>Economics Student Association, 2026</dd></dl>
@@ -51,22 +52,21 @@ const pages: Record<string,string>={
  <section><h3>A place for a charging station</h3><div><p>A charger needs land that belongs to someone else. In Hubei, China, I led a project that began with business and land owners, and with how to share the revenue.</p>${study('ev-charging')}</div></section>
  <section><h3>Who gets heard in a budget?</h3><div><p>I designed surveys for the board that advises on about $4 million a year in student fee funding, and I voted on it. A survey can reach people who would never come to the meeting. It still misses some of them.</p>${study('fee-board')}</div></section>
  <section><h3>Starting a team in Tucson</h3><div><p>I lead the Tucson team of the Global Shapers Phoenix Hub. It is early, and there is no finished project yet.</p>${study('global-shapers','What the work is so far')}</div></section>`,
- person:`<header><h1>Person</h1><h2>Lawrence Zhang <span lang="zh-Hant">張郡科</span></h2></header>
+ person:`<header><h1>Journey</h1><h2>Lawrence Zhang <span lang="zh-Hant">張郡科</span></h2>${link('Enter Journey','journey/index.html')}</header>
  <section><div>${hero(2,'A figure looking toward a mountain').replace('50vw','1240px')}<small>Desert　 /　 02</small></div><div><h3>Between two places</h3>
  <p>I grew up between China and the United States, and I’m a first-generation student. I arrived in Arizona closed off. I learned to lead by starting conversations first and joining everything I could.</p>
  <p>One question stayed with me through all of it. How do we build organizations that help people see the systems they live in?</p></div></section>
  <section><h3>Why Lawrence?</h3><div><p>Ryuichi Sakamoto’s score for <i>Merry Christmas, Mr. Lawrence</i> helped me choose Lawrence. Sometimes I go by Laurentius. Some friends call me Lorenzo. Lawrencio was my own invention.</p>
  <p>I also love <i>Lawrence of Arabia</i>. The cut from a match to the desert is one reason I wanted a horizon in the opening here.</p></div></section>
  <section><h3><span lang="zh-Hant">張</span>, and the bow inside it</h3><div><p>My family name carries a bow on its left side. The <i>Shuowen Jiezi</i>, an early Chinese dictionary, explains the character as stringing a bow. One clan tradition traces the name to an overseer of bows.</p>
- <p>I like that a name can hold a tool, a job and a story about where people came from. The opening of this site follows that bow until it turns into the written character.</p>
- ${link('Where the letterforms come from','index.html#film-notes')}</div></section>
+ <p>I like that a name can hold a tool, a job and a story about where people came from. The opening of this site follows that bow until it turns into the written character.</p></div></section>
  <section><h3>Questions I keep</h3><div><ul><li>What happens to a society when its arrangement stops working for the people inside it?</li><li>Can a game show how someone makes decisions?</li><li>What would the shipping container look like if it had been invented for a mine?</li></ul>
  <p>They come from different places and I end up asking the same things about them. Who set the rules? Who is left out? What would people do if the rules changed?</p>
  ${link('The society question','work/societal-structure-model/index.html')}${link('The game','https://econcats.com/research/light-the-far-side')}${link('The mining idea, with my team','https://econcats.com/research/cube')}</div></section>
  <section><h3>Languages</h3><div><p>I speak English and Mandarin. I have some Spanish, Japanese and Esperanto, and a little Morse code.</p></div></section>
  <section><h3>In the studio</h3><div><p>I can spend a long time deciding which of two photographs comes first. In <i>Desert</i>, I put the smallest figure first. By the time the figure disappears, I’m still looking for someone in the landscape.</p>
  ${link('What I’m doing now','now/index.html')}${link('Contact','contact/index.html')}</div></section>`,
- photographer:`<header><h1>Photographer</h1><h2>Desert</h2><p>Three photographs. Follow the figure from the ridge to the foot of the mountain, then look for it in the last frame.</p></header>
+ photographer:`<header><h1>Art</h1><h2>Desert</h2><p>Three photographs. Follow the figure from the ridge to the foot of the mountain, then look for it in the last frame.</p></header>
  ${['A lone walker beneath a pale sky','A figure facing a copper mountain','Light falling across a rippled dune in Gansu'].map((alt,i)=>`<figure id="plate-${i+1}" tabindex="-1"><a href="../desert/${i+1}-2048.webp" aria-label="Open photograph ${i+1} at full size"><img ${i?'loading="lazy"':'style="view-transition-name:photographer"'} src="../desert/${i+1}-2048.webp" srcset="../desert/${i+1}-960.webp 960w, ../desert/${i+1}-1280.webp 1280w, ../desert/${i+1}-2048.webp ${size[i][0]}w" sizes="(max-width:1240px) 100vw, 1240px" width="${size[i][0]}" height="${size[i][1]}" alt="${alt}"></a><figcaption><small>0${i+1} / 03　 ${['Ridge','Mountain','Gansu'][i]}</small><a href="#plate-${(i+1)%3+1}">${i===2?'First ↑':'Next ↓'}</a></figcaption></figure>`).join('')}
  <section><h3>On the edit</h3><div><p>In the first frame the walker gives the ridge a scale. In the second, the dark shape of a coat holds my eye. I kept the dune for last because its folds take over the job of the figure. Start there and the series reads differently.</p>${link('See the sequence without notes','photography/index.html')}</div></section>
  <section><h3>Why only three</h3><div><p>I like the moment of editing when moving one photograph changes how I read the next. A small selection gives each picture room.</p></div></section>
@@ -78,10 +78,10 @@ const pages: Record<string,string>={
 };
 const css=import.meta.glob<string>('../depth.css',{query:'?raw',import:'default',eager:true})['../depth.css'];
 const look=import.meta.glob<string>('../look.css',{query:'?raw',import:'default',eager:true})['../look.css'];
-// Enhance only the Photographer route. The original plates remain the static and deep-link view.
+// Enhance only the Art route. The original plates remain the static and deep-link view.
 const gallery = side === 'photographer'
   ? '<div id="volumes" hidden></div><script type="module" src="/volumes.js"></script>'
   : '';
-const output=shell.replace('</head>','<style>'+css+look+'</style></head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,gallery+'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Back to all four sides</a>'+pages[side]+journey+'</article>');
+const output=shell.replace('</head>','<style>'+css+look+'</style></head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,gallery+'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Perspectives</a>'+pages[side]+journey+'</article>');
 ---
 <Fragment set:html={output}/>

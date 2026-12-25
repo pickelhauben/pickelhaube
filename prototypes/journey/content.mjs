@@ -107,7 +107,7 @@ export const sections = (site = false) =>
       }${c.quote ? `\n      <p class="quote">${c.quote}</p>` : ''}${c.memory && !site ? `\n      <p class="yours">${c.memory}</p>` : ''}${
         c.place ? `\n      <p class="place">${c.place}</p>` : ''
       }${c.more ? `\n      <details>\n        <summary><span>${c.more.summary}</span></summary>\n        ${(site ? unconfirmed(c.more.body) : c.more.body).replace('{{quote}}', () => c.quote || '')}\n      </details>` : ''}${
-        c.onward ? `\n      <p class="onward"><a href="${site ? '' : 'https://pickelhaube.vercel.app'}/#explore">Back to Perspectives →</a></p>` : ''
+        c.onward ? `\n      <p class="onward"><a href="${site ? '' : 'https://pickelhaube.vercel.app'}/#explore">Back to Perspectives →</a>${site ? ' &emsp;<a href="/person">Names, questions and languages →</a>' : ''}</p>` : ''
       }
     </div>
   </section>`,

@@ -28,15 +28,35 @@ export async function model(id){
  }
  return group
 }
+// The light phone copy (see lighten.mjs): one mesh and one draw, its materials in a small palette.
+export async function light(id){
+ const r=await fetch('/space/'+id+'-s.glb');if(!r.ok)throw Error(r.status+' '+id+'-s.glb')
+ const b=await r.arrayBuffer(),d=new DataView(b),n=d.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,n)))
+ const {palette}=j.meshes[0].extras,[P,,,I]=j.accessors,[vertices,faces]=j.bufferViews,at=28+n+(vertices.byteOffset||0),k=palette.length
+ const pos=new Int16Array(P.count*3),nor=new Int8Array(P.count*3),uv=new Float32Array(P.count*2)
+ for(let i=0,o=at;i<P.count;i++,o+=vertices.byteStride){for(let c=0;c<3;c++){pos[i*3+c]=d.getInt16(o+c*2,true);nor[i*3+c]=d.getInt8(o+8+c)}uv[i*2]=(d.getUint16(o+6,true)+.5)/k;uv[i*2+1]=.5}
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.BufferAttribute(pos,3,true));g.setAttribute('normal',new T.BufferAttribute(nor,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2))
+ g.setIndex(new T.BufferAttribute(new Uint16Array(b,28+n+(faces.byteOffset||0),I.count),1))
+ const strip=(pick,space)=>{const t=new T.DataTexture(Uint8Array.from(palette.flatMap(pick),x=>Math.round(x*255)),k,1);t.colorSpace=space;t.needsUpdate=true;return t}
+ const map=strip(({color})=>[...new T.Color().fromArray(color).convertLinearToSRGB().toArray(),1],T.SRGBColorSpace)
+ const surface=strip(({metallic,roughness})=>[0,roughness,metallic*.75,1],T.NoColorSpace)
+ const mesh=new T.Mesh(g,new T.MeshStandardMaterial({map,metalnessMap:surface,roughnessMap:surface,metalness:1,roughness:1,side:T.DoubleSide,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.085}))
+ mesh.position.fromArray(j.nodes[0].translation);mesh.scale.fromArray(j.nodes[0].scale)
+ return new T.Group().add(mesh)
+}
 export async function pieces(){
  const ids=['socialScience','art','journey','philosophy','camera','poetry']
- const groups=await Promise.all(ids.map(model))
+ // Phones, upright or on their side, get the light copies; if one is missing, its original is used.
+ const load=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches?id=>light(id).catch(e=>{console.warn(e);return model(id)}):model
+ // The camera and the poem are ornaments: without them the rest still appears.
+ const groups=await Promise.all(ids.map(id=>['camera','poetry'].includes(id)?load(id).catch(e=>console.warn(id,e)):load(id)))
  const badge=await new T.TextureLoader().loadAsync('/esa-emblem.png');badge.colorSpace=T.SRGBColorSpace
  const seal=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:badge,alphaTest:.45,side:T.DoubleSide}))
  function center(obj){const b=new T.Box3().setFromObject(obj);obj.position.sub(b.getCenter(new T.Vector3()));return Math.max(...b.getSize(new T.Vector3()).toArray())}
  const span=center(groups[1])
  return id=>({satellites})=>{
- if(id==='art')for(const [i,s] of Object.values(satellites).entries()){const obj=groups[4+i];s.add(obj);s.scale.setScalar(span*.29/center(obj))}
+ if(id==='art')for(const [i,s] of Object.values(satellites).entries()){const obj=groups[4+i];if(!obj)continue;s.add(obj);s.scale.setScalar(span*.29/center(obj))}
  return {object:id==='action'?seal:groups[ids.indexOf(id)]}
  }
 }

@@ -15,7 +15,7 @@ root.innerHTML=`
 <div id="hall">
 <header><span>02 albums</span><button id="view">List view</button></header>
 <div id="orbit">
-<div id="ring"></div><div id="axis"><h1>Photographer</h1><p>DESERT　 /　 WATERLINES</p></div>
+<div id="ring"></div><div id="axis"><h1>Art</h1><p>DESERT　 /　 WATERLINES</p></div>
 <button class="cover"><span><strong>Desert</strong><small>03 photographs</small></span></button>
 <button class="cover"><span><strong>Waterlines</strong><small>04 photographs</small></span></button>
 </div>

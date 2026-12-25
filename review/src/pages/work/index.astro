@@ -1,10 +1,10 @@
 ---
 import Shell from '../../Shell.astro';
-import {studies} from '../../work';
+import {studies,perspective} from '../../work';
 ---
 <Shell title="Projects" description="Case studies by Lawrence Zhang: economic history, public infrastructure, student organizations and early ventures." path="/work">
 <header class="page-header"><h1 class="hand">Projects</h1><p class="lede">What I looked at, what I did, and what is still open.</p></header>
-{(['Economist','Builder'] as const).map(side=><section aria-labelledby={side}><h2 id={side}>{side}</h2>{studies.filter(s=>s.side===side).map(s=><article class="study"><h3><a href={`/work/${s.slug}/index.html`}>{s.title}</a></h3><p>{s.summary}</p><p class="status">{s.status}</p></article>)}</section>)}
+{(['Economist','Builder'] as const).map(side=><section aria-labelledby={side}><h2 id={side}>{perspective[side]}</h2>{studies.filter(s=>s.side===side).map(s=><article class="study"><h3><a href={`/work/${s.slug}/index.html`}>{s.title}</a></h3><p>{s.summary}</p><p class="status">{s.status}</p></article>)}</section>)}
 </Shell>
 <style>
 section{margin-bottom:64px}

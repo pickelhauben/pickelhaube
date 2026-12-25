@@ -28,7 +28,7 @@ export function prepare(T,scene,host,renderer,assets){
  a.object.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})
  }
  host.attachPerspective=replace
- return {fit(v,env,lite){
+ return {slots,fit(v,env,lite){
  view=v;phone=lite
  if(!geom){geom=env.group.getObjectByName('occluder').geometry.clone();geom.center();geom.computeVertexNormals()
  for(const s of slots)replace(s.id,assets(s.id))}
@@ -40,16 +40,15 @@ export function prepare(T,scene,host,renderer,assets){
  const k=Math.tan(camera.fov*Math.PI/360)
  slots.forEach(({root,id,item,link,span,satellites},i)=>{
  const a=view.anchors[id],u=time*.077+i*2.3+p.phase*.44, f=Math.max(0,1-Math.abs(p.phase-i))
- const amount=i===p.selected?p.blend:i===p.prior?1-p.blend:0
  const theta=i*Math.PI*.4-1.94+time*.082+p.phase*.82
  const z=Math.sin(theta+.36)*1.2+defs[i][2]*.26
- const cx=.5+(.313+.02*Math.sin(theta*2))*Math.cos(theta)*(1-amount)
- const cy=.42+(.235*Math.sin(theta)+.016*Math.sin(2*theta))*(1-amount)
- const distance=camera.position.length()-z*(1-amount)-amount*.8
+ const cx=.5+(.313+.02*Math.sin(theta*2))*Math.cos(theta)
+ const cy=.42+(.235*Math.sin(theta)+.016*Math.sin(2*theta))
+ const distance=camera.position.length()-z
  const v=new T.Vector3(cx*2-1,1-cy*2,.5).unproject(camera).sub(camera.position)
  root.position.copy(camera.position).addScaledVector(v,distance/v.dot(camera.getWorldDirection(new T.Vector3())))
- root.rotation.set(.1*Math.cos(u),(.45*a.rotationY+.29*Math.sin(u)+.11*p.drift)*(1-amount),.08*Math.cos(u))
- const size=2*k*distance*defs[i][1]*(phone?.56:.98)*(1+.12*z+amount*.68)
+ root.rotation.set(.1*Math.cos(u),(.45*a.rotationY+.29*Math.sin(u)+.11*p.drift),.08*Math.cos(u))
+ const size=2*k*distance*defs[i][1]*(phone?.56:.98)*(1+.12*z)
  root.scale.setScalar(size/span)
  if(satellites)Object.values(satellites).forEach((o,j)=>{const angle=u+j*Math.PI;o.position.set(.64*Math.cos(angle),.27*Math.sin(angle),.39*Math.sin(angle)).multiplyScalar(span)})
  item.frame?.({...p,seconds:time})

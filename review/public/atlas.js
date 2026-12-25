@@ -17,8 +17,9 @@ const info=document.createElement('div')
 info.className='overview'
 info.setAttribute('aria-live','polite')
 $('#open').before(info)
-function select(i){
+function select(i){if(host.departure)return
  if(i<0||i>last)return
+ if(selected<0&&!history.state?.atlasPreview)history.pushState({...history.state,atlasPreview:true},'',location.href)
  prior=selected; selected=i; changed=performance.now();anchor=scrollY
  scene.classList.toggle('selected',i>=0)
  info.textContent=notes[i]
@@ -27,7 +28,12 @@ function select(i){
  cards.forEach((a,k)=>a.setAttribute('aria-label',(k===i?'Enter ':'Preview ')+names[k]))
  queue()
 }
-function clear(){
+function cancelExit(){
+ clearTimeout(host.exitTimer);host.departure=0;scene.style.pointerEvents='';field.style.opacity='';scene.style.opacity='';queue()
+}
+addEventListener('popstate',()=>{cancelExit();clear(false)})
+function clear(pop=true){if(host.departure)return
+ if(pop&&selected>=0&&history.state?.atlasPreview)history.back()
  prior=selected;selected=-1;changed=performance.now()
  scene.classList.remove('selected');info.textContent='Choose a perspective to preview it.'
  $('#open').removeAttribute('href');$('#open').textContent=''
@@ -47,7 +53,7 @@ cards.map((c,i)=>{
  return b
 })
 const reset=document.createElement('button')
-reset.className='reset';reset.textContent='Return to portrait';reset.onclick=()=>{clear();requestAnimationFrame(()=>$('.cycle')?.focus({preventScroll:true}))}
+reset.className='reset';reset.textContent='Back to identity';reset.onclick=()=>{clear();requestAnimationFrame(()=>$('.cycle')?.focus({preventScroll:true}))}
 $('.readout').append(reset)
 clear()
 const slot=$('.portrait')
@@ -67,16 +73,17 @@ function enter(e,i){
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||motion.matches)return
  e.preventDefault()
  if(scene.classList.contains('leaving'))return
- const card=cards[i],b=card.getBoundingClientRect()
- scene.classList.add('leaving');card.classList.add('chosen')
- $('#open').textContent=names[i]
- const to='translate(-50%,-50%) scale(1.35)'
- card.animate([{transform:getComputedStyle(card).transform},{transform:to}],{duration:490,easing:'cubic-bezier(.2,.65,.24,1)',fill:'forwards'})
- setTimeout(()=>{try{sessionStorage.setItem('atlas-door',JSON.stringify([i,Date.now()]))}catch{}location.assign(card.href)},500)
+ const url=cards[i].href
+ if(host.departure)return; if(!render||paused){location.assign(url);return}
+ host.departure=performance.now()
+ scene.style.pointerEvents='none'
+ queue()
+ host.exitTimer=setTimeout(()=>location.assign(url),1150)
 }
 $('#open').onclick=e=>{if(selected>=0)enter(e,selected)}
 slot.removeAttribute('aria-hidden')
-addEventListener('pageshow',()=>{scene.classList.remove('leaving');cards.forEach(c=>{c.classList.remove('chosen');c.getAnimations().forEach(a=>a.cancel())});measure()})
+slot.addEventListener('click',e=>{if(selected>=0){e.stopImmediatePropagation();enter(e,selected)}},true)
+addEventListener('pageshow',()=>{host.departure=0;scene.style.pointerEvents='';scene.style.opacity='';field.style.opacity='';scene.classList.remove('leaving');cards.forEach(c=>{c.classList.remove('chosen');c.getAnimations().forEach(a=>a.cancel())});measure()})
 
 const spec={
  "name": "perspectives-environment",
@@ -665,16 +672,18 @@ const spec={
  }
 };
 let render,init=false,paused=false
+scene.classList.add('still')
 const field=$('.space'),pause=$('.freeze')
-function fail(e){console.warn(e);render=null;field.hidden=true;field.parentNode.classList.remove('ready');pause.hidden=true;scene.classList.add('still');queue()}
+function fail(e){console.warn(e);render=null;field.hidden=true;field.parentNode.classList.remove('ready');pause.hidden=true;scene.classList.add('still');slot.replaceChildren();queue()}
 field.addEventListener('webglcontextlost',()=>fail('context lost'))
 function queue(){if(!raf)raf=requestAnimationFrame(t=>{raf=0;draw(t)})}
+host.redraw=queue
 pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Resume':'Pause';queue()}
 document.addEventListener('visibilitychange',queue)
 function cosmos(p,t){
 if(!p.visible||host.getBoundingClientRect().top>=innerHeight||host.getBoundingClientRect().bottom<=0)return
 if(!init){
-init=true;if(!field.getContext("webgl2")){fail("using still");return}import('/space/scene.js').then(a=>{render=a.mount(field,spec,host);pause.hidden=false;queue()}).catch(fail)
+init=true;if(!field.getContext("webgl2")){fail("using still");return}import('/space/scene.js').then(a=>{render=a.mount(field,spec,host);scene.classList.remove('still');pause.hidden=false;queue()}).catch(fail)
 }
 if(render)try{p.seconds=render(p,t,paused);if(!paused)queue()}catch(e){fail(e)}
 }
@@ -694,10 +703,10 @@ function draw(stamp=performance.now()){
  const pin=$('.pin')
  pin.style.setProperty('--beam',50+30*drift+'%')
  const pose={phase,index:n,pulse,drift,x,y,visible:!document.hidden&&!scene.hidden}
- if(selected>=0&&Math.abs(scrollY-anchor)>45)clear()
+
  const blend=Math.min(1,Math.max(0,(stamp-changed)/620))
  Object.assign(pose,{selected,prior,blend:paused?1:blend*blend*(3-2*blend)})
- cosmos(pose,stamp);latest=pose;send()
+ pose.fly=host.departure?Math.max(0,Math.min(1,(stamp-host.departure)/1140)):0;scene.style.opacity=1-Math.min(1,pose.fly*3);field.style.opacity=1-Math.max(0,(pose.fly-.68)*2.8);cosmos(pose,stamp);latest=pose;send()
  cards.forEach((c,i)=>{
  const s=Object.values(spec.layouts[w/h<.8?'phone':'wide'].objects)[i]
  const [u,v]=s.screen,a=s.turnDeg,f=Math.max(0,1-Math.abs(phase-i))
@@ -707,8 +716,8 @@ function draw(stamp=performance.now()){
  c.classList.toggle('front',selected===i)
  c.style.zIndex=selected===i?'9':'1'
  if(!render){
- c.style.setProperty('--left',selected===i?'50%':(50+32*Math.cos(i*1.257-1.9))+'%')
- c.style.setProperty('--top',selected===i?'42%':(42+25*Math.sin(i*1.257-1.9))+'%')
+ c.style.setProperty('--left',(50+32*Math.cos(i*1.257-1.9))+'%')
+ c.style.setProperty('--top',(42+25*Math.sin(i*1.257-1.9))+'%')
  }
  })
 
@@ -724,7 +733,7 @@ function measure(){
  radial=rad*2.95;size();draw()
 }
 function mode(list){
- if(list)clear()
+ if(list)clear(false)
  scene.hidden=list;dir.hidden=!list;toggle.textContent=list?'Spatial view':'List view'
  toggle.hidden=motion.matches;host.classList.toggle('active',!list);measure();send()
 }
@@ -733,7 +742,7 @@ function stepBy(d){select(selected<0?(d>0?0:last):(selected+d+cards.length)%card
 $('#back').onclick=()=>stepBy(-1);$('#next').onclick=()=>stepBy(1)
 r.addEventListener('keydown',e=>{
  if(scene.hidden)return
- if(e.key==='Escape'){clear();return}
+ if(e.key==='Escape'){cancelExit();clear();$('.cycle')?.focus({preventScroll:true});return}
  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
  e.preventDefault();stepBy(e.key==='ArrowLeft'?-1:1)
  $('#open').focus({preventScroll:true})
