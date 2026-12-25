@@ -104,6 +104,8 @@ function run(world, tooSlow) {
   let raf = 0;
   let shown = null;
   let laid = null; // the progress the words were last laid out for
+  let way = 1; // the last direction travelled
+  let face = 1; // the traveller, easing round to it
   let time = 0;
   let intro = 0;
   let last = 0;
@@ -151,18 +153,23 @@ function run(world, tooSlow) {
       // A long jump is a cut and the ink gathers again: the camera never whips across.
       shown = want;
       intro = Math.min(intro, 0.55);
+      way = face = 1;
     }
     const cap = 0.28 * Math.min(0.2, gap);
     shown += clamp((want - shown) * (1 - Math.exp(-dt * 7)), -cap, cap);
     if (Math.abs(want - shown) < 0.0004) shown = want;
+    // The traveller turns to face the way they are going.
+    if (Math.abs(shown - before) > 0.0002) way = Math.sign(shown - before);
+    const turning = face !== way;
+    face = Math.abs(way - face) < 0.02 ? way : face + (way - face) * Math.min(1, dt * 9);
     const coming = intro < 1;
     if (frozen !== null) return;
     intro = paused ? 1 : Math.min(1, intro + dt / 2.8);
     if (!paused) time += dt;
-    if (paused && !coming && before === shown && !dirty) return;
+    if (paused && !coming && !turning && before === shown && !dirty) return;
     dirty = false;
     frames++;
-    const paper = world.draw(shown, intro, time);
+    const paper = world.draw(shown, intro, time, face);
     if (shown !== laid) overlay((laid = shown), paper);
   }
 

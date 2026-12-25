@@ -264,7 +264,7 @@ void main() {
 /* The traveller: layers of one drawing, bent in the wind. q runs over a layer's box in the
    drawing's own pixels; pivot, turn and stretch swing a leg or the staff. */
 const FIGURE_VS = `attribute vec2 q; uniform mat4 mvp; uniform vec4 box, tile; uniform vec3 at; uniform vec2 pivot, shift;
-uniform float turn, stretch, lean, unit, time, wind, lay; varying vec2 uv;
+uniform float turn, stretch, lean, unit, time, wind, lay, face; varying vec2 uv;
 void main() {
   uv = tile.xy + q * tile.zw;
   vec2 p = box.xy + q * box.zw;
@@ -274,7 +274,7 @@ void main() {
   vec2 d = (p - pivot) * vec2(1.0, stretch);
   float s = sin(turn), k = cos(turn);
   p = pivot + vec2(k * d.x + s * d.y, -s * d.x + k * d.y) + shift;
-  vec2 o = vec2(p.x - 740.0, 1272.0 - p.y) * unit; // from between the feet
+  vec2 o = vec2((p.x - 740.0) * face, 1272.0 - p.y) * unit; // from between the feet; face -1 turns round
   s = sin(lean); k = cos(lean);
   vec3 q3 = at + vec3(k * o.x + s * o.y, -s * o.x + k * o.y, 0.0);
   float high = max(q3.y, 0.0);

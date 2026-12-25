@@ -44,6 +44,9 @@ node build.mjs && node stills.cjs && node build.mjs && node docs/storyboard.cjs
 
 ## One scroll, one place
 
+- Sideways works too: swipe left, or press Arrow Right, to go on. Swipe right, or Arrow Left, to go back.
+- The traveller turns to face the way they are going.
+- A trackpad's swipe-back no longer leaves the page in Scroll view. The Site link and the Back button still do.
 - One wheel push, swipe, arrow key or Page Down travels to the next place and stops there. Ordinary crossings take about 3 seconds and the Pacific about 6.
 - The same push the other way turns back. A second push the same way arrives sooner.
 - A small nudge does nothing. Home, End, chapter links two or more places away, and Text view work as before.
@@ -91,7 +94,7 @@ The framed landscape and poem were not supplied, so nothing is copied from them.
 
 - Back link: `https://pickelhaube.vercel.app/#explore`
 - Anchors: `#xiantao`, `#wuhan`, `#beijing`, `#crossing`, `#socal`, `#sf`, `#tucson`
-- Vertical input, one place per push in Scroll view. Text view scrolls freely. No shared scripts or stored data.
+- Vertical or sideways input, one place per push in Scroll view. Text view scrolls freely. No shared scripts or stored data.
 
 ## Checked
 
@@ -100,7 +103,7 @@ Run in headless Chromium in a cloud container, with software graphics.
 | Check | Result |
 | --- | --- |
 | Mouse wheel, End, Home, Page Down, touch swipe | Travels |
-| One push by wheel, swipe or key | Goes one place and stops, turns back on the opposite push |
+| One push by wheel, swipe or key, vertical or sideways | Goes one place and stops, turns back on the opposite push |
 | All six chapter links, previous and next, skip link | Work, one card up at a time |
 | `#wuhan` and `#sf` links | Arrive |
 | Long jump | Cuts, without sweeping across |

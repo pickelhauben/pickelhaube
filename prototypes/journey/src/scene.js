@@ -126,7 +126,7 @@ function createScene(canvas, image, traveller) {
   };
   // On the road: the two legs take turns, and the pose at beat 0 is the drawing itself.
   const walker = (time, camX) => {
-    const beat = time * 3.6 + camX * 1.5;
+    const beat = time * 3.6 + camX * 1.5 * (facing < 0 ? -1 : 1);
     const leg = (side) => {
       const angle = -0.19 + side * 0.37 * Math.cos(beat); // from upright
       return { turn: angle - 0.18, shift: [0, -42 * Math.max(0, -side * Math.sin(beat))] }; // the drawn leg is at 0.18
@@ -228,7 +228,9 @@ function createScene(canvas, image, traveller) {
     };
   }
 
-  function draw(progress, intro, time) {
+  let facing = 1; // the way the traveller looks: 1 onwards, -1 back
+  function draw(progress, intro, time, face = 1) {
+    facing = face;
     resize();
     const now = moment(progress);
     const { seg, t, flight } = now;
@@ -306,6 +308,7 @@ function createScene(canvas, image, traveller) {
       gl.uniformMatrix4fv(u.mvp, false, mvp);
       gl.uniform1i(u.mark, 0);
       gl.uniform1f(u.time, time);
+      gl.uniform1f(u.face, facing);
       gl.bindTexture(gl.TEXTURE_2D, figureTexture);
       // [how visible, pose, 1 = its reflection, 2 = its shadow]: the doubles first
       const boating = boat > 0.005 && boatman(time);

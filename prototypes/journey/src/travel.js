@@ -1,5 +1,6 @@
 /*
-  One clear scroll carries you to the next place, in its own time.
+  One clear scroll or swipe, up and down or sideways, carries you to the next
+  place in its own time. Leftwards is onwards, as if pulling the scroll along.
   The scrollbar follows along, so the rest of the page still knows where you are.
 */
 const SECONDS = [2.8, 2.8, 6, 2.8, 2.8]; // one per crossing; the third is the Pacific
@@ -85,50 +86,62 @@ function createTravel(live) {
     rest();
   }, { passive: true });
 
-  // A card with more to read keeps its own scrolling.
-  const inside = (target, way) => {
+  // A card with more to read, or a row of chapters too long to see, keeps its own scrolling.
+  const inside = (target, way, across) => {
+    if (across) {
+      const row = target.closest?.('.chapters ol');
+      return !!row && row.scrollWidth > row.clientWidth;
+    }
     const card = target.closest?.('.card');
     return !!card && (way > 0 ? card.scrollTop + card.clientHeight < card.scrollHeight - 1 : card.scrollTop > 0);
   };
 
   // Wheel and trackpad: one push is one trip, however long the swipe coasts.
-  let pushed = 0;
+  let pushed = [0, 0]; // down, across
   let heard = 0;
   let used = false;
   addEventListener('wheel', (e) => {
-    if (!live() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const d = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1);
-    if (!d) return;
-    if (e.timeStamp - heard > 220 || (Math.abs(d) > 4 && d * pushed < 0)) {
-      pushed = 0;
+    if (!live() || e.ctrlKey) return;
+    const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+    const by = [e.deltaY * unit, e.deltaX * unit];
+    if (!by[0] && !by[1]) return;
+    const main = Math.abs(pushed[1]) > Math.abs(pushed[0]) ? 1 : 0; // the way this gesture is going
+    if (e.timeStamp - heard > 220 || (Math.abs(by[main]) > 4 && by[main] * pushed[main] < 0)) {
+      pushed = [0, 0];
       used = false;
     }
     heard = e.timeStamp;
-    if (inside(e.target, Math.sign(d))) return void (used = true);
+    const across = Math.abs(by[1]) > Math.abs(by[0]);
+    if (inside(e.target, Math.sign(by[across ? 1 : 0]), across)) return void (used = true);
+    // Sideways too: otherwise a trackpad swipe would leave the page.
     e.preventDefault();
-    pushed += d;
-    if (used || Math.abs(pushed) < 40) return;
+    pushed = [pushed[0] + by[0], pushed[1] + by[1]];
+    const d = pushed[Math.abs(pushed[1]) > Math.abs(pushed[0]) ? 1 : 0];
+    if (used || Math.abs(d) < 40) return;
     used = true;
-    step(Math.sign(pushed));
+    step(Math.sign(d));
   }, { passive: false });
 
-  // Touch: one swipe up or down. Two fingers, or a zoomed page, move as usual.
+  // Touch: one swipe, up or down or sideways. Two fingers, or a zoomed page, move as usual.
   let touch = null;
   addEventListener('touchstart', (e) => {
-    touch = e.touches.length === 1 ? { y: e.touches[0].clientY, card: false, used: false } : null;
+    touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, own: false, used: false } : null;
   }, { passive: true });
   addEventListener('touchmove', (e) => {
     if (!touch || !live() || e.touches.length > 1 || (window.visualViewport?.scale ?? 1) > 1.01) return;
+    const dx = touch.x - e.touches[0].clientX;
     const dy = touch.y - e.touches[0].clientY;
-    if (touch.card || (dy && inside(e.target, Math.sign(dy)))) return void (touch.card = true);
+    const across = Math.abs(dx) > Math.abs(dy);
+    const d = across ? dx : dy;
+    if (touch.own || (d && inside(e.target, Math.sign(d), across))) return void (touch.own = true);
     if (e.cancelable) e.preventDefault();
-    if (touch.used || Math.abs(dy) < 30) return;
+    if (touch.used || Math.abs(d) < 30) return;
     touch.used = true;
-    step(Math.sign(dy));
+    step(Math.sign(d));
   }, { passive: false });
 
   // Home and End still jump, as anywhere.
-  const KEYS = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
+  const KEYS = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 };
   addEventListener('keydown', (e) => {
     let way = KEYS[e.key];
     if (!way || !live() || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -136,7 +149,7 @@ function createTravel(live) {
       if (e.target.closest?.('button, a, summary')) return; // space presses these
       if (e.shiftKey) way = -1;
     }
-    if (inside(e.target, way)) return;
+    if (inside(e.target, way, e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
     e.preventDefault();
     if (!e.repeat) step(way);
   });
