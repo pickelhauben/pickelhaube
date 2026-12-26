@@ -696,9 +696,10 @@ const spec={
  }
 };
 let render,init=false,paused=false
-scene.classList.add('still')
-const field=$('.space'),pause=$('.freeze')
-function fail(e){console.warn(e);render=null;field.hidden=true;field.parentNode.classList.remove('ready');pause.hidden=true;scene.classList.add('still');slot.replaceChildren();still();queue()}
+const field=$('.space'),pause=$('.freeze'),pin=$('.pin')
+// Until the first real frame is painted the page shows its loading state; the static fallback only appears if the scene cannot run.
+pin.classList.add('loading');document.documentElement.removeAttribute('style')
+function fail(e){console.warn(e);render=null;field.hidden=true;pin.classList.remove('ready','loading');pin.classList.add('fallback');pause.hidden=true;scene.classList.add('still');slot.replaceChildren();still();queue()}
 field.addEventListener('webglcontextlost',()=>fail('context lost'))
 function queue(){if(!raf)raf=requestAnimationFrame(t=>{raf=0;draw(t)})}
 host.redraw=queue
@@ -709,9 +710,9 @@ function cosmos(p,t){
 if(!p.visible)return
 const seen=host.getBoundingClientRect();if(seen.top>=innerHeight||seen.bottom<=0)return
 if(!init){
-init=true;if(!field.getContext("webgl2")){fail("using still");return}import('/space/scene.js').then(a=>{render=a.mount(field,spec,host);scene.classList.remove('still');pause.hidden=false;queue()}).catch(fail)
+init=true;if(!field.getContext("webgl2")){fail("using still");return}import('/space/scene.js').then(a=>{render=a.mount(field,spec,host);pause.hidden=false;queue()}).catch(fail)
 }
-if(render)try{p.seconds=render(p,t,paused);if(!paused)queue()}catch(e){fail(e)}
+if(render)try{p.seconds=render(p,t,paused);pin.classList.remove('loading');if(!paused)queue()}catch(e){fail(e)}
 }
 function draw(stamp=performance.now()){
 
@@ -742,7 +743,7 @@ function still(){
 function measure(){
  start=host.getBoundingClientRect().top+scrollY
  step=(host.offsetHeight-$('.pin').offsetHeight)/last||1
- if(scene.hidden)return;if(!render)still();size();draw()
+ if(scene.hidden)return;if(scene.classList.contains('still'))still();size();draw()
 }
 function mode(list){
  if(list)clear(false)
