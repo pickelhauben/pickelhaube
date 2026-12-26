@@ -477,7 +477,8 @@ button:disabled{opacity:.32;cursor:default}
 .quiet{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden;margin:0}
 .pin{font-family:var(--font-sans);color:#f3ead2}
 .pin :focus-visible{outline:2px solid #f3ead2;outline-offset:2px}
-#scene .identity{transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));width:clamp(112px,13vw,174px)}
+#scene .identity{transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));width:clamp(128px,13vw,174px)}
+.brand{display:block;margin-top:7px;font:600 clamp(11px,.92vw,13px)/1 var(--font-serif);letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:#d9c797;text-shadow:0 1px 6px #020c09}
 .corner{position:absolute;z-index:20;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));text-align:right}
 .menu{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:inline-grid;place-content:center;gap:7px}
 .menu i{display:block;width:22px;height:1.5px;background:currentColor;box-shadow:0 0 6px #02100d;transition:transform .25s}
@@ -494,18 +495,23 @@ button:disabled{opacity:.32;cursor:default}
 .freeze{position:static}
 #scene .gallery{z-index:auto;perspective:none;transform-style:flat}
 #scene .gallery a.print,#scene .gallery a.print:focus-visible{outline:none}
-#scene .gallery a.print:after{content:attr(data-name);transform:translateX(calc(-50% + var(--in,0px)));max-width:none!important;top:100%;margin-top:2px;padding:2px 8px;border-radius:99px;background:none;color:#f3ead2;font:500 14px/1.35 var(--font-sans);text-decoration:none;text-shadow:0 0 4px #020c09,0 1px 8px #020c09,0 0 14px #020c09;transition:opacity .4s}
-#scene .gallery a.moon:after{font-size:12px;color:#dcdcc8}
-.ready #scene .gallery a.far:after{opacity:.62}
-.ready #scene.selected .gallery a.print:not(.front):after{opacity:.5}
-.ready #scene .gallery a:is(.covered,.clash):after{opacity:0!important}
-@media(max-width:340px){#scene .gallery a.moon.far:not(:focus-visible):after{opacity:0}}
+#scene .gallery a.print:after{content:none}
+/* The names: the site's own serif, placed by space/labels.js. */
+.tag{position:absolute;left:50%;top:50%;transform:translate(-50%,calc(var(--size)*.5 + 4px));padding:0 6px 1px;border-radius:99px;white-space:nowrap;color:#f6eed9;font:600 19px/1.2 var(--font-serif);letter-spacing:.015em;text-shadow:0 0 3px #020c09,0 1px 7px #020c09,0 0 14px #020c09;transition:opacity .36s,color .3s}
+.moon .tag{font-size:16.5px;color:#e2dcc4}
+.still .moon .tag{transform:translate(-50%,24px)}
+.far .tag{opacity:.8}
+#scene.selected .print:not(.front) .tag{opacity:.62}
 /* chosen: its name brightens. Keyboard: its name turns solid. Never a box round the sculpture. */
-#scene .gallery a.print.front:after{color:#fffaf0;text-decoration:none;opacity:1!important}
-#scene .gallery a.print:focus-visible:after{background:#f3ead2;color:#071713;text-shadow:none;opacity:1!important}
+#scene .front .tag{color:#ffe7b0;opacity:1}
+#scene .print:not(:focus-visible) .tag.gone{opacity:0!important;pointer-events:none}
+#scene .gallery a.print:focus-visible .tag{background:#f3ead2;color:#071713;text-shadow:none;opacity:1;transition:none}
+@media(max-width:760px){.tag{font-size:17px}.moon .tag{font-size:15px}}
 #scene .portrait .cycle:focus-visible{outline:none}
-#scene .portrait .cycle:focus-visible:after{content:attr(aria-label);position:absolute;left:50%;bottom:0;transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:#f3ead2;color:#071713;font:500 14px/1.35 var(--font-sans);white-space:nowrap}
-#scene .portrait{top:43%}
+#scene .portrait .cycle:focus-visible:after{content:attr(aria-label);position:absolute;left:50%;top:100%;margin-top:clamp(20px,6svh,64px);transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:#f3ead2;color:#071713;font:600 18px/1.3 var(--font-serif);white-space:nowrap}
+#scene .portrait{top:43%;--grow:1.2;width:calc(var(--grow)*min(32vw,26svh));height:calc(var(--grow)*min(40vw,33svh))}
+@media(max-width:759px),(max-aspect-ratio:4/5){#scene .portrait{--grow:1}}
+@media(max-width:759px) and (max-aspect-ratio:4/5){#scene .portrait{--grow:1.15;top:40.5%}}
 #scene .readout{inset:auto 0 max(10px,env(safe-area-inset-bottom));width:min(440px,calc(100% - 24px));height:auto;min-height:0;margin:auto;padding:26px 52px 8px;box-sizing:border-box;display:none;background:radial-gradient(ellipse 58% 62% at 50% 56%,#020f0bd9,#020f0b8c 52%,transparent 74%);pointer-events:none;z-index:30}
 #scene.selected .readout{display:block}
 #scene .readout .name{display:block;font:500 clamp(24px,2.3vw,32px)/1.1 var(--font-serif);color:#fffaf0}
@@ -531,7 +537,7 @@ button:disabled{opacity:.32;cursor:default}
 <div class=tools><a href="/about">About</a><button class=listing aria-controls="scene directory">List view</button><button class=freeze hidden>Pause</button><button class=helper aria-expanded=false aria-controls=help>Help</button></div>
 <p id=help hidden>Tap a sculpture to preview it, then tap it again or press Enter to go in. Move across the dust to part it. Tap the centre to change its form. Arrow keys step through the perspectives and Escape goes back.</p>
 <div class=tools><a href="/work">Projects</a><a href="/writing">Writing</a><a href="/contact">Contact</a></div></div></div>
-<div id=scene hidden><div class=identity><img src="/signature-gold.webp" alt="Lawrence Zhang"><h3>Choose a perspective</h3></div>
+<div id=scene hidden><div class=identity><img src="/signature-gold.webp" alt="Lawrence Zhang"><span class=brand>Pickelhaube</span><h3>Choose a perspective</h3></div>
 <div class=portrait aria-hidden=true></div><nav class=gallery aria-label="Visual perspectives">
 <a class="print" id="print0" href="/economist"><div class=frame>
 <svg class="core" viewBox="135 5 295 682" aria-label="Conceptual societal structure model, six linked layers. The bakery example is fictional." role="img"><defs><clipPath id="middle"><rect x="140" y="9" width="284" height="674"/></clipPath><filter id="paperless" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -11 -11 -11 0 32.92"/></filter><clipPath id="plates"><path d="M141 75 L282 12 L423 75 v5 L282 137 L141 80 Z M141 185 L282 127 L423 185 v5 L282 247 L141 190 Z M141 294 L282 236 L423 294 v5 L282 356 L141 299 Z M141 404 L282 346 L423 404 v5 L282 466 L141 409 Z M141 514 L282 456 L423 514 v5 L282 576 L141 519 Z M141 624 L282 566 L423 624 v5 L282 686 L141 629 Z"/></clipPath></defs><image href="/research/society-wide-1000.webp" width="560" height="747" clip-path="url(#plates)"/><image href="/research/society-wide-1000.webp" width="560" height="747" clip-path="url(#middle)" filter="url(#paperless)"/></svg></div><span>01 <em>↗</em></span><div class=caption>Social Science</div><small>Institutions and choices</small></a>

@@ -59,7 +59,7 @@ function choose(e,i){
  e.preventDefault();select(i)
 }
 cards.forEach((c,i)=>{
- c.dataset.name=names[i];c.onclick=e=>choose(e,i)
+ c.dataset.name=names[i];const tag=document.createElement('b');tag.className='tag';tag.setAttribute('aria-hidden',true);tag.textContent=names[i];c.append(tag);c.onclick=e=>choose(e,i)
  c.onkeydown=e=>{if(e.key===' '){e.preventDefault();c.click()}}
 })
 // The menu: every perspective, also one that is passing behind the Atlas, and the page's few tools.
@@ -735,8 +735,9 @@ function draw(stamp=performance.now()){
 // Without the moving scene: five places round the portrait, and Art's two beside it.
 function still(){
  cards.forEach((c,i)=>{const k=i>last?ART:i,a=k*1.257-1.9,j=i>last?(i-last)*2-3:0,narrow=innerWidth<760
- c.style.transform='';c.style.zIndex=i>last?2:1
- c.style.setProperty('--left',50+32*Math.cos(a)+j*(narrow?11:5)+(i>last&&narrow?-3:0)+'%');c.style.setProperty('--top',44+27*Math.sin(a)+(i>last?(narrow?11:15):0)+'%')})
+ c.style.transform='';c.style.zIndex=i>last?2:1;const tag=c.querySelector('.tag');tag.style.transform='';tag.classList.remove('gone')
+ const beside=i>last&&narrow // on a phone they stand under Art, clear of the portrait
+ c.style.setProperty('--left',(beside?84:50+32*Math.cos(a)+j*5)+'%');c.style.setProperty('--top',(beside?40+(i-last-1)*9:44+27*Math.sin(a)+(i>last?15:0))+'%')})
 }
 function measure(){
  start=host.getBoundingClientRect().top+scrollY
