@@ -20,8 +20,8 @@ export function prepare(T,scene,host,renderer,assets){
  document.fonts?.ready.then(()=>{sized='';host.redraw?.()})
  const slots=Object.keys(defs).map((id,i)=>{const root=new T.Group();scene.add(root);return {root,id,link:links[i],place:{}}})
  const moons=COMPANIONS.map((id,j)=>({root:new T.Group(),id,link:links[slots.length+j],place:{},item:null,span:1}))
- // The bodies of a group travel inside its own small copy; their entries here are for the center.
- const bodies=Object.entries(GROUPS).flatMap(([of,set])=>set.bodies.map((b,k)=>({id:b.id,of,k}))).map((b,j)=>({...b,link:links[slots.length+moons.length+j],parent:slots.find(s=>s.id===b.of)}))
+ // The bodies of a group travel inside its own small copy, each with its own link over it.
+ const bodies=Object.entries(GROUPS).flatMap(([of,set])=>set.bodies.map((b,k)=>({id:b.id,of,k}))).map((b,j)=>({...b,place:{},link:links[slots.length+moons.length+j],parent:slots.find(s=>s.id===b.of)}))
  const bounce=new T.DirectionalLight(0x649980,.68);bounce.position.set(-2,-5,2);scene.add(bounce)
  // The Atlas glows on whatever passes it.
  const glow=new T.PointLight(0xffd6a0,9,7,1.6);scene.add(glow)
@@ -40,21 +40,23 @@ export function prepare(T,scene,host,renderer,assets){
  const span=a.span||Math.max(dims.x,dims.y,dims.z)
  if(!Number.isFinite(span)||!span)throw Error('Missing object bounds')
  s.item?.destroy?.();s.root.clear();s.item=a
+ // A group is chosen by its name; its sculptures by themselves.
+ s.link.classList.toggle('many',!!a.bodies);for(const b of bodies)if(b.parent===s)b.link.hidden=!a.bodies
  const pivot=new T.Group();pivot.add(a.object);if(a.centre){const b=new T.Box3().setFromObject(a.centre);a.centre.position.sub(b.getCenter(new T.Vector3()));a.centreSpan=Math.max(...b.getSize(new T.Vector3()).toArray())}if(!a.span)pivot.position.sub(box.getCenter(new T.Vector3()));s.root.add(pivot);s.span=span
  if(satellites)for(const m of moons){scene.add(m.root);const o=m.root.children[0];if(o){m.item={object:o};m.span=Math.max(...new T.Box3().setFromObject(o).getSize(new T.Vector3()).toArray())}}
  a.object.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})
  }
  host.attachPerspective=replace
- const fwd=new T.Vector3(),pt=new T.Vector3()
+ const fwd=new T.Vector3(),pt=new T.Vector3(),spot=new T.Vector3(),ray=new T.Raycaster()
  // Puts the link over its sculpture: moved by transform, resized only when it really changed, stacked by depth.
- function pin(s,size,camera,w,h,k){
- pt.copy(s.root.position);const away=pt.clone().sub(camera.position).dot(fwd);pt.project(camera)
- const x=(1+pt.x)/2*w,y=(1-pt.y)/2*h,px=size*h/(2*k*away),box=Math.round(Math.max(48,px)/3)*3,front=s.root.position.z>0,l=s.link,q=s.place
+ function pin(s,size,camera,w,h,k,at=s.root.position){
+ pt.copy(at);const away=pt.clone().sub(camera.position).dot(fwd);pt.project(camera)
+ const x=(1+pt.x)/2*w,y=(1-pt.y)/2*h,px=size*h/(2*k*away),box=Math.round(Math.max(48,px)/3)*3,front=at.z>0,l=s.link,q=s.place
  l.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`
  if(q.box!==box){q.box=box;l.style.width=l.style.height=box+'px'}
  if(q.front!==front){q.front=front;l.classList.toggle('far',!front)}
- const z=front?6+Math.round((s.root.position.z)*2)+(s.moon?1:0):1+(s.moon?1:0);if(q.z!==z){q.z=z;l.style.zIndex=z}
- s.at={x,y,px,box,z:s.root.position.z}
+ const z=front?6+Math.round(at.z*2)+(s.moon?1:0):1+(s.moon?1:0);if(q.z!==z){q.z=z;l.style.zIndex=z}
+ s.at={x,y,px,box,z:at.z}
  }
  // A solid form hides what travels behind it. A body has gaps, so there a sculpture passing behind fades out instead.
  function veil(s,hide,now){
@@ -63,6 +65,7 @@ export function prepare(T,scene,host,renderer,assets){
  s.root.visible=s.shown>0
  s.root.traverse(o=>{if(!o.isMesh)return;const m=o.material,soft=s.shown<1;if(m.transparent!==soft){m.transparent=soft;m.needsUpdate=true}m.opacity=s.shown})
  }
+ const solid=s=>s.of?s.parent.item.bodies?.[s.k].outer:s.item?.bodies?null:s.root
  return {slots:[...slots,...moons,...bodies],fit(v,env,lite){
  view=v;phone=lite
  if(!geom){geom=env.group.getObjectByName('occluder').geometry.clone();geom.center();geom.computeVertexNormals()
@@ -86,6 +89,7 @@ export function prepare(T,scene,host,renderer,assets){
  const size=level*d.size;root.scale.setScalar(size/span)
  item.frame?.({...p,seconds:time})
  pin(s,size,camera,w,h,k)
+ if(item.bodies)for(const b of bodies)if(b.parent===s){const {outer,size:own}=item.bodies[b.k];pin(b,own*outer.scale.x*root.scale.x,camera,w,h,k,outer.getWorldPosition(spot))}
  if(id==='art')moons.forEach((m,j)=>{
  // Their own small orbit round Art, leaning toward the viewer so both stay clear of it.
  const angle=time*.21+j*Math.PI+.4,r=path.r
@@ -98,9 +102,18 @@ export function prepare(T,scene,host,renderer,assets){
  })
  const all=[...slots,...moons],c=host.centre,open=c?.on&&bodies.some(b=>b.id===c.id)
  for(const s of all)veil(s,open&&s.at.z<0&&Math.hypot((s.at.x-c.x)/(.60*c.unit),(s.at.y-c.y)/(.52*c.unit))<1,p.paused)
+ // What has faded out behind an open body can't be pressed either.
+ for(const s of [...all,...bodies]){const off=(s.parent??s).shown===0;if(s.off!==off){s.off=off;s.link.style.pointerEvents=off?'none':''}}
  const room=w+'x'+h
- if(sized!==room){sized=room;names.measure(all)}
- names.draw(all,host.centre,p,w,h,performance.now())
+ if(sized!==room){sized=room;names.measure([...all,...bodies])}
+ // A body carries no name of its own, except while the keyboard is on it.
+ const on=bodies.find(b=>b.link.matches(':focus-visible'));for(const b of bodies)if(b!==on)b.name.shown=b.name.since=0
+ names.draw(on?[...all,on]:all,host.centre,p,w,h,performance.now())
+ // What is drawn at a place on the page, nearest to the viewer first.
+ host.drawnAt=(x,y)=>{
+ const b=renderer.domElement.getBoundingClientRect();ray.setFromCamera({x:2*(x-b.left)/b.width-1,y:1-2*(y-b.top)/b.height},camera)
+ return [...all,...bodies].filter(s=>solid(s)&&(s.parent??s).shown!==0).map(s=>[s.id,ray.intersectObject(solid(s),true)[0]?.distance]).filter(v=>v[1]).sort((a,b)=>a[1]-b[1]).map(v=>v[0])
+ }
  host.names=()=>({zone:names.zone,list:all.map(s=>({id:s.id,shown:s.name.shown,...s.name.at}))})
  host.positions=()=>all.map(s=>[s.id,...s.root.position.toArray().map(x=>+x.toFixed(3)),s.at])
  }}
