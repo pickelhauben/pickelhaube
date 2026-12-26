@@ -1,8 +1,9 @@
 import {labels} from './labels.js'
 import {GROUPS} from './bodies.js'
-// The five sculptures and Art's two small companions. They travel in the plane of the great ring, lifted a little
+// The five sculptures and the small companions: Art's two, and Person's one. They travel in the plane of the great ring, lifted a little
 // above it and round the centre, so they really pass in front of the Atlas and behind it.
-const COMPANIONS=['photography','poetry']
+// size: as for the sculptures. turns: it goes all the way round, so each of its sides is seen.
+const COMPANIONS=[{id:'photography',home:'art',size:.066},{id:'poetry',home:'art',size:.074},{id:'names',home:'journey',size:.096,turns:.16}]
 export function prepare(T,scene,host,renderer,assets){
  // size: width in the picture when level with the centre. lag: how far each strays from its even place on the orbit.
  // seat: its place in the order round the orbit.
@@ -19,7 +20,7 @@ export function prepare(T,scene,host,renderer,assets){
  // The names are measured again once their lettering has arrived.
  document.fonts?.ready.then(()=>{sized='';host.redraw?.()})
  const slots=Object.keys(defs).map((id,i)=>{const root=new T.Group();scene.add(root);return {root,id,link:links[i],place:{}}})
- const moons=COMPANIONS.map((id,j)=>({root:new T.Group(),id,link:links[slots.length+j],place:{},item:null,span:1}))
+ const moons=COMPANIONS.map((c,j)=>({...c,small:c.size,k:COMPANIONS.slice(0,j).filter(o=>o.home===c.home).length,root:new T.Group(),link:links[slots.length+j],place:{},item:null,span:1}))
  // The bodies of a group travel inside its own small copy, each with its own link over it.
  const bodies=Object.entries(GROUPS).flatMap(([of,set])=>set.bodies.map((b,k)=>({id:b.id,of,k}))).map((b,j)=>({...b,place:{},link:links[slots.length+moons.length+j],parent:slots.find(s=>s.id===b.of)}))
  const bounce=new T.DirectionalLight(0x649980,.68);bounce.position.set(-2,-5,2);scene.add(bounce)
@@ -29,7 +30,7 @@ export function prepare(T,scene,host,renderer,assets){
  const s=slots.find(v=>v.id===id)
  if(!s)throw Error('Unknown slot')
  const {color,rough:roughness,metal:metalness,shape}=defs[id]
- const satellites=id==='art'?Object.fromEntries(moons.map(m=>[m.id,m.root])):null
+ const own=moons.filter(m=>m.home===id),satellites=Object.fromEntries(own.map(m=>[m.id,m.root]))
  let a=factory?.({THREE:T,id,renderer,satellites})
  if(!a){
  const mat=new T.MeshStandardMaterial({color,roughness,metalness})
@@ -43,7 +44,7 @@ export function prepare(T,scene,host,renderer,assets){
  // A group is chosen by its name; its sculptures by themselves.
  s.link.classList.toggle('many',!!a.bodies);for(const b of bodies)if(b.parent===s)b.link.hidden=!a.bodies
  const pivot=new T.Group();pivot.add(a.object);if(a.centre){const b=new T.Box3().setFromObject(a.centre);a.centre.position.sub(b.getCenter(new T.Vector3()));a.centreSpan=Math.max(...b.getSize(new T.Vector3()).toArray())}if(!a.span)pivot.position.sub(box.getCenter(new T.Vector3()));s.root.add(pivot);s.span=span
- if(satellites)for(const m of moons){scene.add(m.root);const o=m.root.children[0];if(o){m.item={object:o};m.span=Math.max(...new T.Box3().setFromObject(o).getSize(new T.Vector3()).toArray())}}
+ for(const m of own){scene.add(m.root);const o=m.root.children[0];if(o){m.item={object:o};m.span=Math.max(...new T.Box3().setFromObject(o).getSize(new T.Vector3()).toArray())}}
  a.object.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})
  }
  host.attachPerspective=replace
@@ -90,15 +91,15 @@ export function prepare(T,scene,host,renderer,assets){
  item.frame?.({...p,seconds:time})
  pin(s,size,camera,w,h,k)
  if(item.bodies)for(const b of bodies)if(b.parent===s){const {outer,size:own}=item.bodies[b.k];pin(b,own*outer.scale.x*root.scale.x,camera,w,h,k,outer.getWorldPosition(spot))}
- if(id==='art')moons.forEach((m,j)=>{
- // Their own small orbit round Art, leaning toward the viewer so both stay clear of it.
+ for(const m of moons)if(m.home===id){const j=m.k
+ // Their own small orbit round their sculpture, leaning toward the viewer so both stay clear of it.
  const angle=time*.21+j*Math.PI+.4,r=path.r
  const mz=z+r*.55*Math.sin(angle+.9),side=.9*k*camera.aspect*(camera.position.z-mz)-.1
  m.root.position.set(Math.max(-side,Math.min(side,x+r*path.wide*Math.cos(angle))),root.position.y+r*Math.sin(angle)-.05*r*Math.cos(angle),mz)
- m.root.rotation.set(.12*Math.sin(u),.5*Math.sin(u*1.4+j*2),.1*Math.cos(u+j))
- const small=level*(j?.074:.066);m.root.scale.setScalar(small/m.span)
+ m.root.rotation.set(.12*Math.sin(u),m.turns?time*m.turns:.5*Math.sin(u*1.4+j*2),.1*Math.cos(u+j))
+ const small=level*m.small;m.root.scale.setScalar(small/m.span)
  m.moon=true;pin(m,small,camera,w,h,k)
- })
+ }
  })
  const all=[...slots,...moons],c=host.centre,open=c?.on&&bodies.some(b=>b.id===c.id)
  for(const s of all)veil(s,open&&s.at.z<0&&Math.hypot((s.at.x-c.x)/(.60*c.unit),(s.at.y-c.y)/(.52*c.unit))<1,p.paused)

@@ -4,6 +4,8 @@ import {prepare} from './forms.js'
 import {rankRim} from './edges.js'
 import {wake} from './wake.js'
 import {group} from './bodies.js'
+// Three names is shown on an edge, so that two of its three sides can be read.
+const NAMES=.62
 const names=['portrait','heritage-seal','unity-star','unity-star-brand','crest-2','crest-1','crest-3']
 // Forms are prepared beside the page, so choosing one never holds up a frame. Without workers it happens here.
 const jobs=new Map();let desk,serial=0
@@ -104,7 +106,7 @@ export async function dust(host){
  if(of)return keep(id,{...body(group(of).bodies[k],parent.item.bodies[k]),n})
  const obj=item.centre||item.object;obj.updateWorldMatrix(true,true);root.updateWorldMatrix(true,false)
  const inv=(item.centre?new T.Matrix4():root.matrixWorld.clone()).invert()
- return keep(id,{...grains(obj,inv),n,span:item.centreSpan||span,carved:id==='poetry',lean:.08,turn:-.18,kind:id==='art'?161:98,favour:id==='practice'?[-.33,3.2]:null})
+ return keep(id,{...grains(obj,inv),n,span:item.centreSpan||span,carved:id==='poetry'||id==='names',lean:id==='names'?.16:.08,turn:id==='names'?NAMES:-.18,kind:id==='art'?161:98,favour:id==='practice'?[-.33,3.2]:null})
  }
  // Once the scene stands still for a moment, get the other forms ready one by one.
  async function ahead(slots){for(const s of slots)if(!wait[s.id]){await new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:2500}));await form(s).catch(e=>console.warn(s.id,e))}}
