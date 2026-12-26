@@ -75,7 +75,7 @@ export async function pieces(){
  // The camera and the pen are Art's companions: without them the rest still appears.
  const groups=await Promise.all(ids.map(id=>['camera','poetry'].includes(id)?load(id).catch(e=>console.warn(id,e)):load(id)))
  for(const o of groups)if(o){const b=new T.Box3().setFromObject(o);o.position.sub(b.getCenter(new T.Vector3()));o.userData.size=Math.max(...b.getSize(new T.Vector3()).toArray())}
- weather(groups[ids.indexOf('action')],1)
+ for(const id of ['action','socialScience'])weather(groups[ids.indexOf(id)],1)
  return id=>({satellites})=>{
  if(satellites)Object.values(satellites).forEach((s,i)=>{if(groups[4+i])s.add(groups[4+i])})
  return {object:groups[ids.indexOf(id)]}
