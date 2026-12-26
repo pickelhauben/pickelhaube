@@ -6,7 +6,7 @@ import {studies} from './work';
 export type Research={
  id:string;               // also the address: /economist#id
  title:string;
- object:string;           // a sculpture in public/spiral/objects.js. An unknown name gets a plain plate
+ object:string;           // a model file in public/spiral/sculptures/, or a function in public/spiral/objects.js. An unknown name gets a plain slab
  line?:string;            // one sentence shown while scrolling past. Defaults to the case study's summary
  status?:string;          // defaults to the case study's status
  study?:string;           // file name in ./work, for the two defaults above
@@ -20,29 +20,29 @@ export type Research={
 const study=(slug:string)=>'work/'+slug+'/index.html';
 
 export const research:Research[]=[
- {id:'michigan-highways',study:'michigan-highways',object:'budget',title:'Paying for Michigan’s roads',hero:true,note:'Economic history　 /　 Michigan, 1929–1940',
+ {id:'michigan-highways',study:'michigan-highways',object:'michigan-highways.glb',title:'Paying for Michigan’s roads',hero:true,note:'Economic history　 /　 Michigan, 1929–1940',
   brief:['Michigan funded highways with a tax on gasoline. Then the Depression hit the car industry. I put together twelve years of state records to see what happened to the roads.'],
   facts:[['−37%','Construction spending from 1929 to 1934'],['1936','The highest year: $31.2 million then, and still the highest after adjusting for prices']],
   more:['The estimated gas tax had already recovered by 1934, so it can’t explain that drop on its own. The paper is in revision.'],
   links:[['See the chart and the argument',study('michigan-highways')]]},
- {id:'tucson-water',study:'tucson-water',object:'pipe',title:'A day without water',
+ {id:'tucson-water',study:'tucson-water',object:'tucson-water.glb',title:'A day without water',
   brief:['What is the value of an outage that never happens? On a student team for Tucson Water, we looked at how long each industry can keep working without water, and who else feels it when one stops.'],
   links:[['Read the case study',study('tucson-water')]]},
  // Words from the published page, https://www.econcats.com/research/cube
  {id:'cube',object:'pod',title:'CuBe',line:'What if mining had its own shipping container?',status:'Concept, with an economic model',note:'With team eCUnomists',
   brief:['A standardized, sealed pod that rides a cable corridor from several mines to one shared processing hub.','CuBe is a concept backed by an economic model, not a finished engineering design.'],
   links:[['The mining idea, with my team','https://www.econcats.com/research/cube']]},
- {id:'societal-structure-model',study:'societal-structure-model',object:'countries',title:'Why do regimes end?',note:'Provisional　 /　 Societal systems',
+ {id:'societal-structure-model',study:'societal-structure-model',object:'societal-structure-model.glb',title:'Why do regimes end?',note:'Provisional　 /　 Societal systems',
   brief:['I’m building a small model that rates the chance of a regime ending within ten years. I froze it, then tested it once on a decade it had never seen. It ranked countries well and was too cautious about the riskiest ones. It doesn’t work before 1945.'],
   links:[['What it gets right and wrong',study('societal-structure-model')],['The test and its data, on EconCats','https://www.econcats.com/research/societal-structure-model'],['The idea behind it, in Philosophy','philosophy/index.html#society']]},
  // Words from the published page, https://www.econcats.com/research/light-the-far-side
  {id:'light-the-far-side',object:'choices',title:'Light the Far Side',line:'Can a game reveal how you choose?',status:'In progress since November 2026',
   brief:['Revealed preference theory says your choices show what you want.'],
   links:[['The game, on EconCats','https://www.econcats.com/research/light-the-far-side']]},
- {id:'education',object:'slates',title:'What is a subject for?',line:'My working idea is that a subject can be taught as training in how to think.',status:'Outline only',note:'Provisional　 /　 Education. Outline only',
+ {id:'education',object:'education-research.glb',title:'What is a subject for?',line:'My working idea is that a subject can be taught as training in how to think.',status:'Outline only',note:'Provisional　 /　 Education. Outline only',
   brief:['My working idea is that a subject can be taught as training in how to think. The evidence that thinking skills carry over from one subject to another is weak, so the idea may be wrong. I haven’t collected data yet.'],
   links:[['Where education fits',study('societal-structure-model')+'#next-education']]},
- {id:'student-research',object:'steps',title:'Student research at ESA',line:'I’d like economics students to be able to try research with a question of their own.',status:'Planned for spring 2027',
+ {id:'student-research',object:'esa-research.glb',title:'Student research at ESA',line:'I’d like economics students to be able to try research with a question of their own.',status:'Planned for spring 2027',
   brief:['I’d like economics students to be able to try research with a question of their own. The association’s plan for spring 2027 lets them form a team, choose a question and a dataset, check in during the semester and present what they find.'],
   links:[['Research published by ESA','https://econcats.com/research']]},
 ];

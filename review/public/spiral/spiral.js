@@ -14,7 +14,7 @@ const remember=v=>{try{v?sessionStorage.setItem('research-view',v):sessionStorag
 const toSpiral=make('button','view','Spiral view');toSpiral.type='button';toSpiral.hidden=true;article.querySelector('.back').after(toSpiral);
 
 let ui=null,world=null,starting=null,q=quality(),failed=false;
-let u=-1,close=0,active=-2,chosen=-1,pending=-1,chosenAt=0,hover=-1,frame=0,then=0,seen=true,seg=1,range=1,W=1,H=1,settled=false,pointer=null,kept=-1;
+let u=-1,close=0,active=-2,chosen=-1,pending=-1,chosenAt=0,hover=-1,frame=0,then=0,seen=true,seg=1,range=1,W=1,H=1,settled=false,pointer=null,kept=-1,resting=false;
 
 function dress(){
  const pin=make('div','pin'),canvas=make('canvas');canvas.setAttribute('aria-hidden','true');
@@ -50,12 +50,17 @@ function measure(){
 }
 const isLite=()=>Math.min(innerWidth,innerHeight)<600||(navigator.deviceMemory||8)<4;
 
-function kick(){settled=false;if(!frame&&world&&seen&&!document.hidden&&root.classList.contains('spiral')){then=0;frame=requestAnimationFrame(tick)}}
+// The dust and the light in the spine keep moving for a while after the last touch, then come to rest, so an open page costs nothing.
+const drift={ms:16000,last:0,show:0};
+function kick(){settled=false;drift.last=performance.now();if(!frame&&world&&seen&&!document.hidden&&root.classList.contains('spiral')){then=0;frame=requestAnimationFrame(tick)}}
 function tick(t){
  frame=0;const dt=then?t-then:16.7;if(then&&q.frame(dt,!world.ready))world.sharp(q.ratio);then=t;
- const building=world.build(u);
- const moving=draw(t,false,Math.min(dt,64));
- if((moving||building||!settled)&&seen&&!document.hidden){settled=!moving&&!building;frame=requestAnimationFrame(tick)}
+ const building=world.build(u),left=drift.ms-(t-drift.last),alive=left>0;
+ // While only the dust moves, half the pictures are enough.
+ if(resting&&alive&&t-drift.show<30){frame=requestAnimationFrame(tick);return}
+ const step=Math.min(drift.show?t-drift.show:dt,64);drift.show=t;if(alive)world.flow(step*Math.min(1,left/2500));
+ const moving=draw(t,false,step);resting=!moving&&!building&&settled;
+ if((moving||building||alive||!settled)&&seen&&!document.hidden){settled=!moving&&!building;frame=requestAnimationFrame(tick)}else drift.show=0
 }
 /** One picture. Returns true while the camera has not arrived. */
 function draw(t,jump,dt=16.7){
@@ -116,7 +121,7 @@ async function spiral(from){
  root.classList.add('spiral');if(!ui){ui=dress();listen();new ResizeObserver(measure).observe(ui.pin);new IntersectionObserver(([e])=>{seen=e.isIntersecting;seen?kick():stop()}).observe(host)}
  measure();if(from>=0)scrollTo({top:placeOf(from),behavior:'instant'});words(raw());
  try{
-  await (starting??=(async()=>{const {createSpiral}=await import('./scene.js');world=createSpiral(ui.canvas,projects.map(p=>p.object),{lite:isLite()})})());
+  await (starting??=(async()=>{const {createSpiral}=await import('./scene.js');world=createSpiral(ui.canvas,projects.map(p=>p.object),{lite:isLite(),changed:kick})})());
   u=ease(raw());world.build(u);measure();ui.pin.classList.add('drawn');kick();
  }catch(e){console.warn('Spiral not available, showing the list.',e);failed=true;list()}
 }
@@ -132,4 +137,4 @@ addEventListener('hashchange',()=>{const i=named();if(i>=0&&root.classList.conta
 if(root.classList.contains('spiral'))spiral(named()).then(()=>{if(named()>=0&&!failed)choose(named())});
 else toSpiral.hidden=still.matches||!window.WebGL2RenderingContext;
 // For tests
-window.__spiral={get state(){return {u,x:raw(),active,chosen,pending,ratio:q.ratio,ms:q.ms,ready:!!world?.ready,frame:!!frame,seg,layout:world?.layout,info:world&&{calls:world.info.render.calls,triangles:world.info.render.triangles}}},where:i=>world.where(i),pick:(x,y)=>world.pick(x,y),placeOf,kick,q};
+window.__spiral={get state(){return {u,x:raw(),active,chosen,pending,ratio:q.ratio,ms:q.ms,ready:!!world?.ready,frame:!!frame,seg,layout:world?.layout,info:world&&{calls:world.info.render.calls,triangles:world.info.render.triangles}}},where:i=>world.where(i),pick:(x,y)=>world.pick(x,y),placeOf,kick,q,drift};
