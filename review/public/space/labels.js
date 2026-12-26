@@ -4,13 +4,15 @@
 const PAD=10,FADE=380,WAIT=500
 // Half the room the centre form takes, in the form's own unit. The open book is wider than the rest.
 const REACH={any:[.49,.49],philosophy:[.56,.49]}
+// The near edge of the spiral hangs a little lower than its middle: its name leaves room for it. A share of its size.
+const HANG={socialScience:.085}
 export function labels(root){
  let zone=null,last=0
  const overlap=(a,b,m)=>Math.abs(a.x-b.x)<a.half+b.half+m&&Math.abs(a.y-b.y)<(a.high+b.high)/2+m/3
  // Half the width of the silhouette at the height of a name.
  const width=(y,high)=>{const d=Math.max(0,Math.abs(y-zone.y)-high/2-PAD)/zone.h;return d<1?zone.w*(1-d**4)**.25+PAD:0}
  function spot(s,slot,w){
- const {x,y,px,box}=s.at,{half,high,side,face}=s.name,out=slot>1?(slot===2?face:-face):0,ly=out?y:y+(slot?-1:1)*(box/2+5+high/2)
+ const {x,y,px,box}=s.at,{half,high,side,face}=s.name,out=slot>1?(slot===2?face:-face):0,ly=out?y:y+(slot?-1:1)*(box/2+5+high/2+(slot?0:(HANG[s.id]||0)*px))
  const home=x+out*(px/2+8+half);let lx=Math.max(half+6,Math.min(w-half-6,home))
  const clear=width(ly,high),pushed=clear>0&&(lx-zone.x)*side<clear+half
  if(pushed)lx=zone.x+side*(clear+half)
