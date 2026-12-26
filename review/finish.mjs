@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { renderOgImage, DISPLAY } from '../src/lib/og.ts';
 
-// Link-preview colours, matching review/public/_astro/palette.v1.css.
+// Link-preview colours, matching review/public/_astro/palette.v2.css.
 const theme = (bg, accent) => ({ bg, accent, text: '#f4ecda', muted: accent, ...DISPLAY });
 const hub = theme('#0c1916', '#d2a26a');
 const sides = {

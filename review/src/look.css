@@ -1,4 +1,4 @@
-/* The four side pages. Colours come from palette.v1.css, one set per side. */
+/* The four side pages. Colours come from palette.v2.css, one set per side. */
 .depth header{margin-bottom:48px}
 .depth header h2{font-size:clamp(40px,6.4vw,92px);line-height:1.02;max-width:24ch}
 .depth[data-side=person] header h2{font-size:clamp(46px,8.6vw,128px);line-height:.98;max-width:none}
