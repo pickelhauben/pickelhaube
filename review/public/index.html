@@ -515,8 +515,8 @@ button:disabled{opacity:.32;cursor:default}
 #scene .gallery a.print:focus-visible .tag{background:#f3ead2;color:#071713;text-shadow:none;opacity:1;transition:none}
 @media(max-width:760px){.tag{font-size:17px}.moon .tag{font-size:15px}}
 #scene .portrait .cycle:focus-visible{outline:none}
-/* Keyboard focus on the centre: a short bar under the form, and the grains brighten (dust.js). No words, so nothing is given away. */
-#scene .portrait .cycle:focus-visible:after{content:"";position:absolute;left:50%;top:100%;margin-top:clamp(20px,6svh,64px);transform:translateX(-50%);width:52px;height:4px;border-radius:99px;background:#f3ead2;box-shadow:0 0 0 2px #020c09}
+/* The centre, reached by keyboard: a hairline ring round the whole form, and the grains brighten (dust.js). Never after a click or a tap. */
+#scene.keys .portrait .cycle:focus-visible:after{content:"";position:absolute;left:50%;top:50%;width:158%;aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #f3ead28c;border-radius:50%;pointer-events:none}
 #scene .portrait{top:43%;--grow:1.2;width:calc(var(--grow)*min(32vw,26svh));height:calc(var(--grow)*min(40vw,33svh))}
 @media(max-width:759px),(max-aspect-ratio:4/5){#scene .portrait{--grow:1}}
 @media(max-width:759px) and (max-aspect-ratio:4/5){#scene .portrait{--grow:1.15;top:40.5%}}
@@ -555,13 +555,18 @@ button:disabled{opacity:.32;cursor:default}
 #print0{--still:url(/space/still/socialScience.webp)}#print1{--still:url(/space/still/art.webp)}#print2{--still:url(/space/still/practice.webp)}#print3{--still:url(/space/still/journey.webp)}
 #print4{--still:url(/space/still/worldview.webp)}#print5{--still:url(/space/still/photography.webp)}#print6{--still:url(/space/still/poetry.webp)}
 #print7{--still:url(/space/still/grain-philosophy.webp)}#print8{--still:url(/space/still/grain-history.webp)}#print9{--still:url(/space/still/grain-economics.webp)}#print10{--still:url(/space/still/grain-phaphor.webp)}#print11{--still:url(/space/still/grain-esa.webp)}
-/* The bodies of Worldview and Practice orbit inside their group's sculpture, so their own links show only on the still page,
-   where the one in the middle can be pressed. With the moving scene, the row under the caption chooses between them. */
-#scene .gallery a.body{visibility:hidden;z-index:16;border-radius:50%}
-#scene.still.selected .gallery a.body.on{visibility:visible}
+/* The bodies of Worldview and Practice each have their own link, over the sculpture as it orbits (space/objects.js). The
+   group itself is chosen by its name. On the still page the one in the middle is large. */
+#scene .gallery a.many{pointer-events:none}
+.many .tag{pointer-events:auto}
+.many .tag:before{content:'';position:absolute;inset:-12px -8px}
+#scene .gallery a.body{border-radius:50%}
+#scene .gallery a.body[hidden]{display:none!important}
+#scene.still .gallery a.body{z-index:16;width:var(--part)!important;height:var(--part)!important}
+#scene.still .gallery a.body.on{width:min(56vw,32svh)!important;height:min(56vw,32svh)!important}
 #scene.still .gallery a.body:not(.on) .frame{visibility:hidden}
-#scene.still .gallery a.body{width:min(56vw,32svh)!important;height:min(56vw,32svh)!important}
-.body .tag,.body .caption{display:none}
+.body .caption{display:none}
+#scene .body:not(:focus-visible) .tag{opacity:0!important;pointer-events:none}
 /* On the still page the one in the middle has the room to itself. */
 #scene.still:has(.body.on) .gallery a.print:not(.body,:focus-visible){opacity:.14}
 #scene.still:has(.body.on) .gallery a.print:not(.body,:focus-visible) .tag{opacity:0}
@@ -576,7 +581,7 @@ button:disabled{opacity:.32;cursor:default}
 <div class=corner><button class=menu aria-expanded=false aria-controls=panel aria-label=Menu><i></i><i></i></button>
 <div id=panel hidden><div class=choices role=group aria-label=Perspectives></div>
 <div class=tools><a href="/about">About</a><button class=listing aria-controls="scene directory">List view</button><button class=freeze hidden>Pause</button><button class=helper aria-expanded=false aria-controls=help>Help</button></div>
-<p id=help hidden>Tap a sculpture to preview it, then tap it again or press Enter to go in. Move across the dust to part it. Tap the centre to change its form. Worldview and Practice open into several bodies, and each can be chosen by itself. Arrow keys step through the perspectives and Escape goes back.</p>
+<p id=help hidden>Tap a sculpture to preview it, then tap it again or press Enter to go in. Move across the dust to part it. Tap the centre to change its form. In Worldview and Practice each sculpture can be chosen by itself; tap the group’s name to see them all. Arrow keys step through the perspectives and Escape goes back.</p>
 <div class=tools><a href="/work">Projects</a><a href="/writing">Writing</a><a href="/contact">Contact</a></div></div></div>
 <div id=scene hidden><div class=identity><img src="/signature-gold.webp" alt="Lawrence Zhang"><span class=brand>Pickelhaube</span><h3>Choose a perspective</h3></div>
 <div class=portrait aria-hidden=true></div><nav class=gallery aria-label="Visual perspectives">

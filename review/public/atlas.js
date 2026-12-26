@@ -78,7 +78,21 @@ function clear(pop=true){if(host.departure)return
  $('#open').removeAttribute('href');$('#open').textContent=''
  label();rest();queue()
 }
+// Neighbouring sculptures share some ground: the one drawn under the finger is meant (space/objects.js), and
+// between two that are only near, the nearer. A name, and a key, always mean their own sculpture.
+function meant(e,i){
+ const named=e.target.closest('.tag'),many=cards[i].classList.contains('many')
+ if(!e.detail||named&&!many)return i
+ const under=[],gap=k=>{const b=cards[k].getBoundingClientRect();return Math.hypot(e.clientX-b.x-b.width/2,e.clientY-b.y-b.height/2)}
+ for(const el of r.elementsFromPoint(e.clientX,e.clientY)){
+ if(slot.contains(el))break
+ const k=cards.indexOf(el.closest('.print'));if(k>=0&&!under.includes(k)&&!cards[k].classList.contains('many'))under.push(k)
+ }
+ const drawn=scene.classList.contains('still')?[]:host.drawnAt?.(e.clientX,e.clientY)??[]
+ return drawn.map(id=>ids.indexOf(id)).find(k=>under.includes(k))??(named?i:null)??under.sort((a,b)=>gap(a)-gap(b))[0]??i
+}
 function choose(e,i){
+ const k=meant(e,i);if(k!==i){e.preventDefault();cards[k].focus({preventScroll:true});cards[k].dispatchEvent(new MouseEvent('click',e));return}
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
  if(selected===i){enter(e,i);return}
  e.preventDefault();select(i)
@@ -103,6 +117,9 @@ r.addEventListener('pointerdown',e=>{if(!$('.corner').contains(e.target))open(fa
 $('.corner').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('.corner').contains(e.relatedTarget))open(false)})
 // A drag through the dust is not a tap.
 let press=null
+// Whether the keys are in use: only then does the center show where the focus is.
+addEventListener('keydown',e=>{if(/^(Tab|Enter| |Arrow.*)$/.test(e.key))scene.classList.add('keys')},true)
+addEventListener('pointerdown',()=>scene.classList.remove('keys'),true)
 r.addEventListener('pointerdown',e=>{press=[e.clientX,e.clientY]})
 r.addEventListener('click',e=>{if(press&&e.detail&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>10){e.preventDefault();e.stopImmediatePropagation()}press=null},true)
 reset.onclick=()=>{clear();requestAnimationFrame(()=>$('.cycle')?.focus({preventScroll:true}))}
@@ -759,11 +776,19 @@ function draw(stamp=performance.now()){
  Object.assign(pose,{selected,shown,prior,blend:paused?1:blend*blend*(3-2*blend)})
  pose.fly=host.departure?Math.max(0,Math.min(1,(stamp-host.departure)/1140)):0;if(pose.fly){scene.style.opacity=1-Math.min(1,pose.fly*3);field.style.opacity=1-Math.max(0,(pose.fly-.68)*2.8)}cosmos(pose,stamp);latest=pose;send()
 }
-// Without the moving scene: five places round the portrait, and Art's two beside it. A body stands in the middle, one at a time.
+// Without the moving scene: five places round the portrait, and Art's two beside it. A chosen body stands in the middle, one at
+// a time; the others keep their place in the picture of their group: where it is drawn there, from its middle, and its size.
+const DRAWN={philosophy:[.22,.12,.4],history:[.07,-.22,.4],economics:[-.28,.05,.4],phaphor:[-.29,-.02,.5],esa:[.31,0,.5]}
 function still(){
  const seat=[4,0,1,2,3]
  cards.forEach((c,i)=>{
- if(i>last&&parent[i]!==ART){c.classList.toggle('on',i===shown);c.style.setProperty('--left','50%');c.style.setProperty('--top','40%');return}
+ c.style.pointerEvents=c.style.zIndex=''
+ if(i>last&&parent[i]!==ART){
+ const g=cards[parent[i]],wide=Math.min(g.offsetWidth,g.offsetHeight),[x,y,s]=DRAWN[ids[i]],on=i===shown;c.classList.toggle('on',on)
+ c.style.setProperty('--left',on?'50%':`calc(${g.style.getPropertyValue('--left')} + ${x*wide}px)`);c.style.setProperty('--top',on?'40%':`calc(${g.style.getPropertyValue('--top')} + ${y*wide}px)`)
+ c.style.setProperty('--part',Math.max(48,s*wide)+'px');return
+ }
+ c.classList.toggle('many',holds(i).length>0)
  const k=seat[i>last?ART:i],a=k*1.257-1.9,j=i>last?(i-last)*2-3:0,narrow=innerWidth<760
  c.style.transform='';c.style.zIndex=i>last?2:1;const tag=c.querySelector('.tag');tag.style.transform='';tag.classList.remove('gone')
  const beside=i>last&&narrow // on a phone they stand under Art, clear of the portrait
