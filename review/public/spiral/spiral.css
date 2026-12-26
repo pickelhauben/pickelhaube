@@ -1,0 +1,101 @@
+/* Social Science, along a spiral. Colours and type come from palette.v1.css and type.v1.css. */
+#spiral{display:none}
+.depth .view,#spiral .view{min-height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:4px;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--color-text);font:500 15px/1.2 var(--font-sans);cursor:pointer;white-space:nowrap}
+.depth .view[hidden]{display:none}
+.depth .view{margin-bottom:32px}
+:is(.depth,#spiral) .view:hover{border-color:var(--accent);color:var(--accent)}
+.depth section:nth-of-type(7){border-image:linear-gradient(180deg,var(--ink),var(--band-2) 55%,var(--ink)) fill 0//0 100vw}
+.depth section[data-project]{scroll-margin-top:16px}
+.depth section[data-project] [data-links]{margin-top:0}
+
+@media screen{
+html.spiral .depth>:is(header,.back,.view,section){display:none}
+html.spiral main#main.container{padding-top:0}
+html.spiral #spiral{display:block;position:relative;width:100vw;margin-left:calc(50% - 50vw);height:calc(var(--projects)*88svh + 131svh)}
+}
+#spiral .pin{position:sticky;top:0;height:100svh;overflow:clip;background:var(--ink)}
+#spiral canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s ease-out;-webkit-tap-highlight-color:transparent;touch-action:pan-y pinch-zoom}
+#spiral .drawn canvas{opacity:1}
+/* Keeps the words legible when a project passes behind them */
+#spiral .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 46%,rgb(10 20 23/.36) 50.5%,rgb(10 20 23/.78) 55%,rgb(10 20 23/.86) 68%,rgb(10 20 23/.86) 100%);opacity:0;transition:opacity .28s ease-out}
+#spiral [data-words=project] .shade{opacity:1}
+#spiral .top{position:absolute;z-index:3;inset:16px var(--edge) auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+#spiral .top>*{pointer-events:auto}
+#spiral .top a::before{content:'';position:absolute;z-index:-1;inset:-14px -44px -14px -40px;background:radial-gradient(closest-side,rgb(10 20 23/.8),rgb(10 20 23/.74) 60%,rgb(10 20 23/.3) 85%,rgb(10 20 23/0))}
+#spiral .top a{display:inline-flex;position:relative;align-items:center;min-height:44px;font:500 16px var(--font-sans)}
+#spiral :is(.intro,.panel){position:absolute;z-index:2;opacity:0;visibility:hidden;transition:opacity .28s ease-out,visibility 0s .28s;pointer-events:none}
+#spiral :is(.intro,.panel).on{opacity:1;visibility:visible;transition:opacity .28s ease-out,visibility 0s}
+#spiral .on :is(a,button){pointer-events:auto}
+#spiral .intro{left:var(--edge);top:50%;width:min(48vw,820px);transform:translateY(-50%)}
+#spiral .intro::before{content:'';position:absolute;z-index:-1;inset:-45% -22% -45% -30%;background:radial-gradient(closest-side,rgb(10 20 23/.72),rgb(10 20 23/.66) 45%,rgb(10 20 23/.3) 75%,rgb(10 20 23/0))}
+#spiral .intro h1{font:400 clamp(40px,4.4vw,56px)/1.2 Parisienne,var(--font-serif);-webkit-text-stroke:.3px currentColor;letter-spacing:0;color:var(--accent);margin-bottom:8px}
+#spiral .intro h2{font:600 clamp(44px,5.2vw,88px)/1.02 var(--font-serif);letter-spacing:-.014em;text-wrap:balance}
+#spiral .panel{left:56%;right:calc(var(--edge) + 40px);top:27%;max-width:560px}
+#spiral .tag{display:flex;gap:16px;align-items:baseline;margin-bottom:16px;font:500 15px/1.45 var(--font-sans);color:var(--color-text-muted)}
+#spiral .tag span:first-child{color:var(--accent);font-variant-numeric:tabular-nums}
+#spiral h3{font:600 clamp(36px,4vw,64px)/1.05 var(--font-serif);letter-spacing:-.01em;text-wrap:balance;margin-bottom:16px;outline-offset:4px}
+#spiral .line{font:400 clamp(18px,1.4vw,21px)/1.5 var(--font-sans);max-width:40ch;margin-bottom:24px;text-wrap:pretty}
+#spiral .closer{min-height:48px;padding:0 20px;border:1px solid var(--accent);border-radius:4px;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--accent);font:600 16px/1.2 var(--font-sans);cursor:pointer;white-space:nowrap}
+#spiral .closer:hover{background:var(--accent);color:var(--ink)}
+#spiral .chosen .closer,#spiral .chosen.repeats .line{display:none}
+#spiral .more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .36s cubic-bezier(.2,.7,.2,1),opacity .3s ease-out}
+#spiral .more>div{overflow:hidden;min-height:0;visibility:hidden}
+#spiral .chosen .more{grid-template-rows:1fr;opacity:1}
+#spiral .chosen .more>div{visibility:visible;overflow:visible}
+#spiral .more p{font:400 16px/1.6 var(--font-sans);max-width:56ch;margin-bottom:16px}
+#spiral .more dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin:0 0 16px}
+#spiral .more dt{font:600 clamp(30px,2.8vw,42px)/1 var(--font-serif);color:var(--accent);font-variant-numeric:lining-nums}
+#spiral .more dd{margin:0;font:400 15px/1.45 var(--font-sans)}
+#spiral .links{display:flex;flex-direction:column;align-items:flex-start}
+#spiral .links a{display:inline-flex;align-items:center;min-height:44px;font:600 16px/1.4 var(--font-sans)}
+#spiral .stops{position:absolute;z-index:3;right:calc(var(--edge)/2 - 22px);top:50%;transform:translateY(-50%)}
+#spiral .stops ol{list-style:none;margin:0;padding:0}
+#spiral .stops button{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--color-text);cursor:pointer}
+#spiral .stops i{width:12px;height:2px;background:var(--ivory-muted);transition:width .2s ease-out,background .2s}
+#spiral .stops [aria-current] i{width:26px;height:3px;background:var(--accent)}
+#spiral .stops .name{position:absolute;right:44px;padding:6px 12px;border-radius:4px;background:var(--ink);border:1px solid var(--line);font:500 15px/1.4 var(--font-sans);white-space:nowrap;opacity:0;visibility:hidden}
+#spiral .stops button:focus-visible .name{opacity:1;visibility:visible}
+@media(hover:hover){#spiral .stops button:hover .name{opacity:1;visibility:visible}#spiral .stops button:hover i{width:26px}}
+#spiral .name-tag{position:absolute;z-index:3;left:0;top:0;padding:6px 12px;border-radius:4px;background:var(--ink);border:1px solid var(--line);font:500 15px/1.4 var(--font-sans);white-space:nowrap;pointer-events:none;opacity:0}
+#spiral .name-tag.on{opacity:1}
+
+/* Upright phones and tablets: the project above, its words below */
+@media(max-aspect-ratio:4/5){
+#spiral .shade{background:linear-gradient(180deg,rgb(10 20 23/.5),transparent 12%,transparent 34%,rgb(10 20 23/.84) 46%,rgb(10 20 23/.93) 56%,rgb(10 20 23/.95))}
+#spiral .intro::before{content:none}
+#spiral .intro{top:88px;width:auto;right:var(--edge);transform:none}
+#spiral .intro h2{font-size:clamp(38px,10.4vw,72px)}
+#spiral .panel{left:var(--edge);right:calc(var(--edge) + 28px);top:48svh}
+#spiral [data-words=intro] .shade{opacity:1;background:linear-gradient(180deg,rgb(10 20 23/.85) 32%,transparent 46%)}
+#spiral h3{font-size:clamp(32px,8.6vw,52px);margin-bottom:12px}
+#spiral .tag{margin-bottom:8px}
+#spiral .line{font-size:17px;margin-bottom:16px}
+#spiral .chosen:not(.short) .line{display:none}
+#spiral .more p{line-height:1.5;margin-bottom:12px}
+#spiral .more dl{gap:4px 12px;margin-bottom:8px}
+#spiral .stops{right:0}#spiral .stops button{width:36px}#spiral .stops .name{right:36px}
+}
+/* A phone on its side */
+@media(max-height:520px) and (min-aspect-ratio:4/5){
+#spiral .panel{top:44px}
+#spiral .top{top:4px}
+#spiral .intro h2{font-size:clamp(32px,5vw,44px)}
+#spiral h3{font-size:clamp(26px,3.8vw,34px);margin-bottom:8px}
+#spiral .tag{margin-bottom:4px;font-size:14px}
+#spiral .line{font-size:16px;line-height:1.4;margin-bottom:12px}
+#spiral .chosen:not(.short) .line{display:none}
+#spiral .more p{font-size:15px;line-height:1.42;margin-bottom:6px}
+#spiral .more dl{gap:2px 12px;margin-bottom:4px}#spiral .more dt{font-size:24px}#spiral .more dd{font-size:14px}
+#spiral .links a{min-height:40px}
+#spiral .stops button{height:40px}
+}
+@media(max-height:660px) and (max-aspect-ratio:4/5){#spiral .panel{top:42svh}#spiral .tag{font-size:14px}#spiral .shade{background:linear-gradient(180deg,rgb(10 20 23/.5),transparent 12%,transparent 29%,rgb(10 20 23/.86) 40%,rgb(10 20 23/.93) 52%)}#spiral [data-words=intro] .shade{background:linear-gradient(180deg,rgb(10 20 23/.85) 40%,transparent 54%)}}
+/* Where height is short, the words end above the screen's edge: long text scrolls and the links stay in view */
+@media(max-aspect-ratio:4/5),(max-height:520px){
+#spiral .panel{display:flex;flex-direction:column;align-items:flex-start;bottom:max(12px,env(safe-area-inset-bottom))}
+#spiral .panel>*{flex:none}
+#spiral .chosen .more{display:flex;flex:0 1 auto;min-height:0}
+#spiral .chosen .more>div{display:flex;flex-direction:column;min-height:0}
+#spiral .chosen .brief{overflow-y:auto;min-height:0;padding-bottom:12px;-webkit-mask:linear-gradient(#000 calc(100% - 20px),transparent);mask:linear-gradient(#000 calc(100% - 20px),transparent)}
+#spiral .links{flex:none}
+}
