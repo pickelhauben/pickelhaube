@@ -1,4 +1,5 @@
 ---
+import {sections,headStart,stage} from '../research';
 export function getStaticPaths(){
  return ['economist','builder','photographer','person'].map(side=>({params:{side}}));
 }
@@ -34,16 +35,7 @@ const hero=(i:number,alt:string)=>`<img width="${size[i-1][0]}" height="${size[i
 const study=(slug:string,label='Read the case study')=>link(label,'work/'+slug+'/index.html');
 const pages: Record<string,string>={
  economist:`<header><h1>Social Science</h1><h2>Who pays, who gains, and what happens when it stops working?</h2></header>
- <section><div>${hero(1,'A walker crossing a ridge under a pale sky').replace('50vw','1240px')}<small>Economic history　 /　 Michigan, 1929–1940</small></div>
- <div><h3>Paying for Michigan’s roads</h3><p>Michigan funded highways with a tax on gasoline. Then the Depression hit the car industry. I put together twelve years of state records to see what happened to the roads.</p>
- <dl><dt>−37%</dt><dd>Construction spending from 1929 to 1934</dd><dt>1936</dt><dd>The highest year: $31.2 million then, and still the highest after adjusting for prices</dd></dl>
- <p>The estimated gas tax had already recovered by 1934, so it can’t explain that drop on its own. The paper is in revision.</p>
- ${study('michigan-highways','See the chart and the argument')}</div></section>
- <section><h3>A day without water</h3><div><p>What is the value of an outage that never happens? On a student team for Tucson Water, we looked at how long each industry can keep working without water, and who else feels it when one stops.</p>${study('tucson-water')}</div></section>
- <section><div><h3>Why do regimes end?</h3><small>Provisional　 /　 Societal systems</small></div><div><p>I’m building a small model that rates the chance of a regime ending within ten years. I froze it, then tested it once on a decade it had never seen. It ranked countries well and was too cautious about the riskiest ones. It doesn’t work before 1945.</p>${study('societal-structure-model','What it gets right and wrong')}${link('The idea behind it, in Philosophy','philosophy/index.html#society')}</div></section>
- <section><div><h3>What is a subject for?</h3><small>Provisional　 /　 Education. Outline only</small></div><div><p>My working idea is that a subject can be taught as training in how to think. The evidence that thinking skills carry over from one subject to another is weak, so the idea may be wrong. I haven’t collected data yet.</p>${link('Where education fits','work/societal-structure-model/index.html#next-education')}</div></section>
- <section><h3>Student research at ESA</h3><div><p>I’d like economics students to be able to try research with a question of their own. The association’s plan for spring 2027 lets them form a team, choose a question and a dataset, check in during the semester and present what they find.</p>
- ${link('Research published by ESA','https://econcats.com/research')}</div></section>`,
+ ${sections(hero(1,'A walker crossing a ridge under a pale sky').replace('50vw','1240px'))}`,
  builder:`<header><h1>Action</h1><h2>Who runs the next meeting?</h2></header>
  <section><div><img style="view-transition-name:builder" src="../arches.svg" alt="A sequence of sunlit arches"><small>Provisional illustration</small></div>
  <div><h3>Three groups, one association</h3><p>I founded the Economics Student Association by bringing three groups together. Each had something people came for, so the work was deciding what to keep.</p>
@@ -83,7 +75,7 @@ const look=import.meta.glob<string>('../look.css',{query:'?raw',import:'default'
 // Enhance only the Art route. The original plates remain the static and deep-link view.
 const gallery = side === 'photographer'
   ? '<div id="volumes" hidden></div><script type="module" src="/volumes.js"></script>'
-  : '';
-const output=shell.replace('</head>','<style>'+css+look+'</style></head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,gallery+'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Perspectives</a>'+pages[side]+rooms+journey+'</article>');
+  : side === 'economist' ? stage : '';
+const output=shell.replace('</head>','<style>'+css+look+'</style>'+(side==='economist'?headStart:'')+'</head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,gallery+'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Perspectives</a>'+pages[side]+rooms+journey+'</article>');
 ---
 <Fragment set:html={output}/>
