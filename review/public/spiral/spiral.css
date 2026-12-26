@@ -1,4 +1,4 @@
-/* Research, along a spiral. Colours and type come from palette.v1.css and type.v1.css. */
+/* Research, along a spiral. Colours and type come from palette.v2.css and type.v1.css. */
 #spiral{display:none}
 .depth .view,#spiral .view{min-height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:4px;background:color-mix(in srgb,var(--ink) 70%,transparent);color:var(--color-text);font:500 15px/1.2 var(--font-sans);cursor:pointer;white-space:nowrap}
 .depth .view[hidden]{display:none}
