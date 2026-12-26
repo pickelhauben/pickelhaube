@@ -483,6 +483,9 @@ button:disabled{opacity:.32;cursor:default}
 .pin :focus-visible{outline:2px solid #f3ead2;outline-offset:2px}
 #scene .identity{transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));width:clamp(128px,13vw,174px)}
 .brand{display:block;margin-top:7px;font:600 clamp(11px,.92vw,13px)/1 var(--font-serif);letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;color:#d9c797;text-shadow:0 1px 6px #020c09}
+/* The Heritage helmet before the name; the line may be a little wider than the lettering above it. */
+.brand{width:max-content;position:relative;left:50%;transform:translateX(-50%);white-space:nowrap;text-indent:0}
+.brand:before{content:"";display:inline-block;width:20px;height:20px;margin:-6px .6em -6px 0;vertical-align:0;background:url(/heritage-helmet.svg) center/contain no-repeat}
 .corner{position:absolute;z-index:20;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));text-align:right}
 .menu{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:inline-grid;place-content:center;gap:7px}
 .menu i{display:block;width:22px;height:1.5px;background:currentColor;box-shadow:0 0 6px #02100d;transition:transform .25s}
