@@ -3,7 +3,8 @@ import {VS,FS} from './source.js'
 import {prepare} from './forms.js'
 import {rankRim} from './edges.js'
 import {wake} from './wake.js'
-const names=['portrait','pickelhaube-08','unity-star','unity-star-brand','crest-2','crest-1','crest-3']
+import {group} from './bodies.js'
+const names=['portrait','heritage-seal','unity-star','unity-star-brand','crest-2','crest-1','crest-3']
 // Forms are prepared beside the page, so choosing one never holds up a frame. Without workers it happens here.
 const jobs=new Map();let desk,serial=0
 try{
@@ -33,11 +34,11 @@ export async function dust(host){
  const depth=new T.Points(g,depthMat);depth.renderOrder=-9.5;depth.frustumCulled=false
  const panel=host.shadowRoot.querySelector('.portrait')
  panel.replaceChildren();let button=document.createElement('button');button.className='cycle';panel.append(button)
- const labels=['Portrait','Concept 08','Unity Star','Brand Star','Crest 2','Crest 1','Crest 3']
+ const labels=['Portrait','Heritage','Unity Star','Brand Star','Crest 2','Crest 1','Crest 3']
  const name=(text)=>{button.setAttribute('aria-label',text)}
  // What comes next is left as a surprise. A screen reader hears each form once it has arrived.
  const NEXT='Explore another form',said=document.createElement('span');said.className='quiet';said.setAttribute('aria-live','polite');panel.after(said)
- let told=0
+ let told=0,called=''
  name(NEXT)
  // Two orderings of the rim: one is on screen while the other is rewritten, and
  // the grains trade places between them a few at a time.
@@ -79,15 +80,31 @@ export async function dust(host){
  const next=await load(names[i]).catch(e=>console.warn(names[i],e));if(epoch!==rev)return;if(!next)return show((i+1)%names.length);morph(next);idx=i;host.redraw?.()
  }
  host.showIdentity=show;button.onclick=()=>show((idx+1)%names.length)
+ // The centre answers a hand before it is pressed: its grains brighten, flare a little on the press, and
+ // the next form is fetched meanwhile so the change starts at once.
+ let near=false,warm=0,flare=0
+ const greet=()=>{near=true;if(active<0)load(names[(idx+1)%names.length]).catch(()=>{})}
+ button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')greet()})
+ button.addEventListener('pointerleave',()=>{near=false})
+ button.addEventListener('pointerdown',e=>{greet();flare=1;if(e.pointerType==='touch')near=false})
+ button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))greet()})
+ button.addEventListener('blur',()=>{near=false})
+ button.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){greet();flare=1}})
  // The centre form of a perspective: the open book for Philosophy, otherwise grains over its own sculpture.
- function form({id,item,root,span}){
- if(id==='philosophy')return keep(id,{book:true,n})
- const obj=item.centre||item.object;obj.updateWorldMatrix(true,true);root.updateWorldMatrix(true,false)
- const inv=(item.centre?new T.Matrix4():root.matrixWorld.clone()).invert(),parts=[]
+ function grains(obj,inv,rest){
+ const parts=[]
  obj.traverse(o=>{if(!o.isMesh)return
  const p=o.geometry.attributes.position,index=o.geometry.index?.array??Uint32Array.from({length:p.count},(_,i)=>i)
- parts.push({position:p.normalized?Float32Array.from(p.array,v=>v/32767):p.array,index,matrix:inv.clone().multiply(o.matrixWorld).elements})})
- return keep(id,{parts,n,span:item.centreSpan||span,kind:id==='art'?161:98,favour:id==='action'?[-.33,3.2]:null})
+ parts.push({position:p.normalized?Float32Array.from(p.array,v=>v/32767):p.array,index,matrix:inv.clone().multiply(o.matrixWorld).elements,kinds:o.geometry.userData.kinds??o.material.userData.kind})})
+ return {parts,...rest}
+ }
+ // One body of a group, on its own.
+ function body(b,made){if(b.book)return {book:true};made.inner.updateWorldMatrix(true,true);return grains(made.inner,made.inner.matrixWorld.clone().invert(),{span:made.size,carved:true,lean:b.view[0],turn:b.view[1]})}
+ function form({id,of,k,parent,item,root,span}){
+ if(of)return keep(id,{...body(group(of).bodies[k],parent.item.bodies[k]),n})
+ const obj=item.centre||item.object;obj.updateWorldMatrix(true,true);root.updateWorldMatrix(true,false)
+ const inv=(item.centre?new T.Matrix4():root.matrixWorld.clone()).invert()
+ return keep(id,{...grains(obj,inv),n,span:item.centreSpan||span,carved:id==='poetry',lean:.08,turn:-.18,kind:id==='art'?161:98,favour:id==='practice'?[-.33,3.2]:null})
  }
  // Once the scene stands still for a moment, get the other forms ready one by one.
  async function ahead(slots){for(const s of slots)if(!wait[s.id]){await new Promise(r=>(window.requestIdleCallback||setTimeout)(r,{timeout:2500}));await form(s).catch(e=>console.warn(s.id,e))}}
@@ -100,20 +117,21 @@ export async function dust(host){
  host.addEventListener('touchmove',e=>{const t=e.touches[0];stir(t.clientX,t.clientY,e.timeStamp)},{passive:true})
  for(const e of ['pointerleave','touchstart','touchend','touchcancel'])host.addEventListener(e,()=>trail.lift(),{passive:true})
  return (scene,camera,renderer,p,seconds,quality)=>{
- if(!points.parent){scene.add(points,depth);setTimeout(()=>ahead(p.slots),1200)}
+ if(!points.parent){scene.add(points,depth);setTimeout(()=>ahead(p.slots.filter(s=>s.of?group(s.of)&&!s.k:!group(s.id))),1200)}
  t0??=seconds;const dt=seconds-t0-time;time=seconds-t0;still=p.paused
- if(active!==p.selected){
-   active=p.selected;const rev=++epoch,slot=p.slots[active]
+ const chosen=p.slots[p.selected]?.link.dataset.name||'';if(called!==chosen){called=chosen;name(chosen?'Enter '+chosen:NEXT)}
+ if(active!==p.shown){
+   active=p.shown;const rev=++epoch,pick=p.slots[active],slot=pick?.of&&!group(pick.of)?pick.parent:pick
    if(!slot)morph(cache[names[idx]])
    else if(cache[slot.id])morph(cache[slot.id])
    else form(slot).then(f=>{if(epoch===rev){morph(f);host.redraw?.()}},e=>console.warn(slot.id,e))
-   name(slot?'Enter '+slot.link.dataset.name:NEXT)
+   if(slot?.of)ahead(p.slots.filter(s=>s.of===slot.of))
  }
  const reach=camera.position.length(),lens=Math.tan(camera.fov*Math.PI/360)
  points.position.copy(camera.position).add(at.set(0,HEIGHT,.5).unproject(camera).sub(camera.position).normalize().multiplyScalar(reach))
  const extent=GROW*.85*(small?.545:.431)*2*lens*reach*(small?camera.aspect:1)
  points.scale.setScalar(extent);depth.position.copy(points.position);depth.scale.copy(points.scale)
- at.copy(points.position).project(camera);place.x=(1+at.x)/2*p.width;place.y=(1-at.y)/2*p.height;place.unit=p.height*extent/(2*lens*reach);place.on=true;host.centre=place
+ at.copy(points.position).project(camera);place.x=(1+at.x)/2*p.width;place.y=(1-at.y)/2*p.height;place.unit=p.height*extent/(2*lens*reach);place.on=true;place.id=p.slots[active]?.id;host.centre=place
  // Entering early hurries the regroup along; keep that progress if it is called off.
  start=Math.min(start,time-(p.paused?1:Math.min(1,p.fly*1.45))*duration)
  if(waiting&&time-start>=.54*duration)morph(waiting)
@@ -130,10 +148,11 @@ export async function dust(host){
  // A slower phone draws fewer, slightly larger grains; any first part of them is the whole form.
  const drawn=Math.round(n*quality.share)
  g.setDrawRange(0,drawn)
- const v={uShed:share,uTurn:turn,uHeld:held,uFly:p.fly,uT:time,uGather:p.paused?1:Math.min(1,time/2.6),uMix:mix,uPx:renderer.domElement.height*extent/(2*lens*reach),uYaw:.15*Math.sin(time*.62)+p.x*.11+p.drift*.1,uPitch:-p.y*.04,uSize:(1+1.9*p.fly*p.fly)*.0021*Math.sqrt(140000/drawn)**.8,uGain:.88*(1-.80*p.fly*p.fly),uView:view,uStorm:storm,uDeep:extent*.42,uDrawn:drawn*.6}
+ warm+=((near?1:0)-warm)*Math.min(1,dt*7);flare*=Math.exp(-dt*4)
+ const v={uShed:share,uTurn:turn,uHeld:held,uFly:p.fly,uT:time,uGather:p.paused?1:Math.min(1,time/2.6),uMix:mix,uPx:renderer.domElement.height*extent/(2*lens*reach),uYaw:.15*Math.sin(time*.62)+p.x*.11+p.drift*.1,uPitch:-p.y*.04,uSize:(1+1.9*p.fly*p.fly)*.0021*Math.sqrt(140000/drawn)**.8,uGain:.88*(1-.80*p.fly*p.fly)*(1+.2*warm+.35*flare),uView:view,uStorm:storm,uDeep:extent*.42,uDrawn:drawn*.6}
  for(const k in v)u[k].value=v[k]
  seen=trail.step(Math.min(.05,Math.max(0,dt)))
- host.dustStats={state:p.slots[active]?.id||names[idx],n,drawn,cycle,share,detached:Math.round(share*n),mix:v.uMix,gather:v.uGather,wake:seen,ready:Object.keys(cache)}
+ host.dustStats={warm,flare,state:p.slots[active]?.id||names[idx],n,drawn,cycle,share,detached:Math.round(share*n),mix:v.uMix,gather:v.uGather,wake:seen,ready:Object.keys(cache)}
  return mix<1||v.uGather<1
  }
 }

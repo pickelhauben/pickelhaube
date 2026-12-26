@@ -13,7 +13,6 @@ export const plan={
  journey:{triangles:11000,error:.0022,drop:0},
  philosophy:{triangles:12000,error:.0022,drop:0},
  camera:{triangles:3600,error:.012,drop:.03},
- poetry:{triangles:3000,error:.012,drop:.02}
 }
 const CREASE=Math.cos(38*Math.PI/180)
 const mul=(a,b)=>{const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
@@ -143,7 +142,7 @@ export function write(file,{pos,nor,mat,idx},materials){
  const vb=Buffer.alloc(n*12),ib=Buffer.alloc(Math.ceil(idx.length/2)*4),min=[1/0,1/0,1/0],max=[-1/0,-1/0,-1/0]
  for(let i=0;i<n;i++){for(let k=0;k<3;k++){const q=Math.round((pos[3*i+k]-mid[k])/half*32767);min[k]=Math.min(min[k],q);max[k]=Math.max(max[k],q);vb.writeInt16LE(q,i*12+k*2);vb.writeInt8(nor[3*i+k],i*12+8+k)}vb.writeUInt16LE(used.indexOf(mat[i]),i*12+6)}
  idx.forEach((v,i)=>ib.writeUInt16LE(v,i*2))
- const palette=used.map(m=>{const p=materials[m].pbrMetallicRoughness||{};return {color:(p.baseColorFactor||[1,1,1]).slice(0,3),metallic:p.metallicFactor??1,roughness:p.roughnessFactor??1,...(materials[m].emissiveFactor?{glow:materials[m].emissiveFactor}:{})}})
+ const palette=used.map(m=>{const p=materials[m].pbrMetallicRoughness||{};return {color:(p.baseColorFactor||[1,1,1]).slice(0,3),metallic:p.metallicFactor??1,roughness:p.roughnessFactor??1,...(materials[m].extras?.kind!==undefined?{kind:materials[m].extras.kind}:{}),...(materials[m].emissiveFactor?{glow:materials[m].emissiveFactor}:{})}})
  const j={asset:{version:'2.0',generator:'lighten.mjs'},extensionsUsed:['KHR_mesh_quantization'],extensionsRequired:['KHR_mesh_quantization'],scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,translation:mid,scale:[half,half,half]}],
   meshes:[{primitives:[{attributes:{POSITION:0,NORMAL:1,_PALETTE:2},indices:3}],extras:{palette}}],
   accessors:[{bufferView:0,componentType:5122,normalized:true,count:n,type:'VEC3',min,max},{bufferView:0,byteOffset:8,componentType:5120,normalized:true,count:n,type:'VEC3'},{bufferView:0,byteOffset:6,componentType:5123,count:n,type:'SCALAR'},{bufferView:1,componentType:5123,count:idx.length,type:'SCALAR'}],

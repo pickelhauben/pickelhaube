@@ -11,6 +11,9 @@ import { renderOgImage, DISPLAY } from '../src/lib/og.ts';
 const theme = (bg, accent) => ({ bg, accent, text: '#f4ecda', muted: accent, ...DISPLAY });
 const hub = theme('#0c1916', '#d2a26a');
 const sides = {
+  worldview: hub,
+  history: hub,
+  economics: hub,
   economist: theme('#0a1417', '#93c2bd'),
   builder: theme('#170b07', '#ee9966'),
   person: theme('#14100a', '#dcb16a'),
@@ -80,7 +83,7 @@ fs.copyFileSync('node_modules/three/LICENSE', path.join(space, 'three-license.tx
 const home = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 const doorway = home.split('<template shadowrootmode="open">')[1].split('</template>')[0];
 const entry = '<template id="entry">' + doorway + '</template><script src="/space/arrive.js" defer></script>';
-for (const side of ['economist', 'photographer', 'builder', 'person', 'philosophy']) {
+for (const side of ['economist', 'photographer', 'builder', 'person', 'philosophy', 'worldview', 'history', 'economics']) {
   const target = path.join(dist, side, 'index.html');
   const html = fs.readFileSync(target, 'utf8');
   fs.writeFileSync(target, html.replace('</body>', () => entry + '</body>'));

@@ -1,4 +1,5 @@
 ---
+import Cluster from '../Cluster.astro';
 import {sections,headStart,stage} from '../research';
 export function getStaticPaths(){
  return ['economist','builder','photographer','person'].map(side=>({params:{side}}));
@@ -11,20 +12,20 @@ const link=(label:string,path:string)=>path.startsWith('https:')?`<a href="${pat
 // picture into the next page (see view-transition-name below).
 // The addresses keep their first names, so old links still work.
 const sides:Record<string,[string,string,string]>={
- economist:['Social Science','desert/1-960.webp','Roads, water and regimes'],
+ worldview:['Worldview','philosophy-book.webp','Philosophy, history, economics'],
+ economist:['Research','desert/1-960.webp','Roads, water and regimes'],
  photographer:['Art','desert/3-960.webp','Desert, in three photographs'],
- builder:['Action','arches.svg','What outlasts the person who starts it'],
- journey:['Journey','desert/2-960.webp','A name, and some questions'],
- philosophy:['Philosophy','philosophy-book.webp','Blut und Wille'],
+ builder:['Practice','arches.svg','From thought to reality'],
+ journey:['Person','desert/2-960.webp','A name, and some questions'],
 };
 const about:Record<string,string>={
- economist:'Research and case studies by Lawrence Zhang on Michigan’s Depression-era roads, Tucson’s water and why regimes end.',
- builder:'How Lawrence Zhang builds and hands over institutions: the Economics Student Association, PhaPhor, EV charging, a student fee board and Global Shapers.',
+ economist:'Research and case studies by Lawrence Zhang on Michigan’s Depression-era roads, Tucson’s water and why regimes end, each with its question, method, finding and caveat.',
+ builder:'From thought to reality: what Lawrence Zhang set out to do with PhaPhor, the Economics Student Association, Global Shapers and EconCats, how, and what has come of it so far.',
  person:'Lawrence Zhang on growing up between China and the United States, choosing a name, and the questions behind the work.',
  photographer:'Desert and Waterlines, two photographic sequences by Lawrence Zhang.',
 };
 // Where each picture's subject sits, so the tall crop keeps it in frame.
-const focus:Record<string,string>={economist:'48% 70%',builder:'56% 46%',journey:'23% 64%',photographer:'50% 54%',philosophy:'50% 55%'};
+const focus:Record<string,string>={economist:'48% 70%',builder:'56% 46%',journey:'23% 64%',photographer:'50% 54%',worldview:'50% 55%'};
 const journey=`<nav class="journey" aria-label="Perspectives">${Object.entries(sides).map(([name,[title,img,line]])=>name===side
  ?`<span aria-current="page"><img src="../${img}" alt="" style="object-position:${focus[name]}"><span class="glass"><b>${title}</b><small>You are here</small></span></span>`
  :`<a href="../${name}/index.html"><img loading="lazy" src="../${img}" alt="" style="view-transition-name:${name};object-position:${focus[name]}"><span class="glass"><b>${title}</b><small>${line}</small></span></a>`).join('')}</nav>`;
@@ -34,19 +35,23 @@ const size=[[2048,1021],[2048,1016],[1602,1962]];
 const hero=(i:number,alt:string)=>`<img width="${size[i-1][0]}" height="${size[i-1][1]}" style="view-transition-name:${side}" src="../desert/${i}-960.webp" srcset="../desert/${i}-960.webp 960w, ../desert/${i}-1280.webp 1280w, ../desert/${i}-2048.webp ${i===3?1602:2048}w" sizes="(max-width:800px) 100vw, 50vw" alt="${alt}">`;
 const study=(slug:string,label='Read the case study')=>link(label,'work/'+slug+'/index.html');
 const pages: Record<string,string>={
- economist:`<header><h1>Social Science</h1><h2>Who pays, who gains, and what happens when it stops working?</h2></header>
+ economist:`<header><h1>Research</h1><h2>Who pays, who gains, and what happens when it stops working?</h2></header>
  ${sections(hero(1,'A walker crossing a ridge under a pale sky').replace('50vw','1240px'))}`,
- builder:`<header><h1>Action</h1><h2>Who runs the next meeting?</h2></header>
- <section><div><img style="view-transition-name:builder" src="../arches.svg" alt="A sequence of sunlit arches"><small>Provisional illustration</small></div>
- <div><h3>Three groups, one association</h3><p>I founded the Economics Student Association by bringing three groups together. Each had something people came for, so the work was deciding what to keep.</p>
- <dl><dt>3</dt><dd>Eller Economics Society<br>Women in Economics Club<br>Omicron Delta Epsilon, Arizona Beta</dd><dt>1</dt><dd>Economics Student Association, 2026</dd></dl>
- ${study('esa','How it came together')}</div></section>
- <section><h3>Handing it over</h3><div><p>I plan to leave in 2027. Our planning sheet gives each task to a role, so a new person takes on the work by taking the role. A decision log shows the next board what was agreed and when. I’ve written guides for each role, and they still have to survive a real handover.</p>${link('The leadership transition','work/esa/index.html#handing-it-over')}</div></section>
- <section><h3>Connecting a course of study to a job</h3><div><p>I’m a co-founder and Strategy Lead at PhaPhor. Our work brings academic and career advising together. Think of a student deciding whether to change majors: which courses still count, and what could they do next?</p>${study('phaphor')}</div></section>
- <section><h3>A place for a charging station</h3><div><p>A charger needs land that belongs to someone else. In Hubei, China, I led a project that began with business and land owners, and with how to share the revenue.</p>${study('ev-charging')}</div></section>
- <section><h3>Who gets heard in a budget?</h3><div><p>I designed surveys for the board that advises on about $4 million a year in student fee funding, and I voted on it. A survey can reach people who would never come to the meeting. It still misses some of them.</p>${study('fee-board')}</div></section>
- <section><h3>Starting a team in Tucson</h3><div><p>I lead the Tucson team of the Global Shapers Phoenix Hub. It is early, and there is no finished project yet.</p>${study('global-shapers','What the work is so far')}</div></section>`,
- person:`<header><h1>Journey</h1><h2>Lawrence Zhang <span lang="zh-Hant">張郡科</span></h2>${link('Enter Journey','journey/index.html')}</header>
+ builder:`<header><h1>Practice</h1><h2>From thought to reality</h2></header>
+ <section>__CLUSTER__</section>
+ <section id="phaphor"><div><img class="emblem" src="../space/still/grain-phaphor.webp" width="640" height="640" alt=""></div>
+ <div><h3>PhaPhor</h3><dl class="steps"><dt>Idea</dt><dd>Students often weigh two choices together: what to study, and where it might lead. After a change of major, which courses still count, and what could they do next?</dd><dt>Execution</dt><dd>I’m a co-founder and Strategy Lead at PhaPhor. Our work brings academic and career advising together.</dd><dt>Outcome so far</dt><dd>Early stage. There are no results to report yet.</dd></dl>
+ ${study('phaphor')}${link('PhaPhor','https://phaphor.com')}</div></section>
+ <section id="esa"><div><img class="emblem" src="../space/still/grain-esa.webp" width="640" height="640" alt=""></div>
+ <div><h3>Economics Student Association</h3><dl class="steps"><dt>Idea</dt><dd>Three economics groups at Arizona served many of the same students, with separate calendars and separate meetings. Each had something people came for, so the work was deciding what to keep.</dd><dt>Execution</dt><dd>We reactivated the honor society chapter, and that summer the three groups became one association. Our planning sheet gives each task to a role, and a decision log shows the next board what was agreed and when.</dd><dt>Outcome so far</dt><dd>One association since 2026, where members sign up once. I plan to leave in 2027. The role guides still have to survive a real handover.</dd></dl>
+ ${study('esa','How it came together')}${link('The leadership transition','work/esa/index.html#handing-it-over')}</div></section>
+ <section id="global-shapers"><h3>Global Shapers, Tucson</h3><div><dl class="steps"><dt>Idea</dt><dd>The nearest hub is in Phoenix, about two hours away by road. How do people in Tucson take part in a hub based in another city?</dd><dt>Execution</dt><dd>I lead the Tucson team of the Phoenix Hub, and I serve on its recruitment and onboarding committee.</dd><dt>Outcome so far</dt><dd>Early. There is no finished project yet.</dd></dl>
+ ${study('global-shapers','What the work is so far')}</div></section>
+ <section id="econcats"><h3>EconCats</h3><div><dl class="steps"><dt>Idea</dt><dd>Give the association, its history and its research one public place.</dd><dt>Execution</dt><dd>The site carries ESA’s programs, the story of the groups behind it, and the research it publishes.</dd><dt>Outcome so far</dt><dd>Live. One of its pages publishes a model together with its data and its failures.</dd></dl>
+ ${link('econcats.com','https://econcats.com')}${link('Research published by ESA','https://econcats.com/research')}</div></section>
+ <section id="also"><h3>Also in practice</h3><div><h4>A place for a charging station</h4><p>A charger needs land that belongs to someone else. In Hubei, China, I led a project that began with business and land owners, and with how to share the revenue.</p>${study('ev-charging')}
+ <h4>Who gets heard in a budget?</h4><p>I designed surveys for the board that advises on about $4 million a year in student fee funding, and I voted on it. A survey can reach people who would never come to the meeting. It still misses some of them.</p>${study('fee-board')}</div></section>`,
+ person:`<header><h1>Person</h1><h2>Lawrence Zhang <span lang="zh-Hant">張郡科</span></h2>${link('Enter Journey','journey/index.html')}</header>
  <section><div>${hero(2,'A figure looking toward a mountain').replace('50vw','1240px')}<small>Desert　 /　 02</small></div><div><h3>Between two places</h3>
  <p>I grew up between China and the United States, and I’m a first-generation student. I arrived in Arizona closed off. I learned to lead by starting conversations first and joining everything I could.</p>
  <p>One question stayed with me through all of it. How do we build organizations that help people see the systems they live in?</p></div></section>
@@ -70,12 +75,15 @@ const pages: Record<string,string>={
  <figure id="water-3"><a href="../waterlines/3.jpg"><img loading="lazy" src="../waterlines/3.jpg" width="1080" height="1080" alt="A red windmill reflected in the water"></a><figcaption><small>03 / 04　Windmill</small></figcaption></figure>
  <figure id="water-4"><a href="../waterlines/4.jpg"><img loading="lazy" src="../waterlines/4.jpg" width="1080" height="1080" alt="Mountain ridges reflected in a still lake"></a><figcaption><small>04 / 04　Lake</small></figcaption></figure>`
 };
+const extra=side==='builder'?import.meta.glob<string>('../lens.css',{query:'?raw',import:'default',eager:true})['../lens.css']:'';
 const css=import.meta.glob<string>('../depth.css',{query:'?raw',import:'default',eager:true})['../depth.css'];
 const look=import.meta.glob<string>('../look.css',{query:'?raw',import:'default',eager:true})['../look.css'];
 // Enhance only the Art route. The original plates remain the static and deep-link view.
 const gallery = side === 'photographer'
   ? '<div id="volumes" hidden></div><script type="module" src="/volumes.js"></script>'
   : side === 'economist' ? stage : '';
-const output=shell.replace('</head>','<style>'+css+look+'</style>'+(side==='economist'?headStart:'')+'</head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,gallery+'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Perspectives</a>'+pages[side]+rooms+journey+'</article>');
+const output=shell.replace('</head>','<style>'+css+look+extra+'</style>'+(side==='economist'?headStart:'')+'</head>').replace('<body','<body data-side="'+side+'"').replaceAll(/((?:name|property)="(?:og:)?description" content=")[^"]*/g,(_,k)=>k+about[side]).replace(/<article class="side"[\s\S]*?<\/article>/,gallery+'<article class="depth" data-side="'+side+'"><a class="back" href="../index.html#explore">← Perspectives</a>'+pages[side]+rooms+journey+'</article>');
+const [before,after]=output.split('__CLUSTER__');
+const names:Record<string,[string,string]>={phaphor:['PhaPhor','#phaphor'],esa:['ESA','#esa']};
 ---
-<Fragment set:html={output}/>
+<Fragment set:html={before}/>{after&&<Cluster group="practice" names={names}/>}{after&&<Fragment set:html={after}/>}

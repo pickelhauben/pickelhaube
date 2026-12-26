@@ -4,14 +4,10 @@
 import Shell from '../../Shell.astro';
 import Said from '../../Said.astro';
 import Draft from '../../Draft.astro';
+import Lenses from '../../Lenses.astro';
+import Others from '../../Others.astro';
 import depth from '../../depth.css?raw';
 import own from '../../philosophy.css?raw';
-const others=[
- ['economist','desert/1-960.webp','48% 70%','Social Science'],
- ['photographer','waterlines/1.jpg','50% 50%','Art'],
- ['builder','arches.svg','56% 46%','Action'],
- ['journey','journey-walker.webp','50% 40%','Journey'],
-];
 const contents=[['origins','Origins'],['self','Mind, heart and will'],['pursuit','Pursuit'],['dormant','The Dormant Man'],['society','How a society takes shape'],['zero','The zero nobody questions'],['evidence','What is measured, and what is not'],['eunomia','Eunomia'],['torch','Keep the torch']];
 // An invented year. kind: counted = a number, zero = a box that says $0 of pay, none = no box at all.
 const year=[
@@ -70,7 +66,7 @@ const boxes=[
 <Shell title="Philosophy" side="philosophy" path="/philosophy" description="Blut und Wille, the living philosophical work Lawrence Zhang is writing on what people pursue, what holds them back, and how a society takes shape around them.">
 <style is:inline set:html={depth+own}></style>
 <article class="depth" data-side="philosophy">
- <a class="back" href="/index.html#explore">← Perspectives</a>
+ <Lenses here="philosophy"/>
 
  <div class="opening">
   <header><h1>Philosophy</h1><h2>What do people pursue, and what stands in the way?</h2></header>
@@ -226,7 +222,7 @@ const boxes=[
    <div class="record"><table><caption class="sr">Ideas on this page and what the tested model has for each</caption><thead><tr><th scope="col">On this page</th><th scope="col">In the tested model</th></tr></thead><tbody>{boxes.map(([kind,what,value])=><tr class={kind}><th scope="row"><span>{what}</span></th><td>{value&&<b>{value}</b>}<small>{kind==='part'?'A stand-in':'No box'}</small></td></tr>)}</tbody></table></div>
    <div class="two turn"><div><h4>What ought to be</h4><p>How should people live together, and what do we owe each other? This is philosophy. I can defend it with reasons, but no data will prove it.</p></div>
     <div><h4>What is</h4><p>How do societies actually form, hold together and change? This is social science. A claim here has to meet evidence, and it can turn out wrong.</p>
-     <a href="/economist/index.html">Social Science →</a></div></div>
+     <a href="/economist/index.html">Research →</a></div></div>
    <div class="turn"><p>The model has had one clean test, on one decade. If it does well, that shows the six facts carry some information about regimes. It would not make this philosophy true. If it does badly, that would not make it false. And a regime that lasts is not the same as a good society.</p>
     <p class="closing"><span>I keep them apart on purpose.</span> What I hope for should not decide what I find.</p></div></section>
 
@@ -255,7 +251,7 @@ const boxes=[
   <Said from="Light, Torch">For she would not pass down her torch. Not because of self-preservation. But for she held the torch to light the torches held by others. And only when everyone holds a torch can there be enough to light the world.</Said>
   <p>Finding your own way is not where it ends. Whatever I manage to become, I owe some of it to the person still standing in the dark.</p></section>
 
- <nav class="journey" aria-label="Other Perspectives">{others.map(([to,img,at,name])=><a href={`/${to}/index.html`}><img loading="lazy" src={`/${img}`} alt="" style={`object-position:${at}`}><span class="glass"><b>{name}</b></span></a>)}</nav>
+ <Others here="worldview"/>
 </article>
 <script is:inline>
 {

@@ -9,10 +9,11 @@ function put(f,i,x,y,z,nx,ny,nz,tone,kind){
  f.norm[2*i]=nx*l;f.norm[2*i+1]=-ny*l;f.data[2*i]=tone;f.data[2*i+1]=kind
 }
 export async function prepare(job){
- const f=job.url?await stored(job):job.book?book(job.n):sampled(job)
+ const f=job.url?await stored(job):shape(job)
  f.rim=outline({array:f.pos,count:job.n,normalized:true})
  return f
 }
+const shape=job=>job.book?book(job.n):job.carved?carved(job):sampled(job)
 export const buffers=f=>[f.pos,f.norm,f.data,...Object.values(f.rim)].map(a=>a.buffer)
 // The files keep neighbours together. In a mixed order any first part of the grains is still the whole form,
 // so a slow phone can draw fewer of them.
@@ -39,7 +40,7 @@ function sampled({parts,n,span,kind,favour,lean=.08,turn=-.18}){
    let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const l=Math.hypot(nx,ny,nz)
    if(!l)continue
    const s=(nz<0?-1:1)/l,high=favour&&(v[a+1]+(uy+wy)/3)/span>favour[0]
-   area+=high?l*favour[1]:l;areas.push(area);faces.push(v[a],v[a+1],v[a+2],ux,uy,uz,wx,wy,wz,nx*s,ny*s,nz*s)
+   area+=high?l*favour[1]:l;areas.push(area);faces.push(v[a],v[a+1],v[a+2],ux,uy,uz,wx,wy,wz,nx*s,ny*s,nz*s,kind)
   }
  }
  const F=Float32Array.from(faces),A=Float64Array.from(areas),cx=Math.cos(lean),sx=Math.sin(lean),cy=Math.cos(turn),sy=Math.sin(turn),k=.81/span
@@ -47,9 +48,55 @@ function sampled({parts,n,span,kind,favour,lean=.08,turn=-.18}){
  for(let i=0;i<n;i++){
   const t=rnd()*area;let lo=0,hi=A.length-1
   while(lo<hi){const mid=(lo+hi)>>1;if(A[mid]<t)lo=mid+1;else hi=mid}
-  const o=lo*12,u=Math.sqrt(rnd()),v=rnd(),p=u*(1-v),q=u*v
+  const o=lo*13,u=Math.sqrt(rnd()),v=rnd(),p=u*(1-v),q=u*v
   const [x,y,z]=tilt(F[o]+p*F[o+3]+q*F[o+6],F[o+1]+p*F[o+4]+q*F[o+7],F[o+2]+p*F[o+5]+q*F[o+8]),[a,b,c]=tilt(F[o+9],F[o+10],F[o+11])
-  put(f,i,x*k,y*k,z*k,a,b,c,45+Math.max(0,Math.min(197,125*c+60*b+45*rnd()+34)),kind)
+  put(f,i,x*k,y*k,z*k,a,b,c,45+Math.max(0,Math.min(197,125*c+60*b+45*rnd()+34)),F[o+12])
+ }
+ return f
+}
+// A carved form: only what the viewer can see gets grains, as many for each patch of the picture, and the sharp edges are
+// drawn out in brighter ones. Small bodies and lettering stay readable this way.
+// kinds: the grain's material, one number for a part or one for each vertex.
+function carved({parts,n,span,lean,turn}){
+ const f=blank(n),rnd=random(52361),k=.81/span,cx=Math.cos(lean),sx=Math.sin(lean),cy=Math.cos(turn),sy=Math.sin(turn)
+ const V=[],faces=[],R=320,front=new Float32Array(R*R).fill(-9),edges=new Map(),cell=v=>Math.max(0,Math.min(R-1,(v+.5)*R|0))
+ for(const {position:p,index,matrix:m,kinds} of parts){
+  const base=V.length/3
+  for(let i=0;i<p.length;i+=3){
+   const x=m[0]*p[i]+m[4]*p[i+1]+m[8]*p[i+2]+m[12],y=m[1]*p[i]+m[5]*p[i+1]+m[9]*p[i+2]+m[13],z=m[2]*p[i]+m[6]*p[i+1]+m[10]*p[i+2]+m[14],X=cy*x+sy*z,Z=cy*z-sy*x
+   V.push(X*k,(cx*y-sx*Z)*k,(sx*y+cx*Z)*k)}
+  for(let i=0;i<index.length;i+=3)faces.push([base+index[i],base+index[i+1],base+index[i+2],kinds?.length?kinds[index[i]]:kinds])
+ }
+ // What is in front, on a grid; then each face's facing, and the edges where two faces meet at an angle.
+ const keep=[]
+ for(const [a,b,c,kind] of faces){
+  const [ax,ay,az,bx,by,bz,qx,qy,qz]=[a,b,c].flatMap(i=>[V[3*i],V[3*i+1],V[3*i+2]])
+  let nx=(by-ay)*(qz-az)-(bz-az)*(qy-ay),ny=(bz-az)*(qx-ax)-(bx-ax)*(qz-az),nz=(bx-ax)*(qy-ay)-(by-ay)*(qx-ax);const l=Math.hypot(nx,ny,nz);if(l<1e-12)continue
+  const D=nz;nx/=l;ny/=l;nz/=l
+  if(Math.abs(nz)>1e-3)for(let j=cell(Math.min(ay,by,qy));j<=cell(Math.max(ay,by,qy));j++)for(let i=cell(Math.min(ax,bx,qx));i<=cell(Math.max(ax,bx,qx));i++){
+   const x=(i+.5)/R-.5,y=(j+.5)/R-.5,u=((x-ax)*(qy-ay)-(y-ay)*(qx-ax))/D,v=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/D
+   if(u>=-.02&&v>=-.02&&u+v<=1.02)front[j*R+i]=Math.max(front[j*R+i],az+u*(bz-az)+v*(qz-az))}
+  const back=nz<0;if(back){nx=-nx;ny=-ny;nz=-nz}
+  const t=keep.push({p:[ax,ay,az,bx-ax,by-ay,bz-az,qx-ax,qy-ay,qz-az],n:[nx,ny,nz],back,kind,w:l*(nz+.06)*(kind===226?.7:1)})-1
+  const name=i=>[0,1,2].map(c=>Math.round(V[3*i+c]*4000)).join()
+  for(const [i,j] of [[a,b],[b,c],[c,a]]){const g=name(i),h=name(j),key=g<h?g+'|'+h:h+'|'+g,e=edges.get(key);if(e)e.t.push(t);else edges.set(key,{i,j,t:[t]})}
+ }
+ const lines=[],sum=[],lengths=[];let area=0,length=0
+ for(const {w} of keep)sum.push(area+=w)
+ for(const {i,j,t} of edges.values()){
+  const [p,q]=[keep[t[0]],keep[t[t.length-1]]],same=Math.abs(p.n[0]*q.n[0]+p.n[1]*q.n[1]+p.n[2]*q.n[2]);// Kept: creases, open rims, and the outline of anything round.
+  if(t.length>1&&same>.84&&p.back===q.back)continue
+  const s=[V[3*i],V[3*i+1],V[3*i+2]],e=[V[3*j]-s[0],V[3*j+1]-s[1],V[3*j+2]-s[2]],h=p.n.map((v,c)=>v+q.n[c]);h[2]+=.5
+  lines.push({s,e,n:h,kind:p.kind});lengths.push(length+=Math.hypot(e[0],e[1])+1e-4)}
+ const pick=(a,t)=>{let lo=0,hi=a.length-1;while(lo<hi){const m=lo+hi>>1;if(a[m]<t)lo=m+1;else hi=m}return lo}
+ const share=lines.length?.30:0
+ for(let i=0,tries=0;i<n;){
+  const edge=rnd()<share;let x,y,z,o,tone
+  if(edge){o=lines[pick(lengths,rnd()*length)];const t=rnd(),j=()=>(rnd()+rnd()-1)*.0022;x=o.s[0]+t*o.e[0]+j();y=o.s[1]+t*o.e[1]+j();z=o.s[2]+t*o.e[2];tone=(o.kind===226?120:172)+58*rnd()}
+  else{o=keep[pick(sum,rnd()*area)];const u=Math.sqrt(rnd()),v=rnd(),a=u*(1-v),b=u*v,p=o.p;x=p[0]+a*p[3]+b*p[6];y=p[1]+a*p[4]+b*p[7];z=p[2]+a*p[5]+b*p[8]
+   const lit=Math.max(0,-.42*o.n[0]+.58*o.n[1]+.70*o.n[2]);tone=62+120*lit*lit+50*Math.max(0,lit-.8)+44*rnd()}
+  if(z<front[cell(y)*R+cell(x)]-.016&&++tries<n*12)continue
+  put(f,i++,x,y,z,...o.n,Math.min(250,tone),o.kind)
  }
  return f
 }

@@ -1,0 +1,40 @@
+---
+import Shell from '../../Shell.astro';
+import Draft from '../../Draft.astro';
+import Said from '../../Said.astro';
+import Lenses from '../../Lenses.astro';
+import Others from '../../Others.astro';
+import css from '../../depth.css?raw';
+import look from '../../look.css?raw';
+import lens from '../../lens.css?raw';
+const preview=process.env.WORLDVIEW_PREVIEW==='1';
+// Each idea stands on an example that is already on this site.
+const ideas=[
+ ['Incentives','What does the arrangement reward?','With a fixed rent, the owner of a parking lot is paid the same whether anyone charges a car or not. With a share of revenue, the owner earns more when the charger is used, and so has a reason to keep it easy to reach.','/work/ev-charging/index.html','Finding a place for a charging station'],
+ ['Constraints','What could this person actually have done?','A free evening course opens in a town. One person wants to go, but there is no bus and their shift ends late. From outside, that looks the same as not wanting to.','/philosophy/index.html#pursuit','Four people, one course'],
+ ['Value','What is it worth, and to whom?','Evenings spent nursing a parent earn nothing, and a record of pay is right to say so. The mistake comes when someone reads that zero as what the evenings were worth.','/philosophy/index.html#zero','The zero nobody questions'],
+ ['Coordination','How do people with different aims get anything done together?','Price is one way. Neighbors who share a well coordinate through norms, with nobody in charge. A hospital mixes several ways at once.','/philosophy/index.html#society','Eight orders'],
+ ['Trade-offs','What is given up?','Replacing an old water pipe costs money now. The benefit is mostly something that doesn’t happen: an outage, a closed road, a business that can’t open.','/work/tucson-water/index.html','A day without water'],
+];
+---
+<Shell title="Economics" side="worldview" path="/economics" description="Economics as a lens: incentives, constraints, value, coordination and trade-offs, each with an everyday example.">
+<style is:inline set:html={css+look+lens}></style>
+<article class="depth" data-side="worldview">
+ <Lenses here="economics"/>
+ <header><h1>Economics</h1><h2>Why would someone choose that?</h2></header>
+ <section><div><img class="emblem" src="/space/still/grain-economics.webp" width="640" height="640" alt="A supply curve and a demand curve crossing at a gold coin, drawn in points of light"></div>
+  <div><h3>A set of questions</h3><Draft kind="New"/>
+   <p>I study economics. It gave me tools for understanding institutions: what they reward, what they count, and whom they leave out.</p>
+   <p>This page is about how those tools work as a way of thinking. What I have found with them is under Research.</p>
+   <a href="/economist/index.html">Research →</a></div></section>
+ <section><div><h3>Five questions to start with</h3><Draft kind="New"/></div>
+  <ul class="items">{ideas.map(([name,question,text,to,label])=><li><h4>{name}</h4><p><b>{question}</b></p><p>{text}</p><a href={to}>{label} →</a></li>)}</ul></section>
+ <section><div><h3>What the tools cannot say</h3></div>
+  <div><p>A tool does not tell you what it should be used for. That part comes from elsewhere.</p>
+   <Said from="Economics">The final purpose of economics is to maximize the potential of mankind. Well, at least in the context of this book.</Said>
+   <a href="/philosophy/index.html#origins">Where that comes from, in Philosophy →</a></div></section>
+ {preview&&<section id="own-words"><div><h3>In your own words</h3></div>
+  <div><p class="gap">[LAWRENCE: a time one of these five questions changed what you did or believed. This section shows only in the private preview.]</p></div></section>}
+ <Others here="worldview"/>
+</article>
+</Shell>

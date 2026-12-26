@@ -1,0 +1,13 @@
+---
+// Worldview's three lenses, so each page is one step from the other two.
+interface Props { here?:string }
+const {here}=Astro.props;
+const all=[['philosophy','Philosophy'],['history','History'],['economics','Economics']];
+---
+<nav class="lenses" aria-label="Worldview"><a href="/worldview/index.html">Worldview</a>{all.map(([id,name])=>id===here?<span aria-current="page">{name}</span>:<a href={`/${id}/index.html`}>{name}</a>)}</nav>
+<style is:global>
+.depth .lenses{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(12px,4vw,24px);margin-bottom:28px;font:500 16px var(--font-sans)}
+.depth .lenses>*{display:inline-flex;align-items:center;min-height:44px}
+.depth .lenses a:first-child:after{content:"/";margin-left:clamp(12px,4vw,24px);opacity:.5}
+.depth .lenses [aria-current]{color:var(--color-accent)}
+</style>
