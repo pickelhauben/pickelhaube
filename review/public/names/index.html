@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three names · Lawrence Zhang</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Three names of one person: 張郡科, Lawrence and Pickelhaube, on the three sides of one sculpture.">
+<link rel="canonical" href="https://pickelhaube.vercel.app/names"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Lawrence Zhang"><meta property="og:type" content="website"><meta property="og:title" content="Three names · Lawrence Zhang"><meta property="og:description" content="Three names of one person: 張郡科, Lawrence and Pickelhaube, on the three sides of one sculpture."><meta property="og:url" content="https://pickelhaube.vercel.app/names"><meta property="og:image" content="https://pickelhaube.vercel.app/og/names.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14100a">
+<link rel="preload" href="/_astro/Parisienne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="triptych.css">
+<script type="importmap">{"imports":{"three":"/space/three.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#zhang-junke">Skip to the first name</a>
+<header class="bar">
+ <a class="back" href="/person/index.html">Person</a>
+ <nav aria-label="Three names">
+  <a href="#zhang-junke"><img src="img/name.webp" width="1138" height="420" alt="張郡科"></a>
+  <a href="#lawrence">Lawrence</a>
+  <a href="#pickelhaube">Pickelhaube</a>
+ </nav>
+</header>
+
+<div class="stage" id="stage" aria-hidden="true"><canvas id="view"></canvas></div>
+<!-- One link per face. The script fits each to the outline its wall has on screen and takes it away while the wall faces elsewhere. -->
+<div class="hits" id="hits" role="group" aria-label="The sculpture. Choose a side, or turn it with the left and right arrow keys.">
+ <a href="#zhang-junke" data-face="0" aria-label="Read about 張郡科"></a>
+ <a href="#lawrence" data-face="1" aria-label="Read about Lawrence"></a>
+ <a href="#pickelhaube" data-face="2" aria-label="Read about Pickelhaube"></a>
+</div>
+
+<main>
+ <section class="open" id="start" data-az="-60" data-el="11" data-d="6.0" data-side="right">
+  <div class="still"><img src="img/s-60.webp" width="860" height="1080" alt="A three-sided sculpture seen on its edge. On the left, a brass helmet seal on dark steel. On the right, 張郡科 cut into ivory.">
+   <!--STATIC-HITS--><a class="face" href="#zhang-junke" aria-label="Read about 張郡科" style="clip-path:polygon(50% 91.3%, 51.5% 88.8%, 54.1% 86.5%, 57.7% 84.6%, 62.3% 82.9%, 67.8% 81.4%, 74.3% 80.1%, 76.6% 67.8%, 78.5% 55.5%, 79.9% 43%, 80.8% 30.5%, 81.4% 17.7%, 81.7% 4.7%, 77% 7.7%, 72.6% 9.9%, 68.6% 11.4%, 64.9% 12.4%, 61.5% 12.8%, 58.5% 12.9%, 55.8% 12.5%, 53.5% 11.4%, 51.6% 9.4%, 50% 6.5%, 50% 21.7%, 50% 36.6%, 50% 51%, 50% 65%, 50% 78.4%)"></a><a class="face" href="#pickelhaube" aria-label="Read about Pickelhaube" style="clip-path:polygon(25.7% 80.1%, 32.2% 81.4%, 37.7% 82.9%, 42.3% 84.6%, 45.9% 86.5%, 48.5% 88.8%, 50% 91.3%, 50% 78.4%, 50% 65%, 50% 51%, 50% 36.6%, 50% 21.7%, 50% 6.5%, 48.4% 9.4%, 46.5% 11.4%, 44.2% 12.5%, 41.5% 12.9%, 38.5% 12.8%, 35.1% 12.4%, 31.4% 11.4%, 27.4% 9.9%, 23% 7.7%, 18.3% 4.7%, 18.6% 17.7%, 19.2% 30.5%, 20.1% 43%, 21.5% 55.5%, 23.4% 67.8%)"></a></div>
+  <div class="text"><h1>Three names</h1><p class="lead">Each name is one side of the same person. <span class="byhand">Turn the sculpture, or choose a name.</span></p></div>
+ </section>
+
+ <section class="chapter" id="zhang-junke" tabindex="-1" data-az="0" data-el="4" data-d="5.8" data-side="right" aria-labelledby="h-zhang">
+  <div class="still"><img loading="lazy" src="img/s0.webp" width="860" height="1080" alt="The ivory side: 張郡科 cut into the surface and filled with ink."></div>
+  <div class="text">
+   <h2 id="h-zhang"><img src="img/name.webp" width="1138" height="420" alt="張郡科"></h2>
+   <p class="lead">Chinese roots.</p>
+   <dl>
+    <div><dt><img src="img/zhang.webp" width="548" height="420" alt="張"></dt><dd>My family name carries a bow on its left side. The <i>Shuowen Jiezi</i>, an early Chinese dictionary, explains the character as stringing a bow. One clan tradition traces the name to an overseer of bows.</dd></div>
+    <div><dt><img src="img/jun.webp" width="354" height="420" alt="郡"></dt><dd>Historically an administrative territory, often translated as a commandery.</dd></div>
+    <div><dt><img src="img/ke.webp" width="339" height="420" alt="科"></dt><dd>Can mean a discipline, a classification or the old examinations. It does not necessarily mean science.</dd></div>
+   </dl>
+   <blockquote>I like that a name can hold a tool, a job and a story about where people came from.</blockquote>
+   <button class="again" type="button" data-again="0">Write it again</button>
+  </div>
+ </section>
+
+ <section class="edge between" data-az="60" data-el="9" data-d="6.1" data-side="centre">
+  <div class="left"><img src="img/zhang.webp" width="548" height="420" alt="張, brushed" loading="lazy"></div>
+  <div class="still"><img loading="lazy" src="img/s60.webp" width="860" height="1080" alt="The brass edge between the ivory side and the pine side."></div>
+  <div class="right"><img src="img/sign-zhang.webp" width="273" height="133" alt="Zhang, handwritten" loading="lazy"></div>
+  <h2>The signature carries the family name.</h2>
+ </section>
+
+ <section class="chapter flip" id="lawrence" tabindex="-1" data-az="120" data-el="4" data-d="5.8" data-side="left" aria-labelledby="h-law">
+  <div class="still"><img loading="lazy" src="img/s120.webp" width="860" height="1080" alt="The dark pine side: the signature Lawrence Zhang written in raised brass."></div>
+  <div class="text">
+   <h2 id="h-law"><img src="img/signature.webp" width="600" height="133" alt="Lawrence"></h2>
+   <p class="lead">Ryuichi Sakamoto’s score for <i>Merry Christmas, Mr. Lawrence</i> helped me choose Lawrence.</p>
+   <ul class="names">
+    <li>Sometimes I go by <b>Laurentius.</b></li>
+    <li>Some friends call me <b>Lorenzo.</b></li>
+    <li><b>Lawrencio</b> was my own invention.</li>
+   </ul>
+   <p>I also love <i>Lawrence of Arabia</i>. The cut from a match to the desert is one reason I wanted a horizon in the opening here.</p>
+   <figure><img loading="lazy" src="img/desert.webp" width="1280" height="635" alt="A figure looking toward a mountain"></figure>
+   <button class="again" type="button" data-again="1">Write it again</button>
+  </div>
+ </section>
+
+ <section class="edge" data-az="180" data-el="9" data-d="6.0" data-side="left">
+  <div class="still"><img loading="lazy" src="img/s180.webp" width="860" height="1080" alt="The brass edge between the pine side and the steel side."></div>
+  <div class="text"><img class="portrait" loading="lazy" src="img/portrait.webp" width="900" height="1125" alt="Chalk portrait in profile, long hair flowing into the ground, a small ornate spike above the head, signed Pickelhaube.">
+  <h2>The portrait is signed Pickelhaube.</h2></div>
+ </section>
+
+ <section class="chapter" id="pickelhaube" tabindex="-1" data-az="240" data-el="4" data-d="5.8" data-side="right" aria-labelledby="h-pick">
+  <div class="still"><img loading="lazy" src="img/s240.webp" width="860" height="1080" alt="The steel side: the Heritage seal raised in brass."></div>
+  <div class="text">
+   <h2 id="h-pick" class="word">Pickelhaube</h2>
+   <p class="lead">The artistic persona.</p>
+   <figure class="bare"><img loading="lazy" src="img/helmet.webp" width="900" height="1125" alt="A dark steel helmet with a brass spike, a burgundy band and a three-colour crest."></figure>
+   <button class="again" type="button" data-again="2">Raise it again</button>
+  </div>
+ </section>
+
+ <section class="edge" data-az="300" data-el="9" data-d="6.0" data-side="right">
+  <div class="still"><img loading="lazy" src="img/s-60.webp" width="860" height="1080" alt="The brass edge between the steel side and the ivory side, where the walk began."></div>
+  <div class="text"><picture><source media="(max-width:819px)" srcset="/names/img/tucson-tall.webp" width="780" height="1200"><img class="ink" loading="lazy" src="img/tucson.webp" width="1200" height="750" alt="Ink painting: copper mountains, saguaros, a path running on into the distance, a walker and the name 張郡科."></picture>
+  <blockquote>I arrived in Arizona closed off. I learned to lead by starting conversations first and joining everything I could.</blockquote></div>
+ </section>
+
+ <section class="above" id="together" data-az="360" data-el="89" data-d="4.7" data-side="right">
+  <div class="still"><img loading="lazy" src="img/s0-top.webp" width="860" height="1080" alt="The sculpture from above: ivory, pine and steel meet at one brass centre, all the same size."></div>
+  <div class="text">
+   <h2>From above, no side comes first.</h2>
+   <ul class="three">
+    <li><a href="#zhang-junke"><img src="img/name.webp" width="1138" height="420" alt="張郡科" loading="lazy"></a></li>
+    <li><a href="#lawrence"><img src="img/signature.webp" width="600" height="133" alt="Lawrence" loading="lazy"></a></li>
+    <li><a href="#pickelhaube">Pickelhaube</a></li>
+   </ul>
+   <p class="on"><a href="/journey/index.html">Enter Journey</a><a href="/person/index.html">Back to Person</a></p>
+  </div>
+ </section>
+</main>
+<script type="module" src="triptych.js"></script>
+</body>
+</html>
