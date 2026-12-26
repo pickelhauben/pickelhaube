@@ -1,4 +1,5 @@
 import * as T from './three.js'
+import {GROUPS,FULL,PAVILION,group as bodies,place} from './bodies.js'
 export async function model(id){
  const b=await (await fetch('/space/'+id+'.glb')).arrayBuffer(),n=new DataView(b).getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,n)))
  function attr(i){const a=j.accessors[i],v=j.bufferViews[a.bufferView],A=({5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array})[a.componentType];if(v.byteStride||a.sparse)throw Error('Unsupported accessor');return new A(b,28+n+(v.byteOffset||0)+(a.byteOffset||0),a.count*(a.type==='VEC3'?3:1))}
@@ -24,6 +25,7 @@ export async function model(id){
  g.setAttribute('position',new T.Float32BufferAttribute(v.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(v.n,3));g.setIndex(v.i)
  const color=new T.Color().fromArray(p.baseColorFactor||[1,1,1])
  const mat=new T.MeshStandardMaterial({color,metalness:(p.metallicFactor??1)*.75,roughness:p.roughnessFactor??1,side:T.DoubleSide,emissive:j.materials[k].emissiveFactor?new T.Color().fromArray(j.materials[k].emissiveFactor):color.clone().multiplyScalar(.085)})
+ mat.userData.kind=j.materials[k].extras?.kind
  group.add(new T.Mesh(g,mat))
  }
  return group
@@ -42,6 +44,7 @@ export async function light(id){
  const map=strip(({color})=>[...new T.Color().fromArray(color).convertLinearToSRGB().toArray(),1],T.SRGBColorSpace)
  const glow=strip(({color,glow})=>[...(glow?new T.Color().fromArray(glow):new T.Color().fromArray(color).multiplyScalar(.085)).convertLinearToSRGB().toArray(),1],T.SRGBColorSpace)
  const surface=strip(({metallic,roughness})=>[0,roughness,metallic*.75,1],T.NoColorSpace)
+ if(palette[0].kind!==undefined)g.userData.kinds=Uint8Array.from({length:P.count},(_,i)=>palette[uv[i*2]*k|0].kind)
  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({map,metalnessMap:surface,roughnessMap:surface,metalness:1,roughness:1,side:T.DoubleSide,emissive:0xffffff,emissiveMap:glow}))
  mesh.position.fromArray(j.nodes[0].translation);mesh.scale.fromArray(j.nodes[0].scale)
  return new T.Group().add(mesh)
@@ -69,15 +72,24 @@ roughnessFactor=clamp(mix(roughnessFactor+.22+.12*fine,roughnessFactor+.16+.40*g
  }})
 }
 export async function pieces(){
- const small=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches,ids=['socialScience','art','journey','philosophy','camera','poetry','action']
+ const small=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches,parts=Object.values(GROUPS).flatMap(g=>g.bodies.map(b=>b.id)),ids=['socialScience','art','journey','camera','poetry',...parts,...(PAVILION?['action']:[])]
  // Phones, upright or on their side, get the light copies; if one is missing, its original is used.
  const load=small?id=>light(id).catch(e=>{console.warn(e);return model(id)}):model
  // The camera and the pen are Art's companions: without them the rest still appears.
  const groups=await Promise.all(ids.map(id=>['camera','poetry'].includes(id)?load(id).catch(e=>console.warn(id,e)):load(id)))
  for(const o of groups)if(o){const b=new T.Box3().setFromObject(o);o.position.sub(b.getCenter(new T.Vector3()));o.userData.size=Math.max(...b.getSize(new T.Vector3()).toArray())}
- for(const id of ['action','socialScience'])weather(groups[ids.indexOf(id)],1)
+ const of=id=>groups[ids.indexOf(id)]
+ for(const id of ['action','socialScience',...parts])if(id!=='philosophy'&&of(id))weather(of(id),1)
  return id=>({satellites})=>{
- if(satellites)Object.values(satellites).forEach((s,i)=>{if(groups[4+i])s.add(groups[4+i])})
- return {object:groups[ids.indexOf(id)]}
+ if(satellites)for(const [name,s] of [['camera',satellites.photography],['poetry',satellites.poetry]])if(of(name))s.add(of(name))
+ const set=bodies(id)
+ if(set){
+ // The small copy keeps the same places as the grains in the center, and moves with them.
+ const object=new T.Group(),at=[],made=set.bodies.map(b=>{const outer=new T.Group(),inner=new T.Group();inner.rotation.set(...b.view,0);inner.add(of(b.id));outer.add(inner);object.add(outer);return {outer,inner,size:of(b.id).userData.size}})
+ const frame=({seconds})=>place(set,seconds,at).forEach((b,k)=>{const o=made[k].outer;o.position.set(b.x,b.y,b.z);o.rotation.y=b.yaw;o.scale.setScalar(1.25*b.s*FULL/made[k].size)})
+ frame({seconds:0})
+ return {object,frame,span:1.15,bodies:made}
+ }
+ return {object:of(id==='practice'?'action':id)}
  }
 }

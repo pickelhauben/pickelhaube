@@ -1,11 +1,11 @@
-// Turns the Social Science sections into a spiral you travel by scrolling. The sections in the page stay the only
+// Turns the Research sections into a spiral you travel by scrolling. The sections in the page stay the only
 // source of words and links; without this script, WebGL or motion they are the page.
 import {quality} from '../space/quality.js';
 
 const root=document.documentElement,host=document.getElementById('spiral'),article=document.querySelector('article.depth');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const projects=[...article.querySelectorAll('section[data-project]')].map(el=>({id:el.id,el,object:el.dataset.project,line:el.dataset.line,status:el.dataset.status,
- title:el.querySelector('h3').textContent,brief:el.querySelector('[data-brief]'),links:[...el.querySelectorAll('[data-links] a')]}));
+ title:el.querySelector('h3').textContent,brief:el.querySelector('[data-brief]'),trace:el.querySelector('[data-trace]'),links:[...el.querySelectorAll('[data-links] a')]}));
 const N=projects.length,two=i=>String(i+1).padStart(2,'0');
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const remember=v=>{try{v?sessionStorage.setItem('research-view',v):sessionStorage.removeItem('research-view')}catch{}};
@@ -26,7 +26,7 @@ function dress(){
   if(words.startsWith(p.line))s.classList.add('repeats');else if(words.length<200)s.classList.add('short');s.id='spiral-'+p.id;s.inert=true;
   const t=make('h3','',p.title);t.tabIndex=-1;
   const small=make('p','tag');small.append(make('span','',two(i)),make('span','',p.status));
-  const more=make('div','more'),inner=make('div'),brief=make('div','brief');brief.append(...[...p.brief.childNodes].map(n=>n.cloneNode(true)));inner.append(brief);
+  const more=make('div','more'),inner=make('div'),brief=make('div','brief');brief.append(...[...p.brief.childNodes].map(n=>n.cloneNode(true)));inner.append(brief);const trace=p.trace?.cloneNode(true);if(trace){trace.open=false;inner.append(trace)}
   const links=make('div','links');links.append(...p.links.map(a=>a.cloneNode(true)));inner.append(links);more.append(inner);more.inert=true;more.id='more-'+p.id;
   const open=make('button','closer','Look closer');open.type='button';open.setAttribute('aria-expanded','false');open.setAttribute('aria-controls',more.id);open.onclick=()=>choose(i,true);
   s.append(small,t,make('p','line',p.line),open,more);return s});

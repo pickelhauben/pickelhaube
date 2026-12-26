@@ -1,0 +1,25 @@
+/* Worldview, History, Economics and Practice: what they add to depth.css */
+.depth .draft{width:fit-content;margin:0 0 20px;padding:3px 10px;border:1px solid var(--color-border);border-radius:4px;font:500 14px/1.5 var(--font-sans);color:var(--color-text-muted)}
+.depth .draft b{color:var(--color-accent)}
+.depth .note{font:400 15px/1.55 var(--font-sans);color:var(--color-text-muted)}
+.depth .gap{padding:10px 14px;border:1px dashed var(--color-accent);border-radius:6px;font:500 15px/1.5 var(--font-sans)}
+.depth .said{margin:28px 0}
+.said blockquote{margin:0;font:600 clamp(25px,2.4vw,34px)/1.24 var(--font-serif);color:var(--color-accent);max-width:26ch;text-wrap:pretty}
+.said blockquote:before{content:"“"}.said blockquote:after{content:"”"}
+.depth .said figcaption{display:block;margin-top:8px;font:500 14px/1.5 var(--font-sans);color:var(--color-text-muted)}
+.depth h4{margin:0 0 8px;font:600 clamp(21px,1.9vw,27px)/1.2 var(--font-serif)}
+.depth .items{display:grid;gap:32px;padding:0;margin:0;list-style:none}
+.depth .items li{max-width:none;margin:0}
+.depth .items p{margin-bottom:4px}
+.depth .wide{grid-column:1/-1}
+.depth .steps{display:block;margin:0 0 16px}
+.depth .steps dt{margin-top:18px;font:600 15px/1.4 var(--font-sans);letter-spacing:0;color:var(--color-accent)}
+.depth .steps dt:first-child{margin-top:0}
+.depth .steps dd{margin:2px 0 0;max-width:56ch;font:500 17px/1.6 var(--font-sans)}
+.depth .emblem{width:min(100%,340px);margin:0 auto}
+/* On the paper band the points of light keep a dark ground. */
+.depth section:nth-of-type(3) .emblem{padding:20px;border-radius:24px;background:var(--ink)}
+.depth .models{columns:2 280px;column-gap:var(--edge);list-style:none;padding:0;margin:0}
+.depth .models li{break-inside:avoid;max-width:none;margin:0}
+.depth section[id]{scroll-margin-top:24px}
+.depth #also h4:not(:first-child){margin-top:32px}

@@ -1,0 +1,31 @@
+---
+// A group from the Atlas as still pictures that keep the same moving places (public/space/bodies.js). Plain links without scripts;
+// they stand still when reduced motion is asked for.
+import {GROUPS,place} from '../public/space/bodies.js';
+interface Props { group:'worldview'|'practice'; names:Record<string,[string,string]> }
+const {group,names}=Astro.props;
+const at=place(GROUPS[group],group==='worldview'?70:0) as {x:number;y:number}[];
+---
+<nav class="cluster" data-group={group} aria-label={group==='worldview'?'Three lenses':'Projects'}>{GROUPS[group].bodies.map((b,k)=><a href={names[b.id][1]} style={`left:${50+at[k].x*84}%;top:${48-at[k].y*128*(group==='practice'?.88:1)}%`}><img src={`/space/still/grain-${b.id}.webp`} width="640" height="640" alt=""><b>{names[b.id][0]}</b></a>)}</nav>
+<style is:global>
+.depth section:has(>.cluster){display:block}
+.depth .cluster{position:relative;max-width:900px;aspect-ratio:900/710;margin:0 auto 48px}
+.depth .cluster[data-group=practice]{aspect-ratio:900/400}
+.depth .cluster a{position:absolute;display:block;width:30%;transform:translate(-50%,-50%);text-align:center;text-decoration:none;color:var(--color-text);border-radius:24px}
+.depth .cluster img{margin:0;max-height:none;aspect-ratio:1;height:auto}
+.depth .cluster b{display:block;margin-top:-6px;font:600 clamp(18px,2vw,26px)/1.2 var(--font-serif);text-shadow:0 0 6px var(--ink),0 0 14px var(--ink)}
+.depth .cluster a:is(:hover,:focus-visible) b{color:var(--color-accent);text-decoration:underline;text-underline-offset:5px}
+@media(max-width:700px){.depth .cluster{aspect-ratio:342/400;margin-bottom:32px}.depth .cluster[data-group=practice]{aspect-ratio:342/210}.depth .cluster a{width:34%}.depth .cluster[data-group=practice] a{width:40%}}
+</style>
+<script is:inline type="module">
+import {GROUPS,place} from '/space/bodies.js';
+const all=document.querySelectorAll('.cluster'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+let t=70,last=0,held=false;
+for(const box of all){for(const e of ['pointerenter','focusin'])box.addEventListener(e,()=>held=true);for(const e of ['pointerleave','focusout'])box.addEventListener(e,()=>held=false)}
+// It slows to a stop under a hand or the keyboard, so a body is easy to choose.
+let pace=1;
+const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;pace+=((held?0:1)-pace)*.08;
+ if(!calm.matches){t+=dt*pace;for(const box of all)place(GROUPS[box.dataset.group],box.dataset.group==='worldview'?t:t-70).forEach((b,k)=>{const a=box.children[k],d=1+b.z*.35;a.style.left=50+b.x*84+'%';a.style.top=48-b.y*128*(box.dataset.group==='practice'?.88:1)+'%';a.style.transform=`translate(-50%,-50%) scale(${d.toFixed(4)})`;a.style.zIndex=Math.round(b.z*20)+20})}
+ requestAnimationFrame(step)};
+requestAnimationFrame(step);
+</script>

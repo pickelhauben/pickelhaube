@@ -4,8 +4,8 @@
    Colour is a way to tell the pages apart. It is not a claim about what a colour does to people. */
 :root{--ivory:#f4ecda;--ivory-muted:#cbc2b0;--paper-1:#f4ecda;--paper-2:#e4d5b8;--deep:#1c3430;--gold:#d2a26a;--plum:#8b4182}
 
-/* Hub: green leads, ivory supports, antique gold accents, plum only in small marks */
-body.home{--ink:#0c1916;--band:var(--deep);--band-2:#27463f;--line:#35554d;--line-strong:#62847a;--accent:var(--gold);--accent-hover:#e9c08b;--focus:#f6d7a4;
+/* Hub and Worldview: green leads, ivory supports, antique gold accents, plum only in small marks */
+body.home,body[data-side=worldview]{--ink:#0c1916;--band:var(--deep);--band-2:#27463f;--line:#35554d;--line-strong:#62847a;--accent:var(--gold);--accent-hover:#e9c08b;--focus:#f6d7a4;
  --paper-ink:#13241f;--paper-muted:#4a5a53;--paper-accent:#7a4c17;--paper-accent-hover:#573408;--paper-line:#bfc0a6}
 /* Economist: evidence. Ink with slate blue-green */
 body[data-side=economist]{--ink:#0a1417;--band:#1b3941;--band-2:#234039;--line:#2c4a50;--line-strong:#557b81;--accent:#93c2bd;--accent-hover:#bfe0db;--focus:#d3eeea;

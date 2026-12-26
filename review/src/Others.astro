@@ -1,0 +1,7 @@
+---
+// The other Perspectives, at the foot of a page.
+interface Props { here:string }
+const {here}=Astro.props;
+const all=[['worldview','philosophy-book.webp','50% 55%','Worldview'],['economist','desert/1-960.webp','48% 70%','Research'],['photographer','waterlines/1.jpg','50% 50%','Art'],['builder','arches.svg','56% 46%','Practice'],['journey','journey-walker.webp','50% 40%','Person']];
+---
+<nav class="journey" aria-label="Other Perspectives">{all.filter(([to])=>to!==here).map(([to,img,at,name])=><a href={`/${to}/index.html`}><img loading="lazy" src={`/${img}`} alt="" style={`object-position:${at}`}><span class="glass"><b>{name}</b></span></a>)}</nav>

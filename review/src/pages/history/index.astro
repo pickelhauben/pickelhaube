@@ -1,0 +1,35 @@
+---
+import Shell from '../../Shell.astro';
+import Draft from '../../Draft.astro';
+import Said from '../../Said.astro';
+import Lenses from '../../Lenses.astro';
+import Others from '../../Others.astro';
+import css from '../../depth.css?raw';
+import look from '../../look.css?raw';
+import lens from '../../lens.css?raw';
+const preview=process.env.WORLDVIEW_PREVIEW==='1'; // shows what is still missing
+---
+<Shell title="History" side="worldview" path="/history" description="History as a lens: how economies came to be as they are, and how we decide what the past means.">
+<style is:inline set:html={css+look+lens}></style>
+<article class="depth" data-side="worldview">
+ <Lenses here="history"/>
+ <header><h1>History</h1><h2>What happened, and how would we know?</h2></header>
+ <section><div><img class="emblem" src="/space/still/grain-history.webp" width="640" height="640" alt="A tall hourglass standing on a bound volume, drawn in points of light"></div>
+  <div><h3>Economic history</h3><Draft kind="New"/>
+   <p>Economic history asks how people earned a living, how they paid for what they shared, and which rules they did it under. Those rules came from somewhere. Someone made them, for reasons that made sense in their own time.</p>
+   <p>One example I have worked on is a road budget. Michigan funded highways with a tax on gasoline. Then the Depression hit the car industry.</p>
+   <a href="/work/michigan-highways/index.html">Paying for Michigan’s roads →</a></div></section>
+ <section><div><h3>Reading the past</h3><Draft kind="New"/>
+   <p>A record is made by someone, for a purpose. Before asking what it proves, it helps to ask what it was for.</p>
+   <Said from="Abstraction">Compression necessarily discards information.</Said></div>
+  <ul class="items"><li><h4>What survived?</h4><p>The Michigan record comes from Census reports, highway department reports and Ford’s production figures. Matching federal grant figures for 1932 to 1937 are missing, so part of the story is missing.</p></li>
+   <li><h4>What is the measure?</h4><p>In the dollars of the day, a budget can look flat while prices fall and it buys more. In 1967 dollars, Michigan’s construction spending rose about 31 percent between 1929 and 1932.</p></li>
+   <li><h4>What else could explain it?</h4><p>Estimated gas tax revenue had recovered by 1934, the year construction fell hardest. So the tax can’t explain that drop on its own.</p></li></ul></section>
+ <section><div><h3>More than one reading</h3><Draft kind="New"/></div>
+  <div><p>Two careful people can read the same record and disagree. That does not make every reading equally good. A reading can leave out what doesn’t fit, or claim more than its sources can carry, and others can check it for both.</p>
+   <a href="/philosophy/index.html#zero">What a record leaves out, in Philosophy →</a></div></section>
+ {preview&&<section id="reading"><div><h3>Reading and exploring</h3></div>
+  <div><p class="gap">[LAWRENCE: which books, places or periods you keep going back to, and what each one changed for you. Nothing is listed until you write it. This section shows only in the private preview.]</p></div></section>}
+ <Others here="worldview"/>
+</article>
+</Shell>

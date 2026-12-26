@@ -23,7 +23,7 @@ export function labels(root){
  measure(all){for(const s of all){const t=s.link.querySelector('.tag');s.name={...s.name,tag:t,half:t.offsetWidth/2,high:t.offsetHeight}}},
  draw(all,centre,p,w,h,now){
  if(!centre?.on)return
- const [rw,rh]=REACH[all[p.selected]?.id]||REACH.any,to={x:centre.x,y:centre.y,w:rw*centre.unit,h:rh*centre.unit}
+ const [rw,rh]=REACH[centre.id]||REACH.any,to={x:centre.x,y:centre.y,w:rw*centre.unit,h:rh*centre.unit}
  if(!zone||p.paused)zone=to;else for(const k in to)zone[k]+=(to[k]-zone[k])*(k==='w'?.08:1)
  const focus=root.activeElement,taken=[],passed=(now-last)/1000;last=now
  // The title above and, while something is chosen, the caption below.

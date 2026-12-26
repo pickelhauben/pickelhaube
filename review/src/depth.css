@@ -45,3 +45,9 @@
 .depth .rooms a{display:block;padding:20px 0;border-top:1px solid var(--line-strong,currentColor);text-decoration:none;color:inherit}
 .depth .rooms b{display:block;font:500 clamp(28px,3vw,40px)/1.1 var(--font-serif)}
 .depth .rooms small{display:block;margin-top:6px;font-size:15px}
+.depth .trace{margin:20px 0}
+.depth .trace summary{min-height:44px;align-content:center;font:600 15px/1.4 var(--font-sans);color:var(--color-accent);cursor:pointer}
+.depth .trace dl{display:grid;grid-template-columns:7em 1fr;gap:8px 16px;align-items:start;margin:8px 0 0}
+.depth .trace dt{font:600 15px/1.6 var(--font-sans);letter-spacing:0}
+.depth .trace dd{max-width:52ch;font:500 16px/1.6 var(--font-sans)}
+@media(max-width:600px){.depth .trace dl{display:block}.depth .trace dd{margin-bottom:10px}}

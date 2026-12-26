@@ -3,6 +3,8 @@
   "buildCommand": "npm run build:review",
   "outputDirectory": "review/dist",
   "redirects": [
+    { "source": "/research", "destination": "/economist", "permanent": false },
+    { "source": "/practice", "destination": "/builder", "permanent": false },
     { "source": "/work/pathwise", "destination": "/work/phaphor", "permanent": false },
     { "source": "/work/scarritt", "destination": "/work", "permanent": false },
     { "source": "/photography/:series", "destination": "/photography", "permanent": false },

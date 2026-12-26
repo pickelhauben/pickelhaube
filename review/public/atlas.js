@@ -3,41 +3,66 @@ const host=document.querySelector('#perspectives'),r=host.shadowRoot
 if(!r)return
 const $=s=>r.querySelector(s),scene=$('#scene'),dir=$('#directory'),toggle=$('.listing'),cards=[...r.querySelectorAll('.print')],names=cards.map(c=>c.querySelector('.caption').textContent),motion=matchMedia('(prefers-reduced-motion: reduce)')
 // Five perspectives turn with the scroll; Photography and Poetry travel with Art and can be chosen the same way.
-const MAJOR=5,ART=1,last=MAJOR-1,sequence=[0,1,5,6,2,3,4]
+// Worldview and Practice hold several bodies. They orbit together; the center shows one of them at a time.
+const MAJOR=5,last=MAJOR-1,ids=cards.map(c=>c.dataset.id),ART=ids.indexOf('art')
+const parent=cards.map(c=>ids.indexOf(c.dataset.in)),parts=i=>cards.map((_,k)=>k).filter(k=>parent[k]===i)
+const sequence=ids.slice(0,MAJOR).flatMap((_,i)=>[i,...parts(i)])
 let start=0,step=1,raf=0
 host.style.setProperty('--steps',last)
-const notes=[
- 'Questions about incentives, institutions and human decisions.',
- 'Photography and poetry.',
- 'Building institutions and handing leadership on.',
- 'Places and experiences that shaped my path.',
- 'Blut und Wille and the question of becoming whole.',
- 'Photographs, in series.',
- 'Five poems, in an illustrated book.'
-]
+// A line for each; for the emblems of Practice three: the idea, how it was carried out, and what has come of it so far.
+const NOTES={
+ worldview:'How I understand the world: philosophy, history and economics, each pulling on the others.',
+ socialScience:'How I test my ideas: questions, methods, findings and their limits.',
+ art:'Photography and poetry.',
+ practice:'From thought to reality: ideas turned into tools and organizations.',
+ journey:'Places and experiences that shaped my path.',
+ photography:'Photographs, in series.',
+ poetry:'Five poems, in an illustrated book.',
+ philosophy:'Blut und Wille and the question of becoming whole.',
+ history:'How economies came to be as they are, and how we decide what the past means.',
+ economics:'Incentives, constraints, value, coordination and trade-offs.',
+ phaphor:['Weigh what to study together with where it might lead.','Co-founded a team that brings academic and career advising together.','Early stage. No results to show yet.'],
+ esa:['Three economics groups served many of the same students, apart.','Merged them, and tied the work to roles and a decision log.','One association since 2026. The first handover is planned for 2027.']
+},notes=ids.map(id=>NOTES[id]),line=i=>[notes[i]].flat().join(' ')
 let selected=-1,changed=0,prior=-1
+// What the center shows: the chosen one, or, while a group is open, each of its bodies in turn. toGo: how many turns are left.
+let shown=-1,toGo=0
+const holds=i=>i>=0&&i!==ART?parts(i):[]
 const info=$('.overview'),title=$('.name'),within=$('.within'),reset=$('.reset')
 // A preview left alone goes back to the portrait. Any tap or key starts the wait again.
-const REST=12000
+// An open group first shows each of its bodies for TURN.
+const REST=12000,TURN=6000
 let resting=0
-function rest(){
+function show(i){
+ shown=i;twins.forEach(([b,k])=>b.classList.toggle('now',k===i&&k!==selected))
+ if(scene.classList.contains('still'))still()
+}
+function rest(again=true){
+ if(again)toGo=holds(selected).length
  clearTimeout(resting)
  if(selected>=0)resting=setTimeout(()=>{
- if(paused||document.hidden||host.departure)return rest()
+ if(paused||document.hidden||host.departure)return rest(false)
+ const all=holds(selected)
+ if(all.length&&toGo>1){toGo--;show(all[(all.indexOf(shown)+1)%all.length]);queue();return rest(false)}
  const held=r.activeElement;clear()
  if(held&&$('.readout').contains(held))$('.cycle')?.focus({preventScroll:true})
- },REST)
+ },holds(selected).length?TURN:REST)
 }
 function label(){
- cards.forEach((a,k)=>{a.setAttribute('aria-label',(k===selected?'Enter ':'Preview ')+names[k]+(k>last?', part of Art':''));a.classList.toggle('front',k===selected);a.style.removeProperty('--light')})
- choices.forEach((b,k)=>b.setAttribute('aria-current',k===selected))
+ cards.forEach((a,k)=>{a.setAttribute('aria-label',(k===selected?'Enter ':'Preview ')+names[k]+(k>last?', part of '+names[parent[k]]:''));a.classList.toggle('front',k===selected);a.style.removeProperty('--light')})
+ choices.forEach((b,k)=>b.setAttribute('aria-current',k===selected));twins.forEach(([b,k])=>b.setAttribute('aria-current',k===selected))
 }
 function select(i){if(host.departure)return
  if(i<0||i>=cards.length)return
  if(selected<0&&!history.state?.atlasPreview)history.pushState({...history.state,atlasPreview:true},'',location.href)
  prior=selected; selected=i; changed=performance.now()
  scene.classList.add('selected')
- title.textContent=names[i];info.textContent=notes[i];within.hidden=i!==ART;info.classList.toggle('unseen',i===ART)
+ title.textContent=names[i];info.classList.toggle('unseen',i===ART)
+ if(Array.isArray(notes[i]))info.innerHTML=['Idea','Execution','Outcome'].map((k,j)=>`<span class=step><b>${k}</b> ${notes[i][j]}</span>`).join(' ');else info.textContent=notes[i]
+ // Art shows its two rooms; a group shows all its bodies, also while one of them is open.
+ const of=parent[i]===ART?-1:i>last?parent[i]:i;for(const b of within.children)b.hidden=+b.dataset.of!==of||+b.dataset.at===i&&i<=last
+ within.hidden=of<0||!parts(of).length
+ const all=holds(i);show(all.length?all.includes(prior)?prior:all[0]:i)
  $('#open').textContent='Enter '+names[i]+' →'
  $('#open').href=cards[i].href
  label();rest();queue()
@@ -49,7 +74,7 @@ addEventListener('popstate',()=>{cancelExit();clear(false)})
 function clear(pop=true){if(host.departure)return
  if(pop&&selected>=0&&history.state?.atlasPreview)history.back()
  prior=selected;selected=-1;changed=performance.now()
- scene.classList.remove('selected');title.textContent=info.textContent=''
+ scene.classList.remove('selected');title.textContent=info.textContent='';show(-1)
  $('#open').removeAttribute('href');$('#open').textContent=''
  label();rest();queue()
 }
@@ -63,14 +88,15 @@ cards.forEach((c,i)=>{
  c.onkeydown=e=>{if(e.key===' '){e.preventDefault();c.click()}}
 })
 // The menu: every perspective, also one that is passing behind the Atlas, and the page's few tools.
-const menu=$('.menu'),panel=$('#panel'),choices=[]
+const menu=$('.menu'),panel=$('#panel'),choices=[],twins=[]
 function open(on,back){if(panel.hidden!==on)return;panel.hidden=!on;menu.setAttribute('aria-expanded',on);if(!on&&back)menu.focus({preventScroll:true})}
 menu.onclick=()=>open(panel.hidden)
 for(const i of sequence){
  const b=choices[i]=document.createElement('button');b.textContent=names[i];if(i>last)b.className='sub'
  b.onclick=()=>{open(false);if(scene.hidden)location.assign(cards[i].href);else{select(i);$('#open').focus({preventScroll:true})}}
  $('.choices').append(b)
- if(i>last){const c=b.cloneNode(true);c.onclick=()=>{select(i);$('#open').focus({preventScroll:true})};within.append(c)}
+ // The caption's own row: a group's bodies, and first the way back to the whole group.
+ const of=i>last?parent[i]:i;if(i>last||i!==ART&&parts(i).length){const c=b.cloneNode(true);c.className='';if(i<=last){c.textContent='‹ All';c.setAttribute('aria-label','All of '+names[i])};c.dataset.of=of;c.dataset.at=i;c.onclick=()=>{select(i);$('#open').focus({preventScroll:true})};within.append(c);twins.push([c,i])}
 }
 $('.helper').onclick=e=>{const h=$('#help');h.hidden=!h.hidden;e.currentTarget.setAttribute('aria-expanded',!h.hidden)}
 r.addEventListener('pointerdown',e=>{if(!$('.corner').contains(e.target))open(false)})
@@ -220,7 +246,7 @@ const spec={
      "turnDeg": 14,
      "glow": "#d98c35"
     },
-    "action": {
+    "practice": {
      "screen": [
       0.53,
       0.14
@@ -246,7 +272,7 @@ const spec={
      "turnDeg": -23,
      "glow": "#c38360"
     },
-    "philosophy": {
+    "worldview": {
      "screen": [
       0.66,
       0.75
@@ -376,7 +402,7 @@ const spec={
      "turnDeg": -16,
      "glow": "#d98c35"
     },
-    "action": {
+    "practice": {
      "screen": [
       0.2,
       0.62
@@ -402,7 +428,7 @@ const spec={
      "turnDeg": -23,
      "glow": "#c38360"
     },
-    "philosophy": {
+    "worldview": {
      "screen": [
       0.34,
       0.86
@@ -705,7 +731,7 @@ function queue(){if(!raf)raf=requestAnimationFrame(t=>{raf=0;draw(t)})}
 host.redraw=queue
 pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Resume':'Pause';queue()}
 document.addEventListener('visibilitychange',()=>{rest();queue()})
-for(const e of ['pointerdown','keydown'])r.addEventListener(e,rest)
+for(const e of ['pointerdown','keydown'])r.addEventListener(e,()=>rest())
 function cosmos(p,t){
 if(!p.visible)return
 const seen=host.getBoundingClientRect();if(seen.top>=innerHeight||seen.bottom<=0)return
@@ -730,12 +756,15 @@ function draw(stamp=performance.now()){
  const pose={phase,index:n,pulse,drift,x,y,visible:!document.hidden&&!scene.hidden}
 
  const blend=Math.min(1,Math.max(0,(stamp-changed)/620))
- Object.assign(pose,{selected,prior,blend:paused?1:blend*blend*(3-2*blend)})
+ Object.assign(pose,{selected,shown,prior,blend:paused?1:blend*blend*(3-2*blend)})
  pose.fly=host.departure?Math.max(0,Math.min(1,(stamp-host.departure)/1140)):0;if(pose.fly){scene.style.opacity=1-Math.min(1,pose.fly*3);field.style.opacity=1-Math.max(0,(pose.fly-.68)*2.8)}cosmos(pose,stamp);latest=pose;send()
 }
-// Without the moving scene: five places round the portrait, and Art's two beside it.
+// Without the moving scene: five places round the portrait, and Art's two beside it. A body stands in the middle, one at a time.
 function still(){
- cards.forEach((c,i)=>{const k=i>last?ART:i,a=k*1.257-1.9,j=i>last?(i-last)*2-3:0,narrow=innerWidth<760
+ const seat=[4,0,1,2,3]
+ cards.forEach((c,i)=>{
+ if(i>last&&parent[i]!==ART){c.classList.toggle('on',i===shown);c.style.setProperty('--left','50%');c.style.setProperty('--top','40%');return}
+ const k=seat[i>last?ART:i],a=k*1.257-1.9,j=i>last?(i-last)*2-3:0,narrow=innerWidth<760
  c.style.transform='';c.style.zIndex=i>last?2:1;const tag=c.querySelector('.tag');tag.style.transform='';tag.classList.remove('gone')
  const beside=i>last&&narrow // on a phone they stand under Art, clear of the portrait
  c.style.setProperty('--left',(beside?84:50+32*Math.cos(a)+j*5)+'%');c.style.setProperty('--top',(beside?40+(i-last-1)*9:44+27*Math.sin(a)+(i>last?15:0))+'%')})
@@ -751,7 +780,11 @@ function mode(list){
  toggle.hidden=motion.matches;host.classList.toggle('active',!list);measure();send()
 }
 toggle.onclick=()=>{open(false,true);mode(!scene.hidden);window.scrollTo(0,start)}
-function stepBy(d){const n=sequence.length;select(sequence[selected<0?(d>0?0:n-1):(sequence.indexOf(selected)+d+n)%n])}
+// The arrows go round the perspectives and Art's rooms; inside a group, round its bodies.
+function stepBy(d){
+ const in_=selected>=0&&parent[selected]>=0&&parent[selected]!==ART,all=in_?parts(parent[selected]):sequence.filter(i=>i<=last||parent[i]===ART),n=all.length
+ select(all[selected<0?(d>0?0:n-1):(all.indexOf(selected)+d+n)%n])
+}
 r.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!panel.hidden){open(false,true);return}
  if(scene.hidden||$('.corner').contains(e.target))return
@@ -770,7 +803,7 @@ const listInfo=document.createElement('div')
  let listed=-1
  ;[...dir.children].forEach(a=>a.onclick=e=>{const i=names.indexOf(a.textContent)
  if(listed===i||e.metaKey||e.ctrlKey)return
- e.preventDefault();listed=i;listInfo.textContent=notes[i]+' '
+ e.preventDefault();listed=i;listInfo.textContent=line(i)+' '
  const link=a.cloneNode(false);link.className='';link.textContent='Enter '+names[i]+' →';listInfo.append(link);a.after(listInfo)
  })
  clear(false);mode(motion.matches)

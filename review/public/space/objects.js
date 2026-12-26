@@ -1,15 +1,17 @@
 import {labels} from './labels.js'
+import {GROUPS} from './bodies.js'
 // The five sculptures and Art's two small companions. They travel in the plane of the great ring, lifted a little
 // above it and round the centre, so they really pass in front of the Atlas and behind it.
 const COMPANIONS=['photography','poetry']
 export function prepare(T,scene,host,renderer,assets){
  // size: width in the picture when level with the centre. lag: how far each strays from its even place on the orbit.
+ // seat: its place in the order round the orbit.
  const defs={
- socialScience:{size:.164,color:0x8fa99c,rough:.64,metal:.13,shape:[1.4,.77,.74],lag:.05},
- art:{size:.149,color:0x496560,rough:.35,metal:.48,shape:[1.15,.93,.88],lag:-.07},
- action:{size:.158,color:0xb5a886,rough:.88,metal:.03,shape:[1.26,.85,.85],lag:.03},
- journey:{size:.154,color:0x986b42,rough:.47,metal:.26,shape:[.91,1.24,.76],lag:.08},
- philosophy:{size:.143,color:0x80342b,rough:.6,metal:.08,shape:[.89,1.18,.57],lag:-.04}}
+ worldview:{seat:4,size:.215,color:0x80342b,rough:.6,metal:.08,shape:[.89,1.18,.57],lag:-.04},
+ socialScience:{seat:0,size:.164,color:0x8fa99c,rough:.64,metal:.13,shape:[1.4,.77,.74],lag:.05},
+ art:{seat:1,size:.149,color:0x496560,rough:.35,metal:.48,shape:[1.15,.93,.88],lag:-.07},
+ practice:{seat:2,size:.205,color:0xb5a886,rough:.88,metal:.03,shape:[1.26,.85,.85],lag:.03},
+ journey:{seat:3,size:.154,color:0x986b42,rough:.47,metal:.26,shape:[.91,1.24,.76],lag:.08}}
  const SMALLER=.88,SPEED=.082
  const links=[...host.shadowRoot.querySelectorAll('.print')]
  const names=labels(host.shadowRoot)
@@ -18,6 +20,8 @@ export function prepare(T,scene,host,renderer,assets){
  document.fonts?.ready.then(()=>{sized='';host.redraw?.()})
  const slots=Object.keys(defs).map((id,i)=>{const root=new T.Group();scene.add(root);return {root,id,link:links[i],place:{}}})
  const moons=COMPANIONS.map((id,j)=>({root:new T.Group(),id,link:links[slots.length+j],place:{},item:null,span:1}))
+ // The bodies of a group travel inside its own small copy; their entries here are for the center.
+ const bodies=Object.entries(GROUPS).flatMap(([of,set])=>set.bodies.map((b,k)=>({id:b.id,of,k}))).map((b,j)=>({...b,link:links[slots.length+moons.length+j],parent:slots.find(s=>s.id===b.of)}))
  const bounce=new T.DirectionalLight(0x649980,.68);bounce.position.set(-2,-5,2);scene.add(bounce)
  // The Atlas glows on whatever passes it.
  const glow=new T.PointLight(0xffd6a0,9,7,1.6);scene.add(glow)
@@ -33,10 +37,10 @@ export function prepare(T,scene,host,renderer,assets){
  a={object,destroy(){mat.dispose()}}
  }
  const box=new T.Box3().setFromObject(a.object),dims=box.getSize(new T.Vector3())
- const span=Math.max(dims.x,dims.y,dims.z)
+ const span=a.span||Math.max(dims.x,dims.y,dims.z)
  if(!Number.isFinite(span)||!span)throw Error('Missing object bounds')
  s.item?.destroy?.();s.root.clear();s.item=a
- const pivot=new T.Group();pivot.add(a.object);if(a.centre){const b=new T.Box3().setFromObject(a.centre);a.centre.position.sub(b.getCenter(new T.Vector3()));a.centreSpan=Math.max(...b.getSize(new T.Vector3()).toArray())}pivot.position.sub(box.getCenter(new T.Vector3()));s.root.add(pivot);s.span=span
+ const pivot=new T.Group();pivot.add(a.object);if(a.centre){const b=new T.Box3().setFromObject(a.centre);a.centre.position.sub(b.getCenter(new T.Vector3()));a.centreSpan=Math.max(...b.getSize(new T.Vector3()).toArray())}if(!a.span)pivot.position.sub(box.getCenter(new T.Vector3()));s.root.add(pivot);s.span=span
  if(satellites)for(const m of moons){scene.add(m.root);const o=m.root.children[0];if(o){m.item={object:o};m.span=Math.max(...new T.Box3().setFromObject(o).getSize(new T.Vector3()).toArray())}}
  a.object.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})
  }
@@ -52,7 +56,14 @@ export function prepare(T,scene,host,renderer,assets){
  const z=front?6+Math.round((s.root.position.z)*2)+(s.moon?1:0):1+(s.moon?1:0);if(q.z!==z){q.z=z;l.style.zIndex=z}
  s.at={x,y,px,box,z:s.root.position.z}
  }
- return {slots:[...slots,...moons],fit(v,env,lite){
+ // A solid form hides what travels behind it. A body has gaps, so there a sculpture passing behind fades out instead.
+ function veil(s,hide,now){
+ const to=hide?0:1,from=s.shown??1;if(from===to)return
+ s.shown=now||Math.abs(to-from)<.03?to:from+(to-from)*.09
+ s.root.visible=s.shown>0
+ s.root.traverse(o=>{if(!o.isMesh)return;const m=o.material,soft=s.shown<1;if(m.transparent!==soft){m.transparent=soft;m.needsUpdate=true}m.opacity=s.shown})
+ }
+ return {slots:[...slots,...moons,...bodies],fit(v,env,lite){
  view=v;phone=lite
  if(!geom){geom=env.group.getObjectByName('occluder').geometry.clone();geom.center();geom.computeVertexNormals()
  for(const s of slots)replace(s.id,assets(s.id))}
@@ -66,8 +77,8 @@ export function prepare(T,scene,host,renderer,assets){
  camera.updateMatrixWorld();camera.getWorldDirection(fwd)
  const k=Math.tan(camera.fov*Math.PI/360),rise=(x,z)=>plane.height+path.lift+plane.roll*x-path.tilt*z,level=2*k*view.distance*SMALLER*(phone?.56:.98)
  glow.position.set(0,.3,.6)
- slots.forEach((s,i)=>{
- const {root,id,item,span}=s,d=defs[id],a=view.anchors[id],u=time*.077+i*2.3+p.phase*.44
+ slots.forEach(s=>{
+ const {root,id,item,span}=s,d=defs[id],i=d.seat,a=view.anchors[id],u=time*.077+i*2.3+p.phase*.44
  const theta=i*Math.PI*.4+.62+time*SPEED+p.phase*.82+d.lag+.05*Math.sin(time*.11+i*2.1)
  const x=path.a*Math.cos(theta),z=path.z+path.b*Math.sin(theta)
  root.position.set(x,rise(x,z),z)
@@ -85,7 +96,9 @@ export function prepare(T,scene,host,renderer,assets){
  m.moon=true;pin(m,small,camera,w,h,k)
  })
  })
- const all=[...slots,...moons],room=w+'x'+h
+ const all=[...slots,...moons],c=host.centre,open=c?.on&&bodies.some(b=>b.id===c.id)
+ for(const s of all)veil(s,open&&s.at.z<0&&Math.hypot((s.at.x-c.x)/(.60*c.unit),(s.at.y-c.y)/(.52*c.unit))<1,p.paused)
+ const room=w+'x'+h
  if(sized!==room){sized=room;names.measure(all)}
  names.draw(all,host.centre,p,w,h,performance.now())
  host.names=()=>({zone:names.zone,list:all.map(s=>({id:s.id,shown:s.name.shown,...s.name.at}))})

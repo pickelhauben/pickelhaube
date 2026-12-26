@@ -19,3 +19,6 @@ npm-debug.log*
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Private drafts, shown only in a preview build (WORLDVIEW_PREVIEW=1). This repository is public.
+review/private/

@@ -1,0 +1,36 @@
+---
+// The wider perspective that holds Philosophy, History and Economics.
+import Shell from '../../Shell.astro';
+import Draft from '../../Draft.astro';
+import Cluster from '../../Cluster.astro';
+import Others from '../../Others.astro';
+import css from '../../depth.css?raw';
+import look from '../../look.css?raw';
+import lens from '../../lens.css?raw';
+// The models that are already public, each on the Philosophy page.
+const models=[['self','Mind, heart and will'],['pursuit','From desire to action'],['dormant','What holds a person back'],['society','Eight orders, and how a society takes shape'],['zero','What a record leaves out'],['origins','Faith, story and meaning'],['eunomia','Eunomia, a good order'],['torch','The torch']];
+// Private drafts live outside the repository, in review/private/, and show only when asked for.
+const drafts=Object.values(import.meta.glob<{default:any}>('../../../private/Models.astro',{eager:true}));
+const Private=process.env.WORLDVIEW_PREVIEW==='1'?drafts[0]?.default:undefined;
+---
+<Shell title="Worldview" side="worldview" path="/worldview" description="How Lawrence Zhang understands the world: philosophy, history and economics as three lenses that act on each other.">
+<style is:inline set:html={css+look+lens}></style>
+<article class="depth" data-side="worldview">
+ <a class="back" href="/index.html#explore">← Perspectives</a>
+ <header><h1>Worldview</h1><h2>Three ways of looking, each pulling on the other two</h2></header>
+ <section><Cluster group="worldview" names={{philosophy:['Philosophy','/philosophy/index.html'],history:['History','/history/index.html'],economics:['Economics','/economics/index.html']}}/></section>
+ <section><div><h3>What each one asks</h3><Draft kind="New"/></div>
+  <ul class="items"><li><h4>Philosophy</h4><p>What do people pursue, and what ought we to do for each other?</p><a href="/philosophy/index.html">Read Philosophy →</a></li>
+   <li><h4>History</h4><p>What did people do with the choices they had, and how do we know?</p><a href="/history/index.html">Read History →</a></li>
+   <li><h4>Economics</h4><p>What does a choice cost, and what makes people choose it?</p><a href="/economics/index.html">Read Economics →</a></li></ul></section>
+ <section><div><h3>Why three</h3><Draft kind="New"/></div>
+  <div><p>In physics, two bodies settle into orbits that can be worked out in full. Add a third and each one keeps changing the path of the others.</p>
+   <p>Philosophy without history can forget what people have actually lived through. History without economics can miss why a choice looked reasonable at the time. Economics without philosophy can count very well and never ask what the counting is for.</p>
+   <p class="note">The three bodies above follow one of the few exact solutions to the three-body problem, found by Lagrange in 1772. It is a picture of the idea and measures nothing.</p></div></section>
+ <section id="models"><div><h3>Conceptual models</h3><p>Ways of thinking, drawn so they can be questioned. They are ideas, and none of them has been tested as a whole.</p>
+   <a href="https://www.econcats.com/research/societal-structure-model">The part that has been tested, on EconCats ↗</a></div>
+  <ul class="models">{models.map(([id,name])=><li><a href={`/philosophy/index.html#${id}`}>{name} →</a></li>)}</ul></section>
+ {Private&&<Private/>}
+ <Others here="worldview"/>
+</article>
+</Shell>
