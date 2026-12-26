@@ -16,7 +16,7 @@ const tint='vec3 tint(float s,float k){vec3 a=mix(vec3(.62,.90,.86),vec3(.93,.74
 
 export function makeAxis(scene,kit,{count,TURN,DROP,lite}){
  const last=count-1,top=3.4,bottom=-last*DROP-4.5,height=top-bottom,mid=(top+bottom)/2,axis=new T.Group(),band=new T.Group();scene.add(axis,band);
- const shared={uTime:{value:0},uCore:{value:1},uFog:{value:new T.Vector2(9,20)},uQuiet:{value:new T.Vector4(1,0,2,3)},uHush:{value:0}};
+ const shared={uTime:{value:0},uCore:{value:1},uFog:{value:new T.Vector2(9,20)},uQuiet:{value:new T.Vector4(1,0,2,3)},uHush:{value:0},uFloor:{value:.5}};
  const keep=[],own=m=>(keep.push(m),m);
 
  // Core: light that moves slowly down a thin column

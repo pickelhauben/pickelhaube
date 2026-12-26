@@ -3,6 +3,7 @@
 import * as T from '../space/three.js';
 import {makeKit,sculptures,model} from './objects.js';
 import {makeAxis} from './axis.js';
+import {makeSky} from './sky.js';
 
 const TURN=-100*Math.PI/180;   // from one project to the next, around the spine
 const TURNED=1.1;                 // each sculpture, from facing straight out
@@ -10,20 +11,21 @@ const DROP=2.45;               // and down it
 const mix=(a,b,t)=>a+(b-a)*t,clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const INK=0x0a1417;
 const layouts={
+ // floor: light of the disc below; sky: near which project each landmark is seen, how far right and up of straight ahead, its size;
  // quiet: which way the words lie from the centre, and where the band has dimmed; radius of the helix; camera distance; angle past the project; where the spine stands on screen; opening view
- wide:{quiet:[1,0,-.03,.1],radius:2.75,far:10.2,side:.44,x:.45,y:.5,rise:1.25,open:{far:29,rise:10,look:-7.3,x:.73,y:.5}},
- tall:{quiet:[0,-1,-.12,.12],radius:2.3,far:14.6,side:.1,x:.485,y:.27,rise:1.5,open:{far:50,rise:14,look:-7.3,x:.47,y:.72}},
+ wide:{floor:.3,sky:{ship:[1,-.285,.025,.74],planet:[4.4,-.38,-.05,.15]},quiet:[1,0,-.03,.1],radius:2.75,far:10.2,side:.44,x:.45,y:.5,rise:1.25,open:{far:29,rise:10,look:-7.3,x:.73,y:.5}},
+ tall:{floor:.3,sky:{ship:[1,-.088,-.072,.42],planet:[4.5,-.06,-.03,.12]},quiet:[0,-1,-.12,.12],radius:2.3,far:14.6,side:.1,x:.485,y:.27,rise:1.5,open:{far:50,rise:14,look:-7.3,x:.47,y:.72}},
  // a phone on its side
- low:{quiet:[1,0,-.05,.12],radius:2.6,far:9.4,side:.44,x:.42,y:.52,rise:1.2,open:{far:30,rise:10,look:-7.3,x:.74,y:.5}},
+ low:{floor:.3,sky:{ship:[1,-.42,.03,1],planet:[4.4,-.4,-.115,.14]},quiet:[1,0,-.05,.12],radius:2.6,far:9.4,side:.44,x:.42,y:.52,rise:1.2,open:{far:30,rise:10,look:-7.3,x:.74,y:.5}},
 };
 
 export function createSpiral(canvas,names,{lite=false,changed=()=>{}}={}){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.5,70);
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.5,170);
  scene.background=new T.Color(INK);scene.fog=new T.Fog(INK,9,20);
- const kit=makeKit(renderer,{lite}),last=names.length-1,axis=makeAxis(scene,kit,{count:names.length,TURN,DROP,lite});
+ const kit=makeKit(renderer,{lite}),last=names.length-1,axis=makeAxis(scene,kit,{count:names.length,TURN,DROP,lite}),sky=makeSky(scene,renderer,{lite,shared:axis.shared,foot:-last*DROP-8.5});
  let L=layouts.wide,which='',w=1,h=1;
 
  // Soft boxes for the metal to reflect.
@@ -48,7 +50,7 @@ export function createSpiral(canvas,names,{lite=false,changed=()=>{}}={}){
  const items=names.map((name,i)=>{const pivot=new T.Group(),arm=new T.Group();pivot.position.y=-i*DROP;pivot.rotation.y=i*TURN;scene.add(pivot);pivot.add(arm);
   return {name,i,pivot,arm,body:null,hit:new T.Box3(new T.Vector3(-.85,-.85,-.85),new T.Vector3(.85,1,.85))}});
  function place(){ // everything that depends on the helix radius
-  axis.place(L.radius);
+  axis.place(L.radius);const {ship:[su,...a],planet:[pu,...b]}=L.sky;sky.place({ship:[su*TURN+L.side,...a],planet:[pu*TURN+L.side,...b]});
   for(const it of items){it.arm.clear();
    for(const x of [-.055,.055])kit.rod([x*.6,-.8,.1],[x*2.4,-.8,L.radius],.012,kit.brass,it.arm);kit.rod([0,-1.02,.1],[0,-.83,L.radius-.3],.01,kit.brass,it.arm);
    for(const y of [-.8,-1.02])kit.mesh(new T.CylinderGeometry(.125,.125,.05,36),kit.brass,0,y,0,it.arm);
@@ -88,7 +90,7 @@ export function createSpiral(canvas,names,{lite=false,changed=()=>{}}={}){
   v.set(Math.sin(a)*L.radius,-near*DROP,Math.cos(a)*L.radius);
   key.target.position.copy(v);key.position.set(v.x+Math.sin(angle-.85)*5,v.y+4.4,v.z+Math.cos(angle-.85)*5);
   fill.intensity=mix(.5,1.7,o);key.intensity=mix(3.8,5,o);spineLight.position.set(Math.sin(angle-.5)*.75,y+.3,Math.cos(angle-.5)*.75);
-  camera.updateMatrixWorld();
+  camera.updateMatrixWorld();A.uFloor.value=mix(L.floor,L.floor*1.1,o);sky.pose(camera,angle);
  }
  const render=()=>renderer.render(scene,camera);
 
@@ -103,6 +105,6 @@ export function createSpiral(canvas,names,{lite=false,changed=()=>{}}={}){
   for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){p.set(x*.83,y*.88,z*.83).applyMatrix4(it.body.matrixWorld).project(camera);
    const X=(p.x+1)/2*w,Y=(1-p.y)/2*h;b.l=Math.min(b.l,X);b.r=Math.max(b.r,X);b.t=Math.min(b.t,Y);b.b=Math.max(b.b,Y)}
   b.depth=p.setFromMatrixPosition(it.body.matrixWorld).distanceTo(camera.position);return b}
- function dispose(){scene.traverse(o=>{o.geometry?.dispose()});scene.environment?.dispose();axis.dispose();kit.dispose();renderer.dispose()}
+ function dispose(){scene.traverse(o=>{o.geometry?.dispose()});scene.environment?.dispose();axis.dispose();sky.dispose();kit.dispose();renderer.dispose()}
  return {renderer,flow:axis.flow,resize,sharp,pose,render,build,pick,where,dispose,info:renderer.info,get layout(){return which},get ready(){return items.every(it=>it.body)}};
 }
