@@ -4,14 +4,24 @@
  * To add a photograph:
  *   1. Export it as WebP at 480, 1280 and 2048 px on the long edge, with EXIF and GPS removed.
  *   2. Save the files as review/public/<album>/<name>-480.webp, <name>-1280.webp, <name>-2048.webp.
- *   3. Add one line below. The order of the lines is the order on the page.
- * Counts, sizes, the books and their thickness are worked out from this file.
+ *   3. Add one line below. The order of the lines is the order in the book.
+ * Counts, sizes, page layouts, the books and their thickness are worked out from this file:
+ * a landscape photograph opens across both pages, an upright one has a page to itself, and two
+ * upright ones in a row face each other. Photographs are never cropped. On a phone every
+ * photograph has its own page.
  */
 export interface Photo {
   /** Path under review/public, without the size and extension. */
   file: string;
   /** What the photograph shows, for people who can't see it. */
   alt: string;
+  /** Only if the automatic choice is wrong: 'page' keeps a landscape photograph on one page. */
+  place?: 'page' | 'spread';
+  /**
+   * Where the fold crosses a photograph on two pages, from 0 (its left edge) to 1. The middle
+   * unless set. Use it to keep a person or a building out of the fold.
+   */
+  fold?: number;
 }
 export interface Album {
   slug: string;
@@ -31,7 +41,11 @@ export const collections = {
       cloth: '#8b4727',
       ink: '#f6e3cd',
       photos: [
-        { file: 'desert/1', alt: 'A lone walker crosses dark ridges beneath a vast pale sky.' },
+        {
+          file: 'desert/1',
+          alt: 'A lone walker crosses dark ridges beneath a vast pale sky.',
+          fold: 0.42,
+        },
         { file: 'desert/2', alt: 'A dark figure faces a sunlit copper mountain across the plain.' },
         {
           file: 'desert/3',
@@ -120,5 +134,5 @@ export const collections = {
         },
       ],
     },
-  ] satisfies Album[],
+  ] as Album[],
 };

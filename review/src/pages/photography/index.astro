@@ -1,5 +1,5 @@
 ---
-// Every album in ../../albums.ts, in order, one photograph at a time.
+// Every album in ../../albums.ts, in order, as a book whose pages turn.
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -26,20 +26,22 @@ async function sizes(photo: string) {
 
 // Books at the edges turn towards the middle. Thickness follows the number of photographs.
 const middle = (albums.length - 1) / 2;
-const turn = (n: number) => (middle ? ((middle - n) / middle) * 17 + (n < middle ? 9 : -9) : 12);
+const turn = (n: number) => (middle ? ((middle - n) / middle) * 14 + (n < middle ? 11 : -11) : 14);
 const count = (n: number) => `${n} photograph${n === 1 ? '' : 's'}`;
 
 const volumes = await Promise.all(
   albums.map(async (album, n) => ({
     ...album,
-    style: `--cloth:${album.cloth};--clothink:${album.ink};--d:${22 + album.photos.length * 4}px;--turn:${turn(n).toFixed(1)}deg`,
+    style: `--cloth:${album.cloth};--clothink:${album.ink};--thick:${(0.085 + album.photos.length * 0.011).toFixed(3)};--turn:${turn(n).toFixed(1)}`,
     photos: await Promise.all(
-      album.photos.map(async ({ file, alt }) => {
+      album.photos.map(async ({ file, alt, place, fold }) => {
         const set = await sizes(file);
         const full = set.at(-1)!;
         return {
           alt,
           full,
+          place,
+          fold,
           src: (set.find(({ width }) => width >= 800) ?? full).url,
           srcset: set.map(({ url, width }) => `${url} ${width}w`).join(', '),
           ratio: (full.width / full.height).toFixed(4),
@@ -61,10 +63,10 @@ const foot = `</main><footer class="endpaper"><a href="../index.html#explore">Wh
 <Fragment set:html={head} />
 <section class="room">
   <header class="top wrap"><h1>Photography</h1><p>Choose a book.</p></header>
-  <div class="shelf" id="shelf">
+  <div class="shelf" id="shelf" style={`--books:${albums.length}`}>
     {volumes.map(({ slug, title, photos: [cover, ...rest], style }) => (
       <a class="vol" href={`#${slug}-1`} style={style} aria-label={`Open ${title}, ${count(rest.length + 1)}`}>
-        <span class="book"><i class="back"></i><i class="spine">{title}</i><i class="fore"></i><i class="head"></i><i class="leaf">{title}</i><i class="inner"></i><i class="front"><img src={cover.src} srcset={cover.srcset} sizes="260px" width={cover.full.width} height={cover.full.height} alt="" /><b>{title}</b></i></span>
+        <span class="book"><i class="back"></i><i class="tray"></i><i class="fore"></i><i class="head"></i><i class="tail"></i><i class="spine">{title}</i><i class="leaf"></i><i class="lid"><i class="inner"></i><i class="front"><img src={cover.src} srcset={cover.srcset} sizes="(max-width: 760px) 40vw, 260px" width={cover.full.width} height={cover.full.height} alt="" /><b>{title}</b></i></i></span>
         <span class="tag">{count(rest.length + 1)}</span>
       </a>
     ))}
@@ -77,16 +79,24 @@ const foot = `</main><footer class="endpaper"><a href="../index.html#explore">Wh
       <h3>{title}<small>{count(photos.length)}</small></h3>
       <div class="strip">
         {photos.map((p, i) => (
-          <a href={p.full.url} id={`${slug}-${i + 1}`} style={`--r:${p.ratio}`}><img loading="lazy" src={p.src} srcset={p.srcset} sizes="340px" width={p.full.width} height={p.full.height} alt={p.alt} /><span aria-hidden="true">{i + 1}</span></a>
+          <a href={p.full.url} id={`${slug}-${i + 1}`} data-place={p.place} data-fold={p.fold} style={`--r:${p.ratio}`}><img loading="lazy" src={p.src} srcset={p.srcset} sizes="340px" width={p.full.width} height={p.full.height} alt={p.alt} /><span aria-hidden="true">{i + 1}</span></a>
         ))}
       </div>
     </div>
   ))}
 </section>
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-labelledby="name" hidden>
-  <div class="pages" id="pages" tabindex="0" role="group" aria-label="Photographs"></div>
-  <div class="bar"><button id="close">Books</button><h2 id="name"></h2><output id="count" aria-live="polite"></output><button id="prev">Previous</button><button id="next">Next</button></div>
+  <div class="stage" id="stage" tabindex="0" role="group" aria-label="Book. Turn pages with the arrow keys or a swipe.">
+    <div class="open-book" id="open-book">
+      <i class="ground"></i><i class="board left"></i><i class="board right"></i><i class="stack left"></i><i class="stack right"></i><i class="stack foot"></i>
+      <div class="half left" id="left"></div><div class="half right" id="right"></div>
+      <div id="photos"></div>
+    </div>
+    <canvas id="curl" aria-hidden="true"></canvas>
+    <button class="pull back-page" id="pull-back" tabindex="-1" aria-hidden="true"></button><button class="pull next-page" id="pull-next" tabindex="-1" aria-hidden="true"></button>
+  </div>
+  <div class="bar"><button id="close">Books</button><div class="which"><h2 id="name"></h2><output id="count" aria-live="polite"></output></div><button id="prev">Previous</button><button id="next">Next</button></div>
 </div>
-<div class="full" id="full" role="dialog" aria-modal="true" aria-label="Full-size photograph" hidden><button id="shut">Close</button></div>
+<div class="full" id="full" role="dialog" aria-modal="true" aria-label="The whole photograph" hidden><button id="shut">Close</button></div>
 <script is:inline type="module" src="../photobooks.js"></script>
 <Fragment set:html={foot} />
