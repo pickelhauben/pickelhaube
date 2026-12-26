@@ -3,7 +3,7 @@ import {VS,FS} from './source.js'
 import {prepare} from './forms.js'
 import {rankRim} from './edges.js'
 import {wake} from './wake.js'
-const names=['portrait','pickelhaube-08','unity-star','unity-star-brand','crest-2','crest-1','crest-3']
+const names=['portrait','heritage-seal','unity-star','unity-star-brand','crest-2','crest-1','crest-3']
 // Forms are prepared beside the page, so choosing one never holds up a frame. Without workers it happens here.
 const jobs=new Map();let desk,serial=0
 try{
@@ -33,7 +33,7 @@ export async function dust(host){
  const depth=new T.Points(g,depthMat);depth.renderOrder=-9.5;depth.frustumCulled=false
  const panel=host.shadowRoot.querySelector('.portrait')
  panel.replaceChildren();let button=document.createElement('button');button.className='cycle';panel.append(button)
- const labels=['Portrait','Concept 08','Unity Star','Brand Star','Crest 2','Crest 1','Crest 3']
+ const labels=['Portrait','Heritage','Unity Star','Brand Star','Crest 2','Crest 1','Crest 3']
  const name=(text)=>{button.setAttribute('aria-label',text)}
  // What comes next is left as a surprise. A screen reader hears each form once it has arrived.
  const NEXT='Explore another form',said=document.createElement('span');said.className='quiet';said.setAttribute('aria-live','polite');panel.after(said)
