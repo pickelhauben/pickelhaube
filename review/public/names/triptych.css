@@ -1,0 +1,106 @@
+@font-face{font-family:Cormorant;src:url(/_astro/CormorantGaramond-latin-wght.woff2) format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:Manrope;src:url(/_astro/Manrope-latin-wght.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Parisienne;src:url(/_astro/Parisienne-latin.woff2) format('woff2');font-display:swap}
+/* Person's own palette on pickelhaube.art */
+:root{color-scheme:dark;--ink:#14100a;--band:#392c16;--line:#4a3b22;--strong:#83693a;--accent:#dcb16a;--hover:#f3d08f;--focus:#fbe0a8;--ivory:#f4ecda;--muted:#cbc2b0;--serif:Cormorant,'Songti TC','Noto Serif TC',Georgia,serif;--pad:clamp(20px,5vw,84px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--ink)}
+body{margin:0;color:var(--ivory);font:400 17px/1.65 Manrope,'PingFang TC','Noto Sans TC',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 70% at 60% 38%,#2c2213 0,#1d160c 48%,var(--ink) 100%)}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--accent);text-underline-offset:.3em;text-decoration-thickness:1px}a:hover{color:var(--hover)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:5px;border-radius:2px}
+[tabindex="-1"]:focus{outline:0}
+h1,h2,blockquote,.lead,.names,dd i{font-family:var(--serif)}
+h1{font:400 clamp(58px,8.4vw,128px)/1.02 Parisienne,cursive;color:var(--accent);margin:0 0 .3em}
+h2{font-weight:500;font-size:clamp(34px,3.9vw,58px);line-height:1.1;margin:0;text-wrap:balance}
+.lead{font-size:clamp(23px,2.1vw,31px);line-height:1.35;margin:0;max-width:24em;text-wrap:pretty}
+blockquote{margin:0;font-size:clamp(26px,2.5vw,37px);line-height:1.28;font-weight:500;text-wrap:pretty}
+.skip{position:fixed;z-index:9;left:12px;top:-80px;background:var(--ivory);color:var(--ink);padding:12px 16px}.skip:focus{top:12px}
+
+.bar{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:6px var(--pad);background:linear-gradient(#14100af2,#14100a00);pointer-events:none}
+.bar a{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;color:var(--ivory);text-decoration:none;font-size:15px}
+.bar nav{display:flex;gap:clamp(16px,2.6vw,38px)}.bar nav a{border-bottom:1px solid transparent;font:500 20px/1 var(--serif)}
+.bar nav img{height:25px;width:auto}.bar a:hover{color:var(--hover)}.bar nav a[aria-current]{border-color:var(--accent)}
+
+section{position:relative;min-height:100svh;padding:0 var(--pad);display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);column-gap:clamp(28px,5vw,90px);align-items:center;scroll-margin:0}
+section .text{grid-area:1/1;padding:96px 0}
+section .still{grid-area:1/2;align-self:start;position:sticky;top:0;height:100svh;display:grid;place-items:center}
+.still>img{height:min(94svh,100%);width:auto;object-fit:contain}
+[data-side=left]{grid-template-columns:minmax(0,11fr) minmax(0,9fr)}[data-side=left] .text{grid-column:2}[data-side=left] .still{grid-column:1}
+
+.chapter .text{padding:22svh 0 24svh;display:grid;gap:clamp(30px,5svh,56px);justify-items:start}
+.chapter h2 img{width:min(100%,430px)}#lawrence h2 img{width:min(100%,520px)}
+.chapter .lead{margin-top:-.5em}
+.word{font-size:clamp(46px,5.4vw,84px)}
+dl{margin:0;display:grid;gap:clamp(30px,5svh,52px)}dl div{display:grid;grid-template-columns:124px minmax(0,1fr);gap:clamp(18px,2.4vw,36px);align-items:start}
+dt img{width:auto;max-height:104px;margin:auto}dd{margin:0;max-width:33em}dd i{font-size:1.16em}
+p{margin:0;max-width:34em}
+.names{list-style:none;margin:0;padding:0;font-size:clamp(22px,1.9vw,28px);line-height:1.3;color:var(--muted);display:grid;gap:14px}
+.names b{display:block;font-weight:500;font-size:clamp(40px,4.2vw,64px);line-height:1.1;color:var(--ivory)}
+figure{margin:0}figure img{width:100%}.bare img{width:min(100%,420px)}
+.again{font:inherit;font-size:15px;color:var(--accent);background:none;border:0;border-bottom:1px solid var(--strong);padding:10px 0;min-height:44px;cursor:pointer}.again:hover{color:var(--hover);border-color:var(--hover)}
+
+.edge .text{display:grid;gap:34px;padding:12svh 0}
+.edge .portrait{width:auto;max-height:56svh;margin:0 auto 0 0}
+.edge .ink{width:100%}
+.between{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);column-gap:0;align-content:center}
+.between .still{grid-area:1/2}.between .left{grid-area:1/1;justify-self:center}.between .right{grid-area:1/3;justify-self:center}
+.between .left img{width:min(17vw,250px)}.between .right img{width:min(20vw,290px)}
+.between h2{position:absolute;inset:auto var(--pad) 5svh;text-align:center;font-size:clamp(28px,2.7vw,42px)}
+
+.above .text{display:grid;gap:clamp(30px,5svh,52px)}
+.three{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.three li{border-bottom:1px solid var(--line)}
+.three a{display:flex;align-items:center;min-height:clamp(84px,13svh,118px);text-decoration:none;color:var(--ivory);font:500 clamp(36px,3.4vw,50px)/1 var(--serif)}
+.three img{height:58px;width:auto;transition:translate .35s}.three a:hover{color:var(--hover)}
+.on{display:flex;flex-wrap:wrap;gap:12px 34px}.on a{min-height:44px;display:inline-flex;align-items:center}
+
+/* The sculpture. Without script, WebGL or motion the stills above stand in its place. */
+.stage,.hits{display:none}
+.live .stage{display:block;position:fixed;inset:0;z-index:0}
+.live .stage canvas{width:100%;height:100%;display:block}
+.live .hits{display:block;position:fixed;inset:0;z-index:1;cursor:grab;touch-action:pan-y}.live .hits.held{cursor:grabbing}
+.live .hits a{position:absolute;inset:0;cursor:pointer;-webkit-user-drag:none;user-select:none;-webkit-tap-highlight-color:transparent}.live .hits.held a{cursor:grabbing}
+.live .hits a:focus-visible{outline:0}.hits svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.hits polygon{fill:none;stroke:var(--ink);stroke-width:10;stroke-linejoin:round}.hits polygon+polygon{stroke:var(--focus);stroke-width:4}
+.live main{position:relative;z-index:2;pointer-events:none}
+.live main .text>*,.live .left,.live .right{pointer-events:auto}
+.live .still>*{visibility:hidden}
+.live .chapter,.live .edge{min-height:150svh}.live .edge .text{position:sticky;top:0;min-height:100svh;align-content:center;align-self:start}
+.live .between{align-items:start}.live .between .left,.live .between .right{position:sticky;top:0;height:100svh;display:grid;align-items:center}
+.live .between h2{position:sticky;inset:auto;grid-area:1/1/2/4;align-self:end;bottom:5svh;top:auto;margin:0 0 5svh;pointer-events:none}
+
+/* faces as plain links on the opening still; the outlines come from src/stills.cjs */
+.face{position:absolute;inset:0;margin:auto;height:min(94svh,100%);aspect-ratio:860/1080}
+.live .face{display:none}
+
+@media (max-width:819px),(max-aspect-ratio:1/1){
+ body{font-size:17px}
+ .bar{padding-inline:20px}.bar nav{gap:18px}.bar nav a{font-size:18px}.bar nav img{height:21px}
+ section,[data-side=left]{display:block;padding:0}
+ section .still{position:relative;height:76svh}.still>img{height:auto;max-height:100%;width:min(100%,60svh)}
+ section .text,.chapter .text{padding:44px 24px 80px;background:var(--ink)}
+ .chapter .text{gap:38px}
+ .open{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between}.open .text{order:-1;padding:84px 24px 0;background:none}.open .still{height:auto;flex:1;min-height:52svh}
+ .open h1{font-size:clamp(50px,15vw,84px);margin-bottom:.12em}.open .lead{font-size:21px;max-width:17em}
+ .face{height:auto;width:min(100%,60svh)}
+ dl div{grid-template-columns:78px minmax(0,1fr);gap:20px}dt img{max-height:66px}
+ .edge .portrait{max-height:none;width:78%;margin:auto}
+ .edge .ink{width:78%;margin:auto}
+ .live .chapter,.live .edge{min-height:0}.live .still{height:80svh}.live .open .still{height:auto}
+ .live .edge .text{position:relative;min-height:0}
+ section:not(.open) .text{box-shadow:0 -50px 60px var(--ink)}
+ .edge .text{padding:56px 24px 90px}
+ .between{display:grid;grid-template-columns:1fr 1fr;background:none}
+ .between .still{grid-area:1/1/2/3}
+ .between .left,.between .right,.live .between .left,.live .between .right{position:static;height:auto;grid-row:2;grid-column:1;background:var(--ink);justify-self:stretch;display:grid;place-items:center;padding:20px;align-items:center}
+ .live .between{align-items:stretch}.live .between h2{align-self:stretch;bottom:auto}.live .between .still{height:80svh}
+ .between .right,.live .between .right{grid-column:2}
+ .between .left img{width:112px}.between .right img{width:136px}
+ .between h2,.live .between h2{position:static;grid-area:3/1/4/3;background:var(--ink);padding:16px 24px 90px;margin:0;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media (forced-colors:active){.names b,a{color:LinkText}}
+
+:root:not(.live) .again,:root:not(.live) .byhand{display:none}
+/* The floor shadow in the still pictures fades out instead of stopping at the edge of the picture. */
+.still img{-webkit-mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000),linear-gradient(#000 84%,#0000 99%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000),linear-gradient(#000 84%,#0000 99%);mask-composite:intersect}
