@@ -79,6 +79,16 @@ export async function dust(host){
  const next=await load(names[i]).catch(e=>console.warn(names[i],e));if(epoch!==rev)return;if(!next)return show((i+1)%names.length);morph(next);idx=i;host.redraw?.()
  }
  host.showIdentity=show;button.onclick=()=>show((idx+1)%names.length)
+ // The centre answers a hand before it is pressed: its grains brighten, flare a little on the press, and
+ // the next form is fetched meanwhile so the change starts at once.
+ let near=false,warm=0,flare=0
+ const greet=()=>{near=true;if(active<0)load(names[(idx+1)%names.length]).catch(()=>{})}
+ button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')greet()})
+ button.addEventListener('pointerleave',()=>{near=false})
+ button.addEventListener('pointerdown',e=>{greet();flare=1;if(e.pointerType==='touch')near=false})
+ button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))greet()})
+ button.addEventListener('blur',()=>{near=false})
+ button.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){greet();flare=1}})
  // The centre form of a perspective: the open book for Philosophy, otherwise grains over its own sculpture.
  function form({id,item,root,span}){
  if(id==='philosophy')return keep(id,{book:true,n})
@@ -130,10 +140,11 @@ export async function dust(host){
  // A slower phone draws fewer, slightly larger grains; any first part of them is the whole form.
  const drawn=Math.round(n*quality.share)
  g.setDrawRange(0,drawn)
- const v={uShed:share,uTurn:turn,uHeld:held,uFly:p.fly,uT:time,uGather:p.paused?1:Math.min(1,time/2.6),uMix:mix,uPx:renderer.domElement.height*extent/(2*lens*reach),uYaw:.15*Math.sin(time*.62)+p.x*.11+p.drift*.1,uPitch:-p.y*.04,uSize:(1+1.9*p.fly*p.fly)*.0021*Math.sqrt(140000/drawn)**.8,uGain:.88*(1-.80*p.fly*p.fly),uView:view,uStorm:storm,uDeep:extent*.42,uDrawn:drawn*.6}
+ warm+=((near?1:0)-warm)*Math.min(1,dt*7);flare*=Math.exp(-dt*4)
+ const v={uShed:share,uTurn:turn,uHeld:held,uFly:p.fly,uT:time,uGather:p.paused?1:Math.min(1,time/2.6),uMix:mix,uPx:renderer.domElement.height*extent/(2*lens*reach),uYaw:.15*Math.sin(time*.62)+p.x*.11+p.drift*.1,uPitch:-p.y*.04,uSize:(1+1.9*p.fly*p.fly)*.0021*Math.sqrt(140000/drawn)**.8,uGain:.88*(1-.80*p.fly*p.fly)*(1+.2*warm+.35*flare),uView:view,uStorm:storm,uDeep:extent*.42,uDrawn:drawn*.6}
  for(const k in v)u[k].value=v[k]
  seen=trail.step(Math.min(.05,Math.max(0,dt)))
- host.dustStats={state:p.slots[active]?.id||names[idx],n,drawn,cycle,share,detached:Math.round(share*n),mix:v.uMix,gather:v.uGather,wake:seen,ready:Object.keys(cache)}
+ host.dustStats={warm,flare,state:p.slots[active]?.id||names[idx],n,drawn,cycle,share,detached:Math.round(share*n),mix:v.uMix,gather:v.uGather,wake:seen,ready:Object.keys(cache)}
  return mix<1||v.uGather<1
  }
 }

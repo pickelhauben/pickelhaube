@@ -508,7 +508,8 @@ button:disabled{opacity:.32;cursor:default}
 #scene .gallery a.print:focus-visible .tag{background:#f3ead2;color:#071713;text-shadow:none;opacity:1;transition:none}
 @media(max-width:760px){.tag{font-size:17px}.moon .tag{font-size:15px}}
 #scene .portrait .cycle:focus-visible{outline:none}
-#scene .portrait .cycle:focus-visible:after{content:attr(aria-label);position:absolute;left:50%;top:100%;margin-top:clamp(20px,6svh,64px);transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:#f3ead2;color:#071713;font:600 18px/1.3 var(--font-serif);white-space:nowrap}
+/* Keyboard focus on the centre: a short bar under the form, and the grains brighten (dust.js). No words, so nothing is given away. */
+#scene .portrait .cycle:focus-visible:after{content:"";position:absolute;left:50%;top:100%;margin-top:clamp(20px,6svh,64px);transform:translateX(-50%);width:52px;height:4px;border-radius:99px;background:#f3ead2;box-shadow:0 0 0 2px #020c09}
 #scene .portrait{top:43%;--grow:1.2;width:calc(var(--grow)*min(32vw,26svh));height:calc(var(--grow)*min(40vw,33svh))}
 @media(max-width:759px),(max-aspect-ratio:4/5){#scene .portrait{--grow:1}}
 @media(max-width:759px) and (max-aspect-ratio:4/5){#scene .portrait{--grow:1.15;top:40.5%}}
