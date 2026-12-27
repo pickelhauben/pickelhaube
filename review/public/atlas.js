@@ -741,9 +741,11 @@ const spec={
   }
  },
  "ship": {
-  "stone": "#6a776e",
+  "stone": "#8f7a5b",
+  "bronze": "#8a6a3e",
+  "glow": "#ffe9cc",
   "window": "#e3b878",
-  "haze": "#17382f",
+  "haze": "#1c160f",
   "hazeAmount": 0.14,
   "light": [
    -0.8,
@@ -754,8 +756,8 @@ const spec={
   "period": 96,
   "moon": {
    "radius": 0.165,
-   "lit": "#a89f88",
-   "dark": "#101c18"
+   "lit": "#b5a68a",
+   "dark": "#17130d"
   },
   "wide": {
    "position": [

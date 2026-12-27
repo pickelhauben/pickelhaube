@@ -2,8 +2,9 @@
 import { buildGeometry, discFor } from './geometry.js';
 import { frameCamera, cameraAt, driftAt, cometAt, orbitAt } from './layout.js';
 import { shipUniforms, moonUniforms } from './ship.js';
+import { createVessel } from './vessel.js';
 import * as S from './shaders.js';
-export function createPerspectivesEnvironment(THREE, spec, { lod = 'full', renderer } = {}) {
+export function createPerspectivesEnvironment(THREE, spec, { lod = 'full', renderer, onVessel } = {}) {
   const group = new THREE.Group(); group.name = 'perspectives-environment';
   // colours are written to the screen as given (sRGB), so they are passed unconverted
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), vec3 = h => new THREE.Vector3(...rgb(h));
@@ -25,6 +26,14 @@ export function createPerspectivesEnvironment(THREE, spec, { lod = 'full', rende
   const attr = (g, name, array, size) => g.setAttribute(name, new THREE.BufferAttribute(array, size));
   const rings = [], owned = []; let built = null;
   const add = (Type, geometry, mat, name, order) => { const o = new Type(geometry, mat); o.name = name; o.renderOrder = order; o.frustumCulled = false; group.add(o); owned.push(o); return o; };
+  // The vessel comes from its own file, after the page has drawn. The older one, built from code, stays as the stand-in if that file cannot be had.
+  const vessel = createVessel(THREE, { stone: vec3(spec.ship.stone), bronze: vec3(spec.ship.bronze), window: vec3(spec.ship.window), haze: vec3(spec.ship.haze), hazeAmount: spec.ship.hazeAmount, light: spec.ship.light, lite: lod === 'lite', order: -9 }); let called = false; group.add(vessel.painter());
+  // The soft light in its open centre, as in v0.7.1 of the model. There it is a volume, which a model file cannot hold, so here it is one soft sheet standing in the channel, in metres.
+  const slit = vessel.object.children[0].material.uniforms, glow = new THREE.Mesh(new THREE.PlaneGeometry(380, 1900), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: S.glowVertex, fragmentShader: S.glowFragment, uniforms: { uSeam: slit.uSeam, uShow: slit.uShow, uHeart: { value: vec3(spec.ship.glow) }, uBody: { value: vec3(spec.ship.window) } } }));
+  glow.name = 'pillar-vessel.glow'; glow.position.set(0, -480, 58); glow.frustumCulled = false; glow.renderOrder = 1; vessel.object.add(glow);
+  const showShip = () => { if (ship) ship.visible = shipOn && vessel.state === 'failed'; if (moon) moon.visible = shipOn; vessel.object.visible = shipOn; };
+  const callVessel = () => { called = true; const go = () => vessel.load().then(() => { showShip(); onVessel?.(vessel.stats()); }); self.requestIdleCallback ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 1500); };
   // the vessel and the Moon write depth, so the stars behind them are hidden
   function addShip(s) {
     const u = { uTime: shared.uTime, uStone: { value: vec3(spec.ship.stone) }, uWindow: { value: vec3(spec.ship.window) }, uHaze: { value: vec3(spec.ship.haze) } }, v = { uLit: { value: vec3(spec.ship.moon.lit) }, uDark: { value: vec3(spec.ship.moon.dark) } };
@@ -32,7 +41,7 @@ export function createPerspectivesEnvironment(THREE, spec, { lod = 'full', rende
     let g = new THREE.BufferGeometry(); attr(g, 'position', s.position, 3); attr(g, 'aNormal', s.normal, 3); attr(g, 'aGlow', s.glow, 1); attr(g, 'aMove', s.move, 1); attr(g, 'aLocal', s.local, 3);
     ship = add(THREE.Mesh, g, material(S.shipVertex, S.shipFragment, u, { transparent: false, depthWrite: true }), 'ship', -9);
     g = new THREE.BufferGeometry(); attr(g, 'position', new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0]), 3);
-    moon = add(THREE.Mesh, g, material(S.moonVertex, S.moonFragment, v, { depthWrite: true }), 'ship-moon', -6.7); ship.visible = moon.visible = shipOn;
+    moon = add(THREE.Mesh, g, material(S.moonVertex, S.moonFragment, v, { depthWrite: true }), 'ship-moon', -6.7); vessel.size(s.scale); vessel.object.position.set(...s.centre); showShip();
   }
   function build(layout) {
     if (built === layout) return; built = layout;
@@ -81,6 +90,7 @@ export function createPerspectivesEnvironment(THREE, spec, { lod = 'full', rende
     before(camera) {
       renderer.getDrawingBufferSize(buffer).multiplyScalar(finer).ceil(); if (ring.width !== buffer.x || ring.height !== buffer.y) ring.setSize(buffer.x, buffer.y);
       const alpha = renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.setRenderTarget(ring); renderer.render(ringScene, camera); renderer.setRenderTarget(null); renderer.setClearAlpha(alpha);
+      camera.updateMatrixWorld(); vessel.paint(renderer, camera);
     },
     /** 0..1 turns the ring system's density pattern about the centre. Motion stays the caller's. */
     setPhase(phase) { if (disc) disc.material.uniforms.uPhase.value = phase; },
@@ -99,16 +109,18 @@ export function createPerspectivesEnvironment(THREE, spec, { lod = 'full', rende
     /** sx, sy in -1..1: a short camera move around the home position. Call after frame(). */
     moveCamera(camera, sx, sy) { if (!view) return; const c = cameraAt(spec, view, sx, sy); camera.position.set(...c.eye); camera.lookAt(...c.target); },
     /** seconds since start: orbits the dust, twinkles the stars and runs the comets */
-    setTime(seconds) { shared.uTime.value = seconds; if (ship) { const o = orbitAt(spec, built, seconds); ship.material.uniforms.uShift.value.set(...o.shift); moon.material.uniforms.uMoon.value.set(...o.moon); } this.showComet(cometsOn && view ? cometAt(spec, view.layout, seconds) : null); },
+    setTime(seconds) { shared.uTime.value = seconds; if (ship) { const o = orbitAt(spec, built, seconds); ship.material.uniforms.uShift.value.set(...o.shift); vessel.object.position.set(...o.vessel); vessel.setTime(seconds); if (!called) callVessel(); moon.material.uniforms.uMoon.value.set(...o.moon); } this.showComet(cometsOn && view ? cometAt(spec, view.layout, seconds) : null); },
     /** shows or hides the distant vessel and the Moon */
-    setShip(on) { shipOn = on; if (ship) ship.visible = moon.visible = on; },
+    setShip(on) { shipOn = on; showShip(); },
+    /** the vessel's state and size, for tests */
+    get vessel() { return vessel.stats(); },
     /** turns the scheduled comets off or on */
     setComets(on) { cometsOn = on; if (!on) this.showComet(null); },
     /** draws one comet state from cometAt(), or hides it with null */
     showComet(c) { if (!comet) return; comet.visible = !!c; if (!c) return; const u = comet.material.uniforms; u.uHead.value.set(...c.head); u.uDir.value.set(...c.dir); u.uSize.value.set(...c.size); u.uFade.value = c.fade; u.uScale.value = c.scale; },
     /** optional ready-made idle drift (dust and camera). With reducedMotion it holds the home frame. */
     drift(camera, seconds, reducedMotion = false) { const d = driftAt(spec, seconds, reducedMotion); this.setPhase(d.phase); this.setTime(d.time); this.moveCamera(camera, d.sx, d.sy); },
-    dispose() { for (const o of owned) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } owned.length = rings.length = 0; built = null; profileTexture?.dispose(); profileTexture = null; sky?.dispose(); sky = null; noise.dispose(); weave.dispose(); ring.dispose(); }
+    dispose() { for (const o of owned) { o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); } owned.length = rings.length = 0; built = null; vessel.dispose(); glow.geometry.dispose(); glow.material.dispose(); profileTexture?.dispose(); profileTexture = null; sky?.dispose(); sky = null; noise.dispose(); weave.dispose(); ring.dispose(); }
   };
 }
 // Smooth value noise in three grains that each repeat exactly round the ring: 832 cells (red), 64 (green) and 26 (blue).

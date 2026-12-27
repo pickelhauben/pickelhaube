@@ -27,7 +27,7 @@ if(resized){
  key=w+'x'+h
  if(lod!==next){
  if(env){scene.remove(env.group,env.lights);env.dispose()}
- lod=next;env=createPerspectivesEnvironment(T,spec,{lod,renderer});scene.add(env.group,env.lights);env.setOccluder(false)
+ lod=next;env=createPerspectivesEnvironment(T,spec,{lod,renderer,onVessel:()=>host.redraw?.()});scene.add(env.group,env.lights);env.setOccluder(false)
  }
  q.fit(w,h,devicePixelRatio,lod==='lite')
 }
@@ -43,7 +43,7 @@ portal?.frame({...p,seconds:clock,paused})
 slots.draw(camera,{...p,paused},clock,w,h);busy=center(scene,camera,renderer,{...p,paused,width:w,height:h,slots:slots.slots},clock,q);if(host.centre?.on){const c=host.centre,q=dusk.material.uniforms;dusk.visible=true;q.uAt.value.set(2*c.x/w-1,1-2*c.y/h);q.uUnit.value.set(2*c.unit/w,2*c.unit/h)}env.before(camera);renderer.render(scene,camera)
 if(dt>0){frames.push(dt);if(frames.length>120)frames.shift()}
 host.quality=q
-host.stats=()=>({ratio:q.ratio,share:q.share,level:q.level,levels:q.levels,revision:T.REVISION,lod,clock,errors,gl:renderer.getContext().getError(),programs:renderer.info.programs.length,calls:renderer.info.render.calls,frames:frames.length,ms:frames.reduce((a,b)=>a+b,0)/frames.length})
+host.stats=()=>({ratio:q.ratio,share:q.share,level:q.level,levels:q.levels,revision:T.REVISION,lod,clock,errors,vessel:env.vessel,gl:renderer.getContext().getError(),programs:renderer.info.programs.length,calls:renderer.info.render.calls,frames:frames.length,ms:frames.reduce((a,b)=>a+b,0)/frames.length})
 if(errors)throw Error('Shader failure')
 canvas.style.visibility='visible';canvas.parentNode.classList.add('ready')
 return clock

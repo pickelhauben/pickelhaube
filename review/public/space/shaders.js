@@ -163,3 +163,9 @@ void main(){ float s = clamp(vC.x / uSize.x, 0.0, 1.0), ahead = smoothstep(-0.25
   outColor = vec4(c, min(a, 1.0) * uFade * end * smoothstep(1.0, 0.8, abs(vC.y) / uSize.y)); }`;
 export const occluderVertex = `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 export const occluderFragment = `out vec4 outColor; void main(){ outColor = vec4(0.0); }`;
+// ---- the light in the Pillar Vessel's centre: no edge and no lamp, brightest 400 m under the wings ----
+export const glowVertex = `out vec2 vM; void main(){ vM = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+export const glowFragment = `uniform float uSeam, uShow; uniform vec3 uHeart, uBody; in vec2 vM; out vec4 outColor;
+void main(){ float y = vM.y - 80.0, x = abs(vM.x); y /= y > 0.0 ? 330.0 : 430.0;
+  float fall = exp(-y * y) * (0.45 + 0.55 * uSeam) * min(1.0, uShow), heart = exp(-x * x / 1500.0) * fall, body = exp(-x / 60.0) * smoothstep(190.0, 120.0, x) * fall;
+  float a = min(1.0, heart * 0.95 + body * 0.5); outColor = vec4(mix(uBody, uHeart, heart) * a, a); }`;
