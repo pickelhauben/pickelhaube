@@ -2,13 +2,12 @@
 const host=document.querySelector('#perspectives'),r=host.shadowRoot
 if(!r)return
 const $=s=>r.querySelector(s),scene=$('#scene'),dir=$('#directory'),toggle=$('.listing'),cards=[...r.querySelectorAll('.print')],names=cards.map(c=>c.querySelector('.caption').textContent),motion=matchMedia('(prefers-reduced-motion: reduce)')
-// Five perspectives turn with the scroll; Photography and Poetry travel with Art, and Three names with Person. They can be chosen the same way.
+// Five perspectives turn with a sideways drag; up and down belong to the page. Photography and Poetry travel with Art, and Three names with Person. They can be chosen the same way.
 // Worldview and Practice hold several bodies. They orbit together; the center shows one of them at a time.
 const MAJOR=5,last=MAJOR-1,ids=cards.map(c=>c.dataset.id),ART=ids.indexOf('art')
 const parent=cards.map(c=>ids.indexOf(c.dataset.in)),parts=i=>cards.map((_,k)=>k).filter(k=>parent[k]===i)
 const sequence=ids.slice(0,MAJOR).flatMap((_,i)=>[i,...parts(i)])
-let start=0,step=1,raf=0
-host.style.setProperty('--steps',last)
+let start=0,raf=0
 // A line for each; for the emblems of Practice three: the idea, how it was carried out, and what has come of it so far.
 const NOTES={
  worldview:'How I understand the world: philosophy, history and economics, each pulling on the others.',
@@ -118,13 +117,67 @@ for(const i of sequence){
 $('.helper').onclick=e=>{const h=$('#help');h.hidden=!h.hidden;e.currentTarget.setAttribute('aria-expanded',!h.hidden)}
 r.addEventListener('pointerdown',e=>{if(!$('.corner').contains(e.target))open(false)})
 $('.corner').addEventListener('focusout',e=>{if(e.relatedTarget&&!$('.corner').contains(e.relatedTarget))open(false)})
-// A drag through the dust is not a tap.
-let press=null
+// The Atlas turns like a carousel: a sideways drag, a sideways wheel, or the arrow keys. spin is where it is, goal where it is going.
+// A gesture is given to one axis once it has moved START px: sideways turns the Atlas, anything else is left to the page
+// (touch-action: pan-y lets the browser scroll by itself).
+const START=8,GLIDE=380,FASTEST=.004
+let spin=0,goal=0,speed=0,turned=0,drag=null
+const turns=()=>!scene.hidden&&!scene.classList.contains('still')&&!!host.facing&&!host.departure
+function drop(){
+ if(!drag)return
+ const d=drag;drag=null;if(!d.on)return
+ scene.classList.remove('turning')
+ // How fast it was going in the last moment, so that a flick carries on and a hand that had stopped does not.
+ const [a,z]=[d.path[0],d.path.at(-1)],ms=performance.now()-a[1]
+ speed=ms>0&&!motion.matches?Math.max(-FASTEST,Math.min(FASTEST,(z[0]-a[0])/ms)):0
+ queue()
+}
+r.addEventListener('pointerdown',e=>{
+ drop();dragged=false
+ if(!e.isPrimary||e.button||!turns()||$('.corner').contains(e.target)||e.pointerType==='mouse'&&$('.readout').contains(e.target))return
+ speed=0;goal=spin;drag={id:e.pointerId,x:e.clientX,y:e.clientY,on:false,path:[]}
+})
+r.addEventListener('pointermove',e=>{
+ if(e.pointerId!==drag?.id)return
+ const x=e.clientX-drag.x,y=e.clientY-drag.y,t=performance.now()
+ if(!drag.on){
+ if(Math.hypot(x,y)<START)return
+ if(Math.abs(x)<=Math.abs(y)){drag=null;return}
+ drag.on=dragged=true;drag.x=e.clientX;drag.path.push([goal,t]);scene.classList.add('turning');scene.setPointerCapture(e.pointerId);return
+ }
+ goal-=x/host.grip;drag.x=e.clientX
+ drag.path.push([goal,t]);while(drag.path.length>1&&t-drag.path[0][1]>90)drag.path.shift()
+ queue()
+})
+// (A finger is first held by what it touched, which loses it when the scene takes over: only the scene's own loss counts.)
+for(const e of ['pointerup','pointercancel','lostpointercapture'])r.addEventListener(e,e=>{if(e.pointerId===drag?.id&&(e.type!=='lostpointercapture'||e.target===scene))drop()})
+// The browser's own dragging of links and pictures would take the pointer away.
+scene.addEventListener('dragstart',e=>e.preventDefault())
+scene.addEventListener('wheel',e=>{
+ if(!turns()||e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return
+ e.preventDefault();speed=0;goal+=e.deltaX*(e.deltaMode?16:1)/host.grip;rest();queue()
+},{passive:false})
+// Brings the next perspective on that side to the front; the keys take the focus along.
+function turnBy(d,follow){
+ const next=host.facing(goal-spin,d);speed=0;goal+=next.by;queue()
+ if(follow)cards[ids.indexOf(next.id)].focus({preventScroll:true})
+}
+function turn(stamp){
+ const dt=Math.min(50,stamp-turned);turned=stamp
+ if(drag?.on||motion.matches){spin=goal;return}
+ if(speed){goal+=speed*dt;speed*=Math.exp(-dt/GLIDE);if(Math.abs(speed)<2e-5)speed=0}
+ spin+=(goal-spin)*(1-Math.exp(-dt/(speed?30:130)))
+ if(Math.abs(goal-spin)<1e-4)spin=goal
+ if(speed||spin!==goal)queue()
+}
+$('.turns').onclick=e=>{const d=+e.target.dataset.turn;if(d&&turns())turnBy(d)}
+// A drag, through the dust or round the Atlas, is not a tap.
+let press=null,dragged=false
 // Whether the keys are in use: only then does the center show where the focus is.
 addEventListener('keydown',e=>{if(/^(Tab|Enter| |Arrow.*)$/.test(e.key))scene.classList.add('keys')},true)
 addEventListener('pointerdown',()=>scene.classList.remove('keys'),true)
 r.addEventListener('pointerdown',e=>{press=[e.clientX,e.clientY]})
-r.addEventListener('click',e=>{if(press&&e.detail&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>10){e.preventDefault();e.stopImmediatePropagation()}press=null},true)
+r.addEventListener('click',e=>{if(press&&e.detail&&(dragged||Math.hypot(e.clientX-press[0],e.clientY-press[1])>10)){e.preventDefault();e.stopImmediatePropagation()}press=null},true)
 reset.onclick=()=>{clear();requestAnimationFrame(()=>$('.cycle')?.focus({preventScroll:true}))}
 const slot=$('.portrait')
 let latest,adapter
@@ -745,7 +798,7 @@ let render,init=false,paused=false
 const field=$('.space'),pause=$('.freeze'),pin=$('.pin')
 // Until the first real frame is painted the page shows its loading state; the static fallback only appears if the scene cannot run.
 pin.classList.add('loading');document.documentElement.removeAttribute('style')
-function fail(e){console.warn(e);render=null;field.hidden=true;pin.classList.remove('ready','loading');pin.classList.add('fallback');pause.hidden=true;scene.classList.add('still');slot.replaceChildren();still();queue()}
+function fail(e){console.warn(e);render=null;field.hidden=true;pin.classList.remove('ready','loading');pin.classList.add('fallback');pause.hidden=true;scene.classList.add('still');$('.turns').hidden=true;slot.replaceChildren();still();queue()}
 field.addEventListener('webglcontextlost',()=>fail('context lost'))
 function queue(){if(!raf)raf=requestAnimationFrame(t=>{raf=0;draw(t)})}
 host.redraw=queue
@@ -763,17 +816,8 @@ if(render)try{p.seconds=render(p,t,paused);pin.classList.remove('loading');if(!p
 function draw(stamp=performance.now()){
 
  if(scene.hidden)return
- const p=Math.max(0,Math.min(last,(scrollY-start)/step)),t=p%1
- const phase=Math.floor(p)+t-Math.sin(t*2*Math.PI)*.105
- const m=innerWidth<760
- const n=Math.round(phase),j=Math.floor(phase),q=phase-j, pulse=Math.sin(q*Math.PI)**2
- const dir=[1,-1,-1,1,1][j]
- const side=[-.062,.071,-.038,.065,-.045]
- const mix=(a,b)=>a+(b-a)*q
- const x=(mix(side[j],side[j+1]??0)+pulse*dir*.164)*(m?.57:1)
- const y=(mix(.01*Math.cos(j*3),.01*Math.cos((j+1)*3))+.093*Math.sin(q*Math.PI*2)*dir*pulse)
- const drift=Math.sin(q*2*Math.PI)*pulse
- const pose={phase,index:n,pulse,drift,x,y,visible:!document.hidden&&!scene.hidden}
+ turn(stamp)
+ const pose={spin,held:!!drag?.on,x:-.062*(innerWidth<760?.57:1),y:.01,visible:!document.hidden&&!scene.hidden}
 
  const blend=Math.min(1,Math.max(0,(stamp-changed)/620))
  Object.assign(pose,{selected,shown,prior,blend:paused?1:blend*blend*(3-2*blend)})
@@ -801,16 +845,15 @@ function still(){
 }
 function measure(){
  start=host.getBoundingClientRect().top+scrollY
- step=(host.offsetHeight-$('.pin').offsetHeight)/last||1
  if(scene.hidden)return;if(scene.classList.contains('still'))still();size();draw()
 }
 function mode(list){
  if(list)clear(false)
- scene.hidden=list;dir.hidden=!list;$('.pin').classList.toggle('listed',list);toggle.textContent=list?'Atlas view':'List view'
+ scene.hidden=list;dir.hidden=!list;$('.pin').classList.toggle('listed',list);toggle.textContent=list?'Atlas view':'List view';$('.turns').hidden=list||scene.classList.contains('still')
  toggle.hidden=motion.matches;host.classList.toggle('active',!list);measure();send()
 }
 toggle.onclick=()=>{open(false,true);mode(!scene.hidden);window.scrollTo(0,start)}
-// The arrows go round the perspectives and their companions; inside a group, round its bodies.
+// With nothing chosen the arrows turn the Atlas. With a preview open they go round the perspectives and their companions; inside a group, round its bodies.
 function stepBy(d){
  const in_=selected>=0&&parent[selected]>=0&&!moon(selected),all=in_?parts(parent[selected]):sequence.filter(i=>i<=last||moon(i)),n=all.length
  select(all[selected<0?(d>0?0:n-1):(all.indexOf(selected)+d+n)%n])
@@ -820,11 +863,14 @@ r.addEventListener('keydown',e=>{
  if(scene.hidden||$('.corner').contains(e.target))return
  if(e.key==='Escape'){cancelExit();clear();$('.cycle')?.focus({preventScroll:true});return}
  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
- e.preventDefault();stepBy(e.key==='ArrowLeft'?-1:1)
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ e.preventDefault();const d=e.key==='ArrowLeft'?-1:1
+ if(selected<0&&turns()){turnBy(d,true);return}
+ stepBy(d)
  $('#open').focus({preventScroll:true})
 })
 motion.onchange=()=>mode(motion.matches)
-addEventListener('scroll',()=>{queue()},{passive:true})
+addEventListener('scroll',queue,{passive:true})
 addEventListener('resize',measure);addEventListener('load',measure)
 new ResizeObserver(measure).observe(document.body)
 const listInfo=document.createElement('div')

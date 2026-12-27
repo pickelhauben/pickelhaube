@@ -151,7 +151,7 @@ export async function dust(host){
  const drawn=Math.round(n*quality.share)
  g.setDrawRange(0,drawn)
  warm+=((near?1:0)-warm)*Math.min(1,dt*7);flare*=Math.exp(-dt*4)
- const v={uShed:share,uTurn:turn,uHeld:held,uFly:p.fly,uT:time,uGather:p.paused?1:Math.min(1,time/2.6),uMix:mix,uPx:renderer.domElement.height*extent/(2*lens*reach),uYaw:.15*Math.sin(time*.62)+p.x*.11+p.drift*.1,uPitch:-p.y*.04,uSize:(1+1.9*p.fly*p.fly)*.0021*Math.sqrt(140000/drawn)**.8,uGain:.88*(1-.80*p.fly*p.fly)*(1+.2*warm+.35*flare),uView:view,uStorm:storm,uDeep:extent*.42,uDrawn:drawn*.6}
+ const v={uShed:share,uTurn:turn,uHeld:held,uFly:p.fly,uT:time,uGather:p.paused?1:Math.min(1,time/2.6),uMix:mix,uPx:renderer.domElement.height*extent/(2*lens*reach),uYaw:.15*Math.sin(time*.62)+p.x*.11,uPitch:-p.y*.04,uSize:(1+1.9*p.fly*p.fly)*.0021*Math.sqrt(140000/drawn)**.8,uGain:.88*(1-.80*p.fly*p.fly)*(1+.2*warm+.35*flare),uView:view,uStorm:storm,uDeep:extent*.42,uDrawn:drawn*.6}
  for(const k in v)u[k].value=v[k]
  seen=trail.step(Math.min(.05,Math.max(0,dt)))
  host.dustStats={warm,flare,state:p.slots[active]?.id||names[idx],n,drawn,cycle,share,detached:Math.round(share*n),mix:v.uMix,gather:v.uGather,wake:seen,ready:Object.keys(cache)}
