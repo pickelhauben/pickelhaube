@@ -128,6 +128,9 @@ export function prepare(T,scene,host,renderer,assets){
  const all=[...slots,...moons],c=host.centre,open=c?.on&&bodies.some(b=>b.id===c.id)
  // Behind the portrait a sculpture fades before it reaches the face, instead of showing through between the grains.
  for(const s of all){const own=.42*s.at.px,rx=open?.60*c.unit:.33*c?.unit+own,ry=open?.52*c.unit:.44*c?.unit+own;veil(s,c?.on&&s.at.z<0&&Math.hypot((s.at.x-c.x)/rx,(s.at.y-c.y)/ry)<1,p.paused)}
+ // A chosen sculpture shows its own colours; the rest wear the three materials of the Atlas.
+ const pick=p.selected>=0?[...slots,...moons,...bodies].find(s=>s.link===links[p.selected]):null,home=pick?.of?pick.parent:pick
+ for(const s of all){const to=s===home?1:0,from=s.own??0;if(from===to)continue;s.own=p.paused||Math.abs(to-from)<.02?to:from+(to-from)*.1;s.root.traverse(o=>o.userData.own?.(s.own))}
  // What has faded out behind an open body can't be pressed either.
  for(const s of [...all,...bodies]){const off=(s.parent??s).shown===0;if(s.off!==off){s.off=off;s.link.style.pointerEvents=off?'none':''}}
  const room=w+'x'+h
