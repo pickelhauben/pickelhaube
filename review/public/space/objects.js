@@ -19,7 +19,8 @@ export function prepare(T,scene,host,renderer,assets){
  const PAIR={apart:.205,round:.24,turn:.48}
  const links=[...host.shadowRoot.querySelectorAll('.print')]
  const names=labels(host.shadowRoot)
- let view,geom,phone,plane,path,sized=''
+ // hold: while a hand has the Atlas its own slow turn waits.
+ let view,geom,phone,plane,path,sized='',hold=0,was=0
  // The names are measured again once their lettering has arrived.
  document.fonts?.ready.then(()=>{sized='';host.redraw?.()})
  const slots=Object.keys(defs).map((id,i)=>{const root=new T.Group();scene.add(root);return {root,id,link:links[i],place:{}}})
@@ -85,9 +86,10 @@ export function prepare(T,scene,host,renderer,assets){
  camera.updateMatrixWorld();camera.getWorldDirection(fwd)
  const k=Math.tan(camera.fov*Math.PI/360),rise=(x,z)=>plane.height+path.lift+plane.roll*x-path.tilt*z,level=2*k*view.distance*SMALLER*(phone?.56:.98)
  glow.position.set(0,.3,.6)
+ if(p.held)hold-=(time-was)*SPEED;was=time
  slots.forEach(s=>{
- const {root,id,item,span}=s,d=defs[id],i=d.seat,a=view.anchors[id],u=time*.077+i*2.3+p.phase*.44
- const theta=i*Math.PI*.4+.62+time*SPEED+p.phase*.82+d.lag+.05*Math.sin(time*.11+i*2.1)
+ const {root,id,item,span}=s,d=defs[id],i=d.seat,a=view.anchors[id],u=time*.077+i*2.3
+ const theta=s.theta=i*Math.PI*.4+.62+time*SPEED+hold+p.spin+d.lag+.05*Math.sin(time*.11+i*2.1)
  let x=path.a*Math.cos(theta);const z=path.z+path.b*Math.sin(theta),fit=d.pair&&phone?.92:1,size=level*d.size*fit,mate=moons.find(m=>m.home===id&&m.pair)
  root.scale.setScalar(size/span)
  if(mate){
@@ -100,7 +102,7 @@ export function prepare(T,scene,host,renderer,assets){
  mate.root.position.set(x-rx*dx,y+.62*r*dz,z-r*dz);mate.root.rotation.set(.10,time*PAIR.turn,0)
  }else{
  root.position.set(x,rise(x,z),z)
- root.rotation.set(.1*Math.cos(u),(.45*a.rotationY+.29*Math.sin(u)+.11*p.drift),.08*Math.cos(u))
+ root.rotation.set(.1*Math.cos(u),(.45*a.rotationY+.29*Math.sin(u)),.08*Math.cos(u))
  }
  item.frame?.({...p,seconds:time})
  pin(s,size,camera,w,h,k)
@@ -131,6 +133,11 @@ export function prepare(T,scene,host,renderer,assets){
  const b=renderer.domElement.getBoundingClientRect();ray.setFromCamera({x:2*(x-b.left)/b.width-1,y:1-2*(y-b.top)/b.height},camera)
  return [...all,...bodies].filter(s=>solid(s)&&(s.parent??s).shown!==0).map(s=>[s.id,ray.intersectObject(solid(s),true)[0]?.distance]).filter(v=>v[1]).sort((a,b)=>a[1]-b[1]).map(v=>v[0])
  }
+ // How many pixels the front of the orbit moves for one radian.
+ host.grip=path.a*h/(2*k*(camera.position.z-path.z-path.b))
+ // The next perspective on the right (1) or left (-1) of the front, once the Atlas has turned `more`, and how far it is from there.
+ host.facing=(more,d)=>slots.map(s=>{const full=2*Math.PI,by=((d*(s.theta+more-Math.PI/2)*-1)%full+full)%full;return {id:s.id,by:d*(by<.2?by+full:by)}}).sort((a,b)=>Math.abs(a.by)-Math.abs(b.by))[0]
+ host.turned=()=>p.spin
  host.names=()=>({zone:names.zone,list:all.map(s=>({id:s.id,shown:s.name.shown,...s.name.at}))})
  host.positions=()=>all.map(s=>[s.id,...s.root.position.toArray().map(x=>+x.toFixed(3)),s.at])
  }}

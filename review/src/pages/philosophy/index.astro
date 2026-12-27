@@ -84,6 +84,7 @@ const boxes=[
     <p class="note">Large red passages are my own words from the manuscript, with the chapter named underneath. They have not been changed. Everything else is a draft for this page.</p>
     <p class="note">In December 2026 I began revising several ideas. Sections marked <b>New</b> or <b>Revised</b> have moved ahead of the manuscript, which has not been rewritten yet. “Man” in the book means any human being.</p></div></section>
 
+  <details class="toc"><summary>Contents<span></span></summary><nav aria-label="Contents, short"><ol>{contents.map(([id,name])=><li><a href={'#'+id}>{name}</a></li>)}</ol></nav></details>
   <section id="origins"><div><h3>Origins</h3>
     <p>I study economics. It gave me tools for understanding institutions: what they reward, what they count, and whom they leave out. But a tool does not tell you what it should be used for.</p>
     <p>That part came from elsewhere. Different cultures, Catholic teachings and particularly the Bahá’í faith shaped the humanistic philosophy behind this book. They shaped the values I try to bring when I pick up the tools.</p>
@@ -267,6 +268,17 @@ const boxes=[
  };
  button.addEventListener('click',()=>{lit=lit===16?1:lit*2;draw();status.textContent=lit===1?'One torch is lit.':lit+' torches are lit. The first is still burning.'});
  button.hidden=false;draw();
+}
+{
+ // The short contents: closes after a choice or a press elsewhere, and names the section being read.
+ const toc=document.querySelector('.toc'),name=toc.querySelector('span'),links=[...toc.querySelectorAll('a')],parts=links.map(a=>document.getElementById(a.hash.slice(1)));
+ let at=-2,queued=false;
+ const read=()=>{queued=false;let i=-1;parts.forEach((p,k)=>{if(p.getBoundingClientRect().top<innerHeight*.35)i=k});if(i===at)return;at=i;
+  links.forEach((a,k)=>k===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));name.textContent=links[i]?.textContent??''};
+ toc.addEventListener('click',e=>{if(e.target.closest('a'))toc.open=false});
+ document.addEventListener('pointerdown',e=>{if(!toc.contains(e.target))toc.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&toc.open){toc.open=false;toc.firstElementChild.focus()}});
+ addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(read)}},{passive:true});read();
 }
 </script>
 </Shell>

@@ -1,29 +1,9 @@
 ---
 // Every album in ../../albums.ts, in order, as a book whose pages turn.
-import fs from 'node:fs';
-import path from 'node:path';
-import sharp from 'sharp';
 import { collections } from '../../albums';
+import { sizes } from '../../photos';
 
 const albums = collections.photography;
-const publicDir = path.resolve('review/public');
-/** The sizes on disk for one photograph, smallest first: photo-480.webp, photo-1280.webp ... */
-async function sizes(photo: string) {
-  const dir = path.join(publicDir, path.dirname(photo));
-  const name = path.basename(photo);
-  const files = fs
-    .readdirSync(dir)
-    .filter((file) => file.startsWith(name + '-') && /^\d+\.webp$/.test(file.slice(name.length + 1)));
-  if (!files.length) throw new Error(`No image files for ${photo} in ${dir}`);
-  const found = await Promise.all(
-    files.map(async (file) => {
-      const { width, height } = await sharp(path.join(dir, file)).metadata();
-      return { url: `../${path.dirname(photo)}/${file}`, width: width!, height: height! };
-    }),
-  );
-  return found.sort((a, b) => a.width - b.width);
-}
-
 // Books at the edges turn towards the middle. Thickness follows the number of photographs.
 const middle = (albums.length - 1) / 2;
 const turn = (n: number) => (middle ? ((middle - n) / middle) * 14 + (n < middle ? 11 : -11) : 14);

@@ -2,22 +2,23 @@
 const host = document.querySelector('#volumes')
 const article = document.querySelector('article.depth')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
-const albums = ['Desert','Waterlines'].map((name,i) => ({
-  name, photos: [...article.querySelectorAll(i ? '[id^="water-"]' : '[id^="plate-"]')].map(el=>({
-    id:el.id, url:el.querySelector('a').href, image:el.querySelector('img'),
-    title:el.querySelector('small').textContent.replace(/^.*?\/\s*\d+\s*/,'')
-  }))
-}))
+const albums = []
+for(const el of article.querySelectorAll('figure[data-album]')){
+  const {album:name,cloth,title}=el.dataset
+  let a=albums.find(a=>a.name===name)
+  if(!a)albums.push(a={name,cloth,photos:[]})
+  a.photos.push({id:el.id,url:el.querySelector('a').href,image:el.querySelector('img'),title})
+}
+const N=albums.length,two=n=>String(n).padStart(2,'0'),counted=n=>two(n)+' photograph'+(n===1?'':'s')
 const root=host.attachShadow({mode:'open'})
 const $=s=>root.querySelector(s)
 root.innerHTML=`
 <link rel="stylesheet" href="/volumes.css">
 <div id="hall">
-<header><span>02 albums</span><button id="view">List view</button></header>
+<header><span>${two(N)} albums</span><button id="view">List view</button></header>
 <div id="orbit">
-<div id="ring"></div><div id="axis"><h1>Art</h1><p>DESERT　 /　 WATERLINES</p></div>
-<button class="cover"><span><strong>Desert</strong><small>03 photographs</small></span></button>
-<button class="cover"><span><strong>Waterlines</strong><small>04 photographs</small></span></button>
+<div id="ring"></div><div id="axis"><h1>Art</h1><p>${albums.reduce((n,a)=>n+a.photos.length,0)} PHOTOGRAPHS</p></div>
+${albums.map(a=>`<button class="cover" aria-label="${a.name}, ${a.photos.length} photographs"><span><strong>${a.name}</strong><small>${counted(a.photos.length)}</small></span></button>`).join('\n')}
 </div>
 <div id="tools"><button id="plain">All photographs</button><button id="rest">Pause</button></div>
 </div>
@@ -69,18 +70,18 @@ const stop=()=>{cancelAnimationFrame(timer);timer=0;prior=0}
 function layout(){
   const w=orbit.clientWidth,h=orbit.clientHeight,phone=w<=760
   cards.forEach((b,i)=>{
-    // Separate upper and lower arcs on narrow screens to keep the centre clear.
-    const a=angle+i*Math.PI,u=Math.cos(a)
-    const v=phone ? (i ? -1 : 1)*(.94+.06*Math.sin(angle)) : Math.sin(a)
-    const dx=u*w*(phone ? .26 : .31)+x*v,dy=v*h*(phone ? .282 : .267)+y*v
+    const a=angle+i*2*Math.PI/N,u=Math.cos(a),v=Math.sin(a)
+    // A narrow screen has little room beside the centre, so there the path is squarer: a book passes the corners, not the title.
+    const s=phone ? (Math.abs(u)**4+Math.abs(v)**4)**-.25 : 1
+    const dx=u*s*w*(phone ? .27 : .31)+x*v,dy=v*s*h*(phone ? .27 : .267)+y*v
 
     const shell=b.firstChild,solid=shell.firstChild
     if(shell.dataset.size!=w+'-'+h){
       shell.dataset.size=w+'-'+h
-      const side=shell.offsetWidth/2,half=side*[.17,.135][i]
+      const side=shell.offsetWidth/2,half=side*(.11+.01*albums[i].photos.length)
       for(const [k,n] of Object.entries({side,half,rise:shell.offsetHeight/2,type:Math.max(7,half*.7)}))shell.style.setProperty('--'+k,n+'px')
     }
-    const yaw=[42,-43][i]+Math.sin(2*a)*12+x*.5
+    const yaw=(i%2 ? -43 : 42)+Math.sin(2*a)*12+x*.5
     solid.style.transform='perspective(850px) rotateZ('+(-u*6)+'deg) rotateX('+(-17+v*5+y*.45)+'deg) rotateY('+yaw+'deg)'
     b.style.transform='translate(-50%,-50%) translate('+dx+'px,'+dy+'px) perspective(1200px) translateZ('+(v*115)+'px) scale('+(phone ? .87 : .91)+')'
 
@@ -105,12 +106,13 @@ cards.forEach((b,i)=>{
   const shell=document.createElement('div')
   shell.className='shell'
   const label=albums[i].name
-  shell.innerHTML='<div class="solid" aria-hidden="true"><i class="verso">Lawrence Zhang</i><i class="binding">' + label.toUpperCase() + '　0'+(i+1)+'</i><i class="pages"></i><i class="head"></i><i class="tail"></i><i class="face"><b>'+label+'</b></i></div>'
+  shell.innerHTML='<div class="solid" aria-hidden="true"><i class="verso">Lawrence Zhang</i><i class="binding">' + label.toUpperCase() + '　'+two(i+1)+'</i><i class="pages"></i><i class="head"></i><i class="tail"></i><i class="face"><b>'+label+'</b></i></div>'
   const cover=albums[i].photos[0].image.cloneNode()
   cover.loading='eager'
   cover.sizes='360px'
   shell.querySelector('.face').prepend(cover)
   b.prepend(shell)
+  if(i>1)shell.style.setProperty('--spine',albums[i].cloth)
 
   b.onclick=()=>enter(i)
   b.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;stop()}}
@@ -139,7 +141,7 @@ function makeReader(i){
     }
     stage.append(f)
     const button=document.createElement('button')
-    button.textContent='0'+(j+1)
+    button.textContent=two(j+1)
     button.ariaLabel=p.title
     button.onclick=()=>go(j)
     count.append(button)
@@ -250,7 +252,7 @@ addEventListener('resize',()=>{if(!host.hidden&&!busy)refresh();request()})
 document.addEventListener('visibilitychange',()=>{if(!host.hidden)refresh()})
 function route(){
   const id=location.hash.slice(1)
-  if(/^(plate-|water-)/.test(id))staticView(id)
+  if(albums.some(a=>a.photos.some(p=>p.id===id)))staticView(id)
   else if(host.hidden)home(false)
 }
 addEventListener('hashchange',route)

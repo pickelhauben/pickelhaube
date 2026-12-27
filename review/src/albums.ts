@@ -1,5 +1,5 @@
 /**
- * The photo albums on /photography, in the order they appear.
+ * The photo albums on /photography and /photographer (Art), in the order they appear. This is their only source.
  *
  * To add a photograph:
  *   1. Export it as WebP at 480, 1280 and 2048 px on the long edge, with EXIF and GPS removed.
@@ -15,6 +15,8 @@ export interface Photo {
   file: string;
   /** What the photograph shows, for people who can't see it. */
   alt: string;
+  /** Short name on the Art page. Without one the file name is used. */
+  title?: string;
   /** Only if the automatic choice is wrong: 'page' keeps a landscape photograph on one page. */
   place?: 'page' | 'spread';
   /**
@@ -43,12 +45,18 @@ export const collections = {
       photos: [
         {
           file: 'desert/1',
+          title: 'Ridge',
           alt: 'A lone walker crosses dark ridges beneath a vast pale sky.',
           fold: 0.42,
         },
-        { file: 'desert/2', alt: 'A dark figure faces a sunlit copper mountain across the plain.' },
+        {
+          file: 'desert/2',
+          title: 'Mountain',
+          alt: 'A dark figure faces a sunlit copper mountain across the plain.',
+        },
         {
           file: 'desert/3',
+          title: 'Gansu',
           alt: 'Golden light breaks through clouds above a rippled dune in Gansu.',
         },
       ],
@@ -61,6 +69,7 @@ export const collections = {
       photos: [
         {
           file: 'waterlines/gull',
+          title: 'Gull over fish',
           alt: 'A gull floats on rippling green water, with a school of fish visible below.',
         },
         {
