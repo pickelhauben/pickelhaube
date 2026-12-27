@@ -72,16 +72,16 @@ roughnessFactor=clamp(mix(roughnessFactor+.22+.12*fine,roughnessFactor+.16+.40*g
  }})
 }
 export async function pieces(){
- const small=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches,parts=Object.values(GROUPS).flatMap(g=>g.bodies.map(b=>b.id)),ids=['socialScience','art','journey','camera','poetry',...parts,...(PAVILION?['action']:[])]
+ const small=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches,parts=Object.values(GROUPS).flatMap(g=>g.bodies.map(b=>b.id)),ids=['socialScience','art','boat','camera','poetry','names',...parts,...(PAVILION?['action']:[])]
  // Phones, upright or on their side, get the light copies; if one is missing, its original is used.
  const load=small?id=>light(id).catch(e=>{console.warn(e);return model(id)}):model
- // The camera and the pen are Art's companions: without them the rest still appears.
- const groups=await Promise.all(ids.map(id=>['camera','poetry'].includes(id)?load(id).catch(e=>console.warn(id,e)):load(id)))
+ // The camera and the pen are Art's companions, Three names is Person's: without them the rest still appears.
+ const groups=await Promise.all(ids.map(id=>['camera','poetry','names'].includes(id)?load(id).catch(e=>console.warn(id,e)):load(id)))
  for(const o of groups)if(o){const b=new T.Box3().setFromObject(o);o.position.sub(b.getCenter(new T.Vector3()));o.userData.size=Math.max(...b.getSize(new T.Vector3()).toArray())}
  const of=id=>groups[ids.indexOf(id)]
  for(const id of ['action','socialScience',...parts])if(id!=='philosophy'&&of(id))weather(of(id),1)
  return id=>({satellites})=>{
- if(satellites)for(const [name,s] of [['camera',satellites.photography],['poetry',satellites.poetry]])if(of(name))s.add(of(name))
+ for(const [id,s] of Object.entries(satellites)){const o=of(id==='photography'?'camera':id);if(o)s.add(o)}
  const set=bodies(id)
  if(set){
  // The small copy keeps the same places as the grains in the center, and moves with them.
@@ -90,6 +90,6 @@ export async function pieces(){
  frame({seconds:0})
  return {object,frame,span:1.15,bodies:made}
  }
- return {object:of(id==='practice'?'action':id)}
+ return {object:of(id==='practice'?'action':id==='journey'?'boat':id)}
  }
 }

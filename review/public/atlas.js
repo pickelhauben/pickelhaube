@@ -2,7 +2,7 @@
 const host=document.querySelector('#perspectives'),r=host.shadowRoot
 if(!r)return
 const $=s=>r.querySelector(s),scene=$('#scene'),dir=$('#directory'),toggle=$('.listing'),cards=[...r.querySelectorAll('.print')],names=cards.map(c=>c.querySelector('.caption').textContent),motion=matchMedia('(prefers-reduced-motion: reduce)')
-// Five perspectives turn with the scroll; Photography and Poetry travel with Art and can be chosen the same way.
+// Five perspectives turn with the scroll; Photography and Poetry travel with Art, and Three names with Person. They can be chosen the same way.
 // Worldview and Practice hold several bodies. They orbit together; the center shows one of them at a time.
 const MAJOR=5,last=MAJOR-1,ids=cards.map(c=>c.dataset.id),ART=ids.indexOf('art')
 const parent=cards.map(c=>ids.indexOf(c.dataset.in)),parts=i=>cards.map((_,k)=>k).filter(k=>parent[k]===i)
@@ -18,6 +18,7 @@ const NOTES={
  journey:'Places and experiences that shaped my path.',
  photography:'Photographs, in series.',
  poetry:'Five poems, in an illustrated book.',
+ names:'Each name is one side of the same person.',
  philosophy:'Blut und Wille and the question of becoming whole.',
  history:'How economies came to be as they are, and how we decide what the past means.',
  economics:'Incentives, constraints, value, coordination and trade-offs.',
@@ -27,7 +28,9 @@ const NOTES={
 let selected=-1,changed=0,prior=-1
 // What the center shows: the chosen one, or, while a group is open, each of its bodies in turn. toGo: how many turns are left.
 let shown=-1,toGo=0
-const holds=i=>i>=0&&i!==ART?parts(i):[]
+// A companion travels beside its perspective instead of inside it.
+const moon=i=>cards[i].classList.contains('moon')
+const holds=i=>i>=0?parts(i).filter(k=>!moon(k)):[]
 const info=$('.overview'),title=$('.name'),within=$('.within'),reset=$('.reset')
 // A preview left alone goes back to the portrait. Any tap or key starts the wait again.
 // An open group first shows each of its bodies for TURN.
@@ -59,8 +62,8 @@ function select(i){if(host.departure)return
  scene.classList.add('selected')
  title.textContent=names[i];info.classList.toggle('unseen',i===ART)
  if(Array.isArray(notes[i]))info.innerHTML=['Idea','Execution','Outcome'].map((k,j)=>`<span class=step><b>${k}</b> ${notes[i][j]}</span>`).join(' ');else info.textContent=notes[i]
- // Art shows its two rooms; a group shows all its bodies, also while one of them is open.
- const of=parent[i]===ART?-1:i>last?parent[i]:i;for(const b of within.children)b.hidden=+b.dataset.of!==of||+b.dataset.at===i&&i<=last
+ // A perspective shows its companions; a group shows all its bodies, also while one of them is open.
+ const of=moon(i)?-1:i>last?parent[i]:i;for(const b of within.children)b.hidden=+b.dataset.of!==of||+b.dataset.at===i&&i<=last
  within.hidden=of<0||!parts(of).length
  const all=holds(i);show(all.length?all.includes(prior)?prior:all[0]:i)
  $('#open').textContent='Enter '+names[i]+' →'
@@ -110,7 +113,7 @@ for(const i of sequence){
  b.onclick=()=>{open(false);if(scene.hidden)location.assign(cards[i].href);else{select(i);$('#open').focus({preventScroll:true})}}
  $('.choices').append(b)
  // The caption's own row: a group's bodies, and first the way back to the whole group.
- const of=i>last?parent[i]:i;if(i>last||i!==ART&&parts(i).length){const c=b.cloneNode(true);c.className='';if(i<=last){c.textContent='‹ All';c.setAttribute('aria-label','All of '+names[i])};c.dataset.of=of;c.dataset.at=i;c.onclick=()=>{select(i);$('#open').focus({preventScroll:true})};within.append(c);twins.push([c,i])}
+ const of=i>last?parent[i]:i;if(i>last||holds(i).length){const c=b.cloneNode(true);c.className='';if(i<=last){c.textContent='‹ All';c.setAttribute('aria-label','All of '+names[i])};c.dataset.of=of;c.dataset.at=i;c.onclick=()=>{select(i);$('#open').focus({preventScroll:true})};within.append(c);twins.push([c,i])}
 }
 $('.helper').onclick=e=>{const h=$('#help');h.hidden=!h.hidden;e.currentTarget.setAttribute('aria-expanded',!h.hidden)}
 r.addEventListener('pointerdown',e=>{if(!$('.corner').contains(e.target))open(false)})
@@ -776,23 +779,25 @@ function draw(stamp=performance.now()){
  Object.assign(pose,{selected,shown,prior,blend:paused?1:blend*blend*(3-2*blend)})
  pose.fly=host.departure?Math.max(0,Math.min(1,(stamp-host.departure)/1140)):0;if(pose.fly){scene.style.opacity=1-Math.min(1,pose.fly*3);field.style.opacity=1-Math.max(0,(pose.fly-.68)*2.8)}cosmos(pose,stamp);latest=pose;send()
 }
-// Without the moving scene: five places round the portrait, and Art's two beside it. A chosen body stands in the middle, one at
+// Without the moving scene: five places round the portrait, and the companions beside their own. A chosen body stands in the middle, one at
 // a time; the others keep their place in the picture of their group: where it is drawn there, from its middle, and its size.
 const DRAWN={philosophy:[.22,.12,.4],history:[.07,-.22,.4],economics:[-.28,.05,.4],phaphor:[-.29,-.02,.5],esa:[.31,0,.5]}
 function still(){
  const seat=[4,0,1,2,3]
  cards.forEach((c,i)=>{
  c.style.pointerEvents=c.style.zIndex=''
- if(i>last&&parent[i]!==ART){
+ if(i>last&&!moon(i)){
  const g=cards[parent[i]],wide=Math.min(g.offsetWidth,g.offsetHeight),[x,y,s]=DRAWN[ids[i]],on=i===shown;c.classList.toggle('on',on)
  c.style.setProperty('--left',on?'50%':`calc(${g.style.getPropertyValue('--left')} + ${x*wide}px)`);c.style.setProperty('--top',on?'40%':`calc(${g.style.getPropertyValue('--top')} + ${y*wide}px)`)
  c.style.setProperty('--part',Math.max(48,s*wide)+'px');return
  }
  c.classList.toggle('many',holds(i).length>0)
- const k=seat[i>last?ART:i],a=k*1.257-1.9,j=i>last?(i-last)*2-3:0,narrow=innerWidth<760
+ const own=i>last?parts(parent[i]):[],k=seat[i>last?parent[i]:i],a=k*1.257-1.9,alone=own.length===1,j=own.indexOf(i)*2-1,narrow=innerWidth<760
  c.style.transform='';c.style.zIndex=i>last?2:1;const tag=c.querySelector('.tag');tag.style.transform='';tag.classList.remove('gone')
- const beside=i>last&&narrow // on a phone they stand under Art, clear of the portrait
- c.style.setProperty('--left',(beside?84:50+32*Math.cos(a)+j*5)+'%');c.style.setProperty('--top',(beside?40+(i-last-1)*9:44+27*Math.sin(a)+(i>last?15:0))+'%')})
+ const x=50+32*Math.cos(a),y=44+27*Math.sin(a)
+ // Two companions stand under their sculpture, on a phone one below the other, clear of the portrait; a single one stands beside it.
+ const [left,top]=i<=last?[x,y]:alone?[x+(narrow?25:10),y+2]:narrow?[84,40+own.indexOf(i)*9]:[x+j*5,y+15]
+ c.style.setProperty('--left',left+'%');c.style.setProperty('--top',top+'%')})
 }
 function measure(){
  start=host.getBoundingClientRect().top+scrollY
@@ -805,9 +810,9 @@ function mode(list){
  toggle.hidden=motion.matches;host.classList.toggle('active',!list);measure();send()
 }
 toggle.onclick=()=>{open(false,true);mode(!scene.hidden);window.scrollTo(0,start)}
-// The arrows go round the perspectives and Art's rooms; inside a group, round its bodies.
+// The arrows go round the perspectives and their companions; inside a group, round its bodies.
 function stepBy(d){
- const in_=selected>=0&&parent[selected]>=0&&parent[selected]!==ART,all=in_?parts(parent[selected]):sequence.filter(i=>i<=last||parent[i]===ART),n=all.length
+ const in_=selected>=0&&parent[selected]>=0&&!moon(selected),all=in_?parts(parent[selected]):sequence.filter(i=>i<=last||moon(i)),n=all.length
  select(all[selected<0?(d>0?0:n-1):(all.indexOf(selected)+d+n)%n])
 }
 r.addEventListener('keydown',e=>{

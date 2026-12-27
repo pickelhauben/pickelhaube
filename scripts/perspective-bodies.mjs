@@ -1,4 +1,4 @@
-// Makes the bodies of Worldview (History, Economics) and Practice (the emblems):
+// Makes the bodies of Worldview (History, Economics) and Practice (the emblems), and Person's boat:
 // node scripts/perspective-bodies.mjs [out dir]
 // Writes <id>.glb, and <id>-s.glb for phones. Philosophy keeps its own book, philosophy.glb.
 // An emblem is its owner's mark, extruded from the exact outline in scripts/marks/.
@@ -14,6 +14,8 @@ const MATERIALS={
  page:[[.70,.62,.48],0,.72,34],leather:[[.055,.13,.105],.05,.55,226],oxblood:[[.20,.035,.028],.05,.55,226],
  brass:[[.50,.32,.13],1,.3,161],gold:[[.62,.42,.18],1,.28,161],glass:[[.30,.42,.38],.1,.12,98],sand:[[.72,.50,.22],.2,.6,161],
  ember:[[.42,.10,.05],.45,.42,161],
+ wood:[[.115,.052,.024],.08,.46,226],plank:[[.20,.115,.055],.05,.62,226],mat:[[.40,.27,.12],.05,.72,161],
+ coat:[[.120,.118,.098],.05,.72,98],cape:[[.185,.178,.145],.05,.70,98],hair:[[.150,.082,.042],.10,.58,226],boot:[[.030,.022,.017],.10,.50,226],
  silver:[[.62,.58,.50],.9,.34,98]}
 const V=(...a)=>new T.Vector3(...a)
 
@@ -70,7 +72,52 @@ const BODIES={
   return parts},
  phaphor:()=>mark('phaphor',()=>['silver',.16]),
  // The seal keeps its own colours. The towers stand forward of the ring, the star forward of the towers.
- esa:()=>mark('esa',(fill,i,all)=>[fill,i===all-1?.13:i>5?.20:[.10,.14,.14,.10,.18,.17][i]+i*.001])
+ esa:()=>mark('esa',(fill,i,all)=>[fill,i===all-1?.13:i>5?.20:[.10,.14,.14,.10,.18,.17][i]+i*.001]),
+ // Journey's little boat, after the ink drawing on the Journey page: a flat river boat with its low awning,
+ // and the traveller standing in it with a pole. It sails toward +x.
+ boat(){const {parts,add,rod,bend}=kit(),{abs,cos,sin,PI,max,min,sign}=Math
+  // A surface over a grid: f(u,v) gives a point; closed in u joins the first and last column.
+  const sheet=(f,nu,nv,material)=>{const p=[],x=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)p.push(...f(i/nu,j/nv))
+   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;x.push(a,b,d,a,d,c)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(x);g.computeVertexNormals();add(g,material)}
+  // A round rod whose thickness changes along its curve.
+  const taper=(pts,r,material,n=16,k=6)=>{const c=new T.CatmullRomCurve3(pts),F=c.computeFrenetFrames(n);sheet((u,v)=>{const i=Math.round(v*n),q=c.getPointAt(v),a=u*2*PI,w=r(v);return q.addScaledVector(F.normals[i],w*cos(a)).addScaledVector(F.binormals[i],w*sin(a)).toArray()},k,n,material)}
+  // The hull, t from the stern (-1) to the bow (1): half its width, the height of its edge and how deep it is.
+  const X=t=>t*.60,wide=t=>.150*max(0,1-abs(t)**2.4)**.75+.010,edge=t=>.215*abs(t)**2.3+(t>0?.035*t*t*t:0),deep=t=>.118*max(0,1-t*t)**.6+.016
+  const hull=(t,s,inset=0)=>{const a=s*PI/2,c=abs(cos(PI/2-a)),w=max(.002,wide(t)-inset),d=max(.004,deep(t)-inset);return [X(t),edge(t)-d*max(0,1-c**2.6)**.8,sign(s)*w*c]}
+  sheet((u,v)=>hull(-1+2*u,1-2*v),72,22,'wood');sheet((u,v)=>hull(-1+2*u,-1+2*v,.014),72,22,'plank')
+  for(const s of [-1,1]){add(bend(Array.from({length:33},(_,i)=>{const t=-1+i/16;return V(X(t),edge(t)+.003,s*wide(t))}),.0105,96,7),'brass')
+   for(const q of [.62,.86])add(bend(Array.from({length:25},(_,i)=>{const t=-.93+1.86*i/24;return V(...hull(t,s*q)).add(V(0,-.001,s*.001))}),.0042,72,5),'gold')}
+  for(const t of [-1,1])add(new T.SphereGeometry(.017,12,8),'brass',X(t),edge(t)+.004,0)
+  for(let i=0;i<9;i++){const t=-.62+i*.155,y=edge(t)-deep(t)*.62,z=wide(t)*.70;add(rod(V(X(t),y,-z),V(X(t),y,z),.010,5),'plank')}
+  for(const t of [.62,-.74])add(new T.BoxGeometry(.034,.012,2*wide(t)),'brass',X(t),edge(t)-.012,0)
+  // The awning: woven mats bent over hoops, behind the traveller.
+  const A=-.405,B=-.135,arch=(x,a,r=0)=>{const q=(x-A)/(B-A),h=.158+.016*sin(q*PI)+r;return V(x,.012+h*max(0,sin(a))**.9,(.142+r)*cos(a))}
+  sheet((u,v)=>arch(A+(B-A)*v,PI*u).toArray(),28,12,'mat');sheet((u,v)=>arch(A+(B-A)*v,PI*(1-u),-.008).toArray(),28,4,'plank')
+  for(const [q,r,m] of [[0,.0095,'brass'],[.25,.0045,'wood'],[.5,.0045,'wood'],[.75,.0045,'wood'],[1,.0095,'brass']])add(bend(Array.from({length:19},(_,i)=>arch(A+(B-A)*q,PI*i/18,.003)),r,40,6),m)
+  for(const a of [.22,.36,.5,.64,.78])add(bend(Array.from({length:7},(_,i)=>arch(A+(B-A)*i/6,PI*a,.002)),.003,14,5),'wood')
+  // The traveller, facing the bow. Everything is measured from where the feet stand.
+  const F=.115,G=-.045,at=(x,y,z=0)=>V(F+x,G+y,z)
+  for(const s of [-1,1]){taper([at(-.030+s*.022,.17,s*.024),at(-.022+s*.034,.08,s*.027),at(-.016+s*.040,.006,s*.028)],v=>.021-.006*v,'boot',10,8);add(new T.SphereGeometry(.018,10,7).scale(1.7,.62,.95),'boot',F+.0+s*.040,G+.010,s*.028)}
+  // The coat falls from the shoulders and blows back in folds, longest at its lower corner.
+  const coat=(top,hem,r0,r1,blow,folds,ripple,lift)=>(u,v)=>{const a=u*2*PI,back=max(0,-cos(a)),w=v**1.35,r=r0+(r1-r0)*v**.8,f=1+ripple*w*sin(a*folds+v*2.2)
+   return at(-.012+cos(a)*r*f*.92-blow*back**1.25*w*(1+.10*sin(a*3+v*5)),top+(hem-top)*v+lift*back**2*w+.010*w*sin(a*folds+1),sin(a)*r*f).toArray()}
+  sheet(coat(.395,.095,.036,.105,.250,7,.15,.175),84,30,'coat');sheet(coat(.415,.285,.026,.092,.085,6,.11,.040),72,12,'cape')
+  for(const [f,r] of [[coat(.395,.095,.036,.105,.250,7,.15,.175),.0045],[coat(.415,.285,.026,.092,.085,6,.11,.040),.0042]])add(bend(Array.from({length:73},(_,i)=>V(...f(i/72,1))),r,144,5),'gold')
+  add(new T.TorusGeometry(.026,.009,7,18).rotateX(PI/2),'cape',F-.010,G+.415,0)
+  // The head, the hair in the wind and the small spike.
+  add(new T.SphereGeometry(.036,18,14).scale(.92,1.16,.84),'page',F+.004,G+.468,0);add(new T.ConeGeometry(.008,.018,8).rotateZ(-PI/2),'page',F+.041,G+.464,0)
+  add(new T.SphereGeometry(.040,18,12,0,2*PI,0,PI*.56).scale(1,1.08,.98).rotateZ(.42),'hair',F-.004,G+.474,0)
+  for(let i=0;i<26;i++){const s=(i%7-3)/3,h=i/25,L=.13+.10*sin(i*2.3)**2,y=.506-.085*h,wave=.016*sin(i*1.3+.6)
+   taper([at(-.004,y,s*.020),at(-.040,y+.004-.02*h,s*.040),at(-.045-L*.35,y-.014+wave,s*.044),at(-.045-L*.7,y-.034-wave*.9,s*.040),at(-.045-L,y-.034-.035*h+wave*.8,s*.036)],v=>.0105*(1-v**1.6)+.0012,'hair',12,5)}
+  add(new T.LatheGeometry([[.017,0],[.015,.008],[.007,.013],[.0075,.022],[.0045,.030],[.001,.078]].map(q=>new T.Vector2(...q)),12),'gold',F-.004,G+.512,0)
+  // One hand forward on the pole, which reaches down into the water beside the hull.
+  const hand=at(.118,.292,.060);taper([at(.006,.372,.036),at(.050,.318,.066),hand],v=>.021-.009*v,'cape',10,7);add(new T.SphereGeometry(.0135,10,8),'page',hand.x,hand.y,hand.z)
+  const low=V(F+.02,-.235,.200),d=hand.clone().sub(low);add(rod(low,low.clone().addScaledVector(d,1.62),.0072,7),'brass')
+  // The water it leaves behind: open rings, drawn out toward the stern.
+  for(const [a,b,x,r,y] of [[.52,.215,-.03,.0056,-.126],[.38,.145,.04,.0048,-.127],[.62,.285,-.05,.0040,-.129]])for(const [p,q] of [[.10,.83],[1.10,1.92]])
+   add(bend(Array.from({length:25},(_,i)=>{const t=PI*(p+(q-p)*i/24);return V(x+a*cos(t),y,b*sin(t))}),r,60,5),'silver')
+  return parts}
 }
 
 // Outlines of an SVG made of absolute M L Q A Z, as closed lists of points, y up.
@@ -119,6 +166,6 @@ function save(file,parts){
 const FLAT=new Set(['phaphor','esa']) // marks need few triangles
 for(const [id,build] of Object.entries(BODIES)){
  const file=path.join(out,id+'.glb'),small=path.join(out,id+'-s.glb');save(file,build())
- const full=read(file),light=lighten(full,{triangles:FLAT.has(id)?2600:5000,error:.003,drop:0});write(small,light,full.materials)
+ const full=read(file),light=lighten(full,{triangles:FLAT.has(id)?2600:id==='boat'?9000:5000,error:.003,drop:0});write(small,light,full.materials)
  console.log(id.padEnd(10),full.M.length,'triangles',fs.statSync(file).size,'bytes; phones',light.idx.length/3,fs.statSync(small).size)
 }

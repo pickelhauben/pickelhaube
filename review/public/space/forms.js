@@ -56,7 +56,8 @@ function sampled({parts,n,span,kind,favour,lean=.08,turn=-.18}){
 }
 // A carved form: only what the viewer can see gets grains, as many for each patch of the picture, and the sharp edges are
 // drawn out in brighter ones. Small bodies and lettering stay readable this way.
-// kinds: the grain's material, one number for a part or one for each vertex.
+// kinds: the grain's material, one number for a part or one for each vertex. INK hides what is behind it and stays dark.
+const INK=255
 function carved({parts,n,span,lean,turn}){
  const f=blank(n),rnd=random(52361),k=.81/span,cx=Math.cos(lean),sx=Math.sin(lean),cy=Math.cos(turn),sy=Math.sin(turn)
  const V=[],faces=[],R=320,front=new Float32Array(R*R).fill(-9),edges=new Map(),cell=v=>Math.max(0,Math.min(R-1,(v+.5)*R|0))
@@ -77,7 +78,7 @@ function carved({parts,n,span,lean,turn}){
    const x=(i+.5)/R-.5,y=(j+.5)/R-.5,u=((x-ax)*(qy-ay)-(y-ay)*(qx-ax))/D,v=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/D
    if(u>=-.02&&v>=-.02&&u+v<=1.02)front[j*R+i]=Math.max(front[j*R+i],az+u*(bz-az)+v*(qz-az))}
   const back=nz<0;if(back){nx=-nx;ny=-ny;nz=-nz}
-  const t=keep.push({p:[ax,ay,az,bx-ax,by-ay,bz-az,qx-ax,qy-ay,qz-az],n:[nx,ny,nz],back,kind,w:l*(nz+.06)*(kind===226?.7:1)})-1
+  const t=keep.push({p:[ax,ay,az,bx-ax,by-ay,bz-az,qx-ax,qy-ay,qz-az],n:[nx,ny,nz],back,kind,w:kind===INK?0:l*(nz+.06)*(kind===226?.7:1)})-1
   const name=i=>[0,1,2].map(c=>Math.round(V[3*i+c]*4000)).join()
   for(const [i,j] of [[a,b],[b,c],[c,a]]){const g=name(i),h=name(j),key=g<h?g+'|'+h:h+'|'+g,e=edges.get(key);if(e)e.t.push(t);else edges.set(key,{i,j,t:[t]})}
  }
@@ -86,8 +87,9 @@ function carved({parts,n,span,lean,turn}){
  for(const {i,j,t} of edges.values()){
   const [p,q]=[keep[t[0]],keep[t[t.length-1]]],same=Math.abs(p.n[0]*q.n[0]+p.n[1]*q.n[1]+p.n[2]*q.n[2]);// Kept: creases, open rims, and the outline of anything round.
   if(t.length>1&&same>.84&&p.back===q.back)continue
+  if(p.kind===INK&&q.kind===INK)continue
   const s=[V[3*i],V[3*i+1],V[3*i+2]],e=[V[3*j]-s[0],V[3*j+1]-s[1],V[3*j+2]-s[2]],h=p.n.map((v,c)=>v+q.n[c]);h[2]+=.5
-  lines.push({s,e,n:h,kind:p.kind});lengths.push(length+=Math.hypot(e[0],e[1])+1e-4)}
+  lines.push({s,e,n:h,kind:p.kind===INK?q.kind:p.kind});lengths.push(length+=Math.hypot(e[0],e[1])+1e-4)}
  const pick=(a,t)=>{let lo=0,hi=a.length-1;while(lo<hi){const m=lo+hi>>1;if(a[m]<t)lo=m+1;else hi=m}return lo}
  const share=lines.length?.30:0
  for(let i=0,tries=0;i<n;){

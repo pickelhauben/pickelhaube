@@ -532,7 +532,7 @@ button:disabled{opacity:.32;cursor:default}
 #scene .readout .overview.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 #scene.selected .readout .reset{position:absolute;right:4px;top:18px;width:44px;height:44px;min-width:0;margin:0;padding:0;border:0;background:none;color:#e6e6d6;font:300 26px/1 var(--font-sans);cursor:pointer}
 @media(max-height:620px){#scene .readout{min-height:0;padding-top:14px}#scene .readout .overview{font-size:13px}#scene .portrait{top:44%}}
-/* Without the moving scene the seven stand still round the portrait. */
+/* Without the moving scene the sculptures stand still round the portrait. */
 #scene.still .gallery a.moon{width:48px!important;height:48px!important}
 #scene.still .moon .frame{position:absolute;inset:0;display:grid;place-items:center;}
 .moon .caption{display:none}
@@ -552,8 +552,8 @@ button:disabled{opacity:.32;cursor:default}
 @media(max-width:759px) and (max-aspect-ratio:4/5){.wait{top:40.5%;width:44vw}}
 /* The static fallback shows the sculptures as they are now. */
 #scene.still .gallery a.print .frame{height:100%!important;border-radius:0;background:var(--still) center/contain no-repeat!important;transform:none;box-shadow:none}
-#print0{--still:url(/space/still/socialScience.webp)}#print1{--still:url(/space/still/art.webp)}#print2{--still:url(/space/still/practice.webp)}#print3{--still:url(/space/still/journey.webp)}
-#print4{--still:url(/space/still/worldview.webp)}#print5{--still:url(/space/still/photography.webp)}#print6{--still:url(/space/still/poetry.webp)}
+#print0{--still:url(/space/still/socialScience.webp)}#print1{--still:url(/space/still/art.webp)}#print2{--still:url(/space/still/practice.webp)}#print3{--still:url(/space/still/boat.webp)}
+#print4{--still:url(/space/still/worldview.webp)}#print5{--still:url(/space/still/photography.webp)}#print6{--still:url(/space/still/poetry.webp)}#print12{--still:url(/space/still/names.webp)}
 #print7{--still:url(/space/still/grain-philosophy.webp)}#print8{--still:url(/space/still/grain-history.webp)}#print9{--still:url(/space/still/grain-economics.webp)}#print10{--still:url(/space/still/grain-phaphor.webp)}#print11{--still:url(/space/still/grain-esa.webp)}
 /* The bodies of Worldview and Practice each have their own link, over the sculpture as it orbits (space/objects.js). The
    group itself is chosen by its name. On the still page the one in the middle is large. */
@@ -592,6 +592,7 @@ button:disabled{opacity:.32;cursor:default}
 <a class="print" id="print3" data-id="journey" href="/journey"><div class=frame aria-hidden=true></div><span>05 <em>↗</em></span><div class=caption>Person</div><small>Identity and place</small></a>
 <a class="print moon" id="print5" data-id="photography" data-in="art" href="/photography"><div class=frame aria-hidden=true></div><div class=caption>Photography</div></a>
 <a class="print moon" id="print6" data-id="poetry" data-in="art" href="/poetry"><div class=frame aria-hidden=true></div><div class=caption>Poetry</div></a>
+<a class="print moon" id="print12" data-id="names" data-in="journey" href="/names"><div class=frame aria-hidden=true></div><div class=caption>Three names</div></a>
 <a class="print body" id="print7" data-id="philosophy" data-in="worldview" href="/philosophy"><div class=frame aria-hidden=true></div><div class=caption>Philosophy</div></a>
 <a class="print body" id="print8" data-id="history" data-in="worldview" href="/history"><div class=frame aria-hidden=true></div><div class=caption>History</div></a>
 <a class="print body" id="print9" data-id="economics" data-in="worldview" href="/economics"><div class=frame aria-hidden=true></div><div class=caption>Economics</div></a>
@@ -610,7 +611,8 @@ button:disabled{opacity:.32;cursor:default}
 <a href="/builder">Practice</a>
 <a class=within href="/builder#phaphor">PhaPhor</a>
 <a class=within href="/builder#esa">ESA</a>
-<a href="/journey">Person</a></nav>
+<a href="/journey">Person</a>
+<a class=within href="/names">Three names</a></nav>
 </div></template>
 <nav aria-label="Perspectives"><a href="/worldview">Worldview</a>
 <a href="/philosophy">Philosophy</a>
@@ -623,7 +625,8 @@ button:disabled{opacity:.32;cursor:default}
 <a href="/builder">Practice</a>
 <a href="/builder#phaphor">PhaPhor</a>
 <a href="/builder#esa">ESA</a>
-<a href="/journey">Person</a></nav>
+<a href="/journey">Person</a>
+<a href="/names">Three names</a></nav>
 </div>
 <script src="atlas.js" defer onerror="document.documentElement.removeAttribute('style')"></script>
 <details data-astro-cid-lcdefpme><summary data-astro-cid-lcdefpme>See all work</summary><div class="index-links" data-astro-cid-lcdefpme><a href="photography/index.html" data-astro-cid-lcdefpme>Photography</a><a href="work/index.html" data-astro-cid-lcdefpme>Projects</a><a href="writing/index.html" data-astro-cid-lcdefpme>Writing</a><a href="about/index.html" data-astro-cid-lcdefpme>About</a></div></details></section></main><footer class="endpaper"><a href="#explore">Explore perspectives ↗</a><nav aria-label="More"><a href="now/index.html">Now</a><a href="contact/index.html">Contact</a><a href="https://github.com/pickelhauben">GitHub ↗</a><a href="#main">Top ↑</a></nav></footer></body></html>
