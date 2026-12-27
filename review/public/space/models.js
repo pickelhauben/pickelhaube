@@ -72,7 +72,7 @@ roughnessFactor=clamp(mix(roughnessFactor+.22+.12*fine,roughnessFactor+.16+.40*g
  }})
 }
 export async function pieces(){
- const small=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches,parts=Object.values(GROUPS).flatMap(g=>g.bodies.map(b=>b.id)),ids=['socialScience','art','journey','camera','poetry','names',...parts,...(PAVILION?['action']:[])]
+ const small=innerWidth<760||matchMedia('(pointer:coarse) and (max-height:500px)').matches,parts=Object.values(GROUPS).flatMap(g=>g.bodies.map(b=>b.id)),ids=['socialScience','art','boat','camera','poetry','names',...parts,...(PAVILION?['action']:[])]
  // Phones, upright or on their side, get the light copies; if one is missing, its original is used.
  const load=small?id=>light(id).catch(e=>{console.warn(e);return model(id)}):model
  // The camera and the pen are Art's companions, Three names is Person's: without them the rest still appears.
@@ -90,6 +90,6 @@ export async function pieces(){
  frame({seconds:0})
  return {object,frame,span:1.15,bodies:made}
  }
- return {object:of(id==='practice'?'action':id)}
+ return {object:of(id==='practice'?'action':id==='journey'?'boat':id)}
  }
 }
