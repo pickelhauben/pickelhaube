@@ -1,8 +1,11 @@
 import * as T from './three.js'
 import {GROUPS,FULL,PAVILION,group as bodies,place} from './bodies.js'
 // Everything on the orbit is made of ivory, bronze or dark bronze, chosen by how light its own colour is. Its own colours return while it is chosen.
-const TONES=['#1b1610','#5f4a30','#b3966a','#efe6d0'].map(h=>new T.Color(h)),AT=[0,.09,.32,.75]
-const tone=c=>{const l=.2126*c.r+.7152*c.g+.0722*c.b;let i=0;while(i<2&&l>AT[i+1])i++;return c.clone().lerp(TONES[i].clone().lerp(TONES[i+1],Math.min(1,(l-AT[i])/(AT[i+1]-AT[i]))),.94)}
+const TONES=['#0f0c08','#49351f','#b08f5c','#f7f1e3'].map(h=>new T.Color(h)),AT=[0,.09,.30,.62]
+const luma=c=>.2126*c.r+.7152*c.g+.0722*c.b
+// Each sculpture uses the whole range, from its darkest part to its lightest, so its parts stand clear of each other.
+const spread=all=>{const s=all.map(c=>Math.sqrt(luma(c))),a=Math.min(...s),b=Math.max(...s);return c=>{const l=luma(c);return b-a<.05?l:.25*l+.75*(.23+.58*(Math.sqrt(l)-a)/(b-a))**2}}
+const tone=(c,l=luma(c))=>{let i=0;while(i<2&&l>AT[i+1])i++;return c.clone().lerp(TONES[i].clone().lerp(TONES[i+1],Math.min(1,(l-AT[i])/(AT[i+1]-AT[i]))),.99)}
 export async function model(id){
  const b=await (await fetch('/space/'+id+'.glb')).arrayBuffer(),n=new DataView(b).getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,20,n)))
  function attr(i){const a=j.accessors[i],v=j.bufferViews[a.bufferView],A=({5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array})[a.componentType];if(v.byteStride||a.sparse)throw Error('Unsupported accessor');return new A(b,28+n+(v.byteOffset||0)+(a.byteOffset||0),a.count*(a.type==='VEC3'?3:1))}
@@ -24,10 +27,10 @@ export async function model(id){
  }
  for(const i of j.scenes[j.scene||0].nodes)visit(i,new T.Matrix4())
  for(const [k,v] of buckets){
- const g=new T.BufferGeometry(),p=j.materials[k].pbrMetallicRoughness
+ const level=spread(j.materials.map(m=>new T.Color().fromArray(m.pbrMetallicRoughness.baseColorFactor||[1,1,1]))),g=new T.BufferGeometry(),p=j.materials[k].pbrMetallicRoughness
  g.setAttribute('position',new T.Float32BufferAttribute(v.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(v.n,3));g.setIndex(v.i)
  const color=new T.Color().fromArray(p.baseColorFactor||[1,1,1])
- const lit=j.materials[k].emissiveFactor?new T.Color().fromArray(j.materials[k].emissiveFactor):color.clone().multiplyScalar(.085),own=[color,lit],worn=own.map(tone)
+ const lit=j.materials[k].emissiveFactor?new T.Color().fromArray(j.materials[k].emissiveFactor):color.clone().multiplyScalar(.085),own=[color,lit],shade=tone(color,level(color)),worn=[shade,j.materials[k].emissiveFactor?tone(lit):shade.clone().multiplyScalar(.085)]
  const mat=new T.MeshStandardMaterial({color:worn[0],metalness:(p.metallicFactor??1)*.75,roughness:p.roughnessFactor??1,side:T.DoubleSide,emissive:worn[1]})
  mat.userData.kind=j.materials[k].extras?.kind
  const mesh=new T.Mesh(g,mat);mesh.userData.own=v=>{mat.color.lerpColors(worn[0],own[0],v);mat.emissive.lerpColors(worn[1],own[1],v);if(mat.userData.wear)mat.userData.wear.value=v}
@@ -47,9 +50,10 @@ export async function light(id){
  g.setIndex(new T.BufferAttribute(new Uint16Array(b,28+n+(faces.byteOffset||0),I.count),1))
  const strip=(pick,space)=>{const t=new T.DataTexture(Uint8Array.from(palette.flatMap(pick),x=>Math.round(x*255)),k,1);t.colorSpace=space;t.needsUpdate=true;return t}
  // Two sets of colours, mixed in the strip itself.
- const worn=(pick,space)=>{const own=palette.map(pick),bare=own.map(tone),t=strip((_,i)=>[...bare[i].clone().convertLinearToSRGB().toArray(),1],space);t.mix=v=>{own.forEach((c,i)=>{const m=bare[i].clone().lerp(c,v).convertLinearToSRGB().toArray();for(let q=0;q<3;q++)t.image.data[i*4+q]=Math.round(m[q]*255)});t.needsUpdate=true};return t}
- const map=worn(({color})=>new T.Color().fromArray(color),T.SRGBColorSpace)
- const glow=worn(({color,glow})=>glow?new T.Color().fromArray(glow):new T.Color().fromArray(color).multiplyScalar(.085),T.SRGBColorSpace)
+ const base=palette.map(({color})=>new T.Color().fromArray(color)),level=spread(base),shade=base.map(c=>tone(c,level(c)))
+ const worn=(pick,space,bare)=>{const own=palette.map(pick),t=strip((_,i)=>[...bare[i].clone().convertLinearToSRGB().toArray(),1],space);t.mix=v=>{own.forEach((c,i)=>{const m=bare[i].clone().lerp(c,v).convertLinearToSRGB().toArray();for(let q=0;q<3;q++)t.image.data[i*4+q]=Math.round(m[q]*255)});t.needsUpdate=true};return t}
+ const map=worn(({color})=>new T.Color().fromArray(color),T.SRGBColorSpace,shade)
+ const glow=worn(({color,glow})=>glow?new T.Color().fromArray(glow):new T.Color().fromArray(color).multiplyScalar(.085),T.SRGBColorSpace,palette.map(({glow},i)=>glow?tone(new T.Color().fromArray(glow)):shade[i].clone().multiplyScalar(.085)))
  const surface=strip(({metallic,roughness})=>[0,roughness,metallic*.75,1],T.NoColorSpace)
  if(palette[0].kind!==undefined)g.userData.kinds=Uint8Array.from({length:P.count},(_,i)=>palette[uv[i*2]*k|0].kind)
  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({map,metalnessMap:surface,roughnessMap:surface,metalness:1,roughness:1,side:T.DoubleSide,emissive:0xffffff,emissiveMap:glow}))
@@ -76,7 +80,9 @@ stone=mix(stone,mix(vec3(.105,.09,.065),vec3(.10,.115,.075),uOwn),.30*smoothstep
 vec3 bronze=mix(diffuseColor.rgb*vec3(.62,.50,.40),diffuseColor.rgb*1.15,smoothstep(.3,.7,fine*.5+broad*.5));
 float green=smoothstep(.50,.74,broad*.65+run*.35+.10*lie);bronze=mix(bronze,mix(vec3(.105,.085,.055),vec3(.085,.17,.135),uOwn),.62*green);
 diffuseColor.rgb=mix(stone,bronze,smoothstep(.2,.5,metalnessFactor));
-roughnessFactor=clamp(mix(roughnessFactor+.22+.12*fine,roughnessFactor+.16+.40*green,smoothstep(.2,.5,metalnessFactor)),.3,1.);metalnessFactor*=1.-.55*green;`)
+roughnessFactor=clamp(mix(roughnessFactor+.22+.12*fine,roughnessFactor+.16+.40*green,smoothstep(.2,.5,metalnessFactor)),.3,1.);metalnessFactor*=1.-.55*green;`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+// The one light also catches the edges that turn away, on the side it comes from, and lifts each sculpture off the rings behind it.
+float turned=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);totalEmissiveRadiance+=vec3(1.,.90,.76)*.55*turned*turned*turned*(.35+.65*smoothstep(-.5,.8,normal.y-.5*normal.x))*(.4+.6*diffuseColor.rgb);`)
  }})
 }
 export async function pieces(){

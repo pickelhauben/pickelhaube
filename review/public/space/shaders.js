@@ -64,7 +64,7 @@ ${ringNoise}void main(){
   vec3 c = p.rgb * side * shade;
   c *= mix(0.55, 1.6, vLayer * vLayer * (3.0 - 2.0 * vLayer));
   // near dust is warm, the middle gold and ivory, the far reaches cool toward the dark of the space
-  c *= mix(vec3(1.08, 0.95, 0.87), vec3(1.02, 0.92, 0.88), smoothstep(0.3, 0.75, vUv.x));
+  c *= mix(vec3(1.02, 0.95, 0.89), vec3(0.96, 0.92, 0.89), smoothstep(0.3, 0.75, vUv.x));
   // warm light falling across one part of the ring, from the upper left
   vec2 pool = (vWorld.xz - vec2(-8.0, -7.0)) / vec2(9.0, 12.0);
   c *= 1.0 + 0.55 * exp(-dot(pool, pool)) * vec3(1.0, 0.86, 0.6);
@@ -72,6 +72,7 @@ ${ringNoise}void main(){
   c *= mix(1.25, 0.9, p.a) + vBack * 2.2 * (1.0 - 0.75 * p.a);
   c *= vec3(1.14, 1.0, 0.8);
   c = mix(c, c * vec3(0.94, 0.88, 0.84), smoothstep(uNear * 3.5, uNear * 10.0, vDepth));
+  c *= 0.86;
   c /= max(1.0, max(c.r, max(c.g, c.b))); // too bright for the screen keeps its colour, instead of losing its red first and turning green
   outColor = vec4(mix(c, uHorizon, haze * 0.85), min(reach * drift * uAlpha, 1.0) * (1.0 - 0.9 * haze) * graze); }`;
 export const dustVertex = `in vec3 aData; uniform float uScale, uTime; uniform vec3 uBack; uniform vec2 uScatter, uPlane; uniform vec4 uOrbit; uniform float uMove, uWave; out float vAlpha, vWarm, vDepth, vLit; out vec2 vNdc;

@@ -233,20 +233,20 @@ const spec={
   "top": "#020706",
   "low": "#030b09",
   "glowGreen": "#0d1c17",
-  "glowWarm": "#24180c",
-  "gold": "#c39457",
-  "goldDim": "#6b4d2c",
+  "glowWarm": "#17130d",
+  "gold": "#b8986a",
+  "goldDim": "#5a4933",
   "dust": "#c9b896",
   "ivory": "#d8c39a",
-  "bronze": "#8a5f34",
+  "bronze": "#7a6042",
   "moss": "#4d4433",
   "horizon": "#17140e"
  },
  "lights": {
   "key": {
    "type": "DirectionalLight",
-   "color": "#ffdcb0",
-   "intensity": 3.3,
+   "color": "#fff0dc",
+   "intensity": 4.4,
    "from": [
     -6,
     6,
@@ -257,12 +257,12 @@ const spec={
    "type": "HemisphereLight",
    "sky": "#8aa39a",
    "ground": "#2a2015",
-   "intensity": 1.5
+   "intensity": 0.75
   },
   "rim": {
    "type": "DirectionalLight",
-   "color": "#ffb272",
-   "intensity": 1.6,
+   "color": "#ffe6c8",
+   "intensity": 3.0,
    "from": [
     7,
     2,
@@ -666,7 +666,7 @@ const spec={
    0.02,
    -0.87
   ],
-  "gain": 1.7,
+  "gain": 1.3,
   "power": 7
  },
  "nebula": {

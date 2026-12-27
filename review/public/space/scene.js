@@ -12,7 +12,7 @@ const slots=prepare(T,scene,host,renderer,assets);let env,key='',lod,clock=0,las
 renderer.debug.onShaderError=(gl,p,v,f)=>{errors++;console.error(gl.getShaderInfoLog(v),gl.getShaderInfoLog(f),gl.getProgramInfoLog(p))}
 host.attachSculpture=factory=>{portal?.destroy();portal=factory?.({THREE:T,scene,camera,renderer});env?.setOccluder(false)}
 // The one light: low and warm, behind the Atlas and a little to its left, strongest where the eye should go first.
-const dusk=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({glslVersion:T.GLSL3,transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,uniforms:{uAt:{value:new T.Vector2()},uUnit:{value:new T.Vector2(1,1)},uLight:{value:new T.Vector3(.31,.18,.08)}},
+const dusk=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({glslVersion:T.GLSL3,transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,uniforms:{uAt:{value:new T.Vector2()},uUnit:{value:new T.Vector2(1,1)},uLight:{value:new T.Vector3(.15,.094,.051)}},
 vertexShader:'out vec2 vP;void main(){vP=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
 fragmentShader:'in vec2 vP;uniform vec2 uAt,uUnit;uniform vec3 uLight;out vec4 o;void main(){vec2 v=(vP-uAt)/uUnit-vec2(-.18,.06);float d=dot(v,v);float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;o=vec4(max(uLight*(.72*exp(-d*3.4)+.28*exp(-d*.9))+n*(1.6/255.)*step(d,5.),0.),0.);}'}))
 dusk.frustumCulled=false;dusk.renderOrder=-8.6;dusk.visible=false;scene.add(dusk)
@@ -34,7 +34,7 @@ if(resized){
 if(resized||(!paused&&dt>0&&q.frame(dt,busy||p.fly>0))){
  renderer.setPixelRatio(q.ratio);renderer.setSize(w,h,false);const v=env.frame(camera,w,h,q.ratio);if(resized)slots.fit(v,env,lod==='lite')
  // A little air between here and the far side of the orbit, so distance does not rest on size alone.
- scene.fog??=new T.Fog('#14130e');scene.fog.near=v.distance;scene.fog.far=v.distance*4.4
+ scene.fog??=new T.Fog('#14130e');scene.fog.near=v.distance;scene.fog.far=v.distance*7
 }
 if(!paused&&dt<2000)clock+=dt/1000
 env.moveCamera(camera,p.x*4.6,-p.y*10)

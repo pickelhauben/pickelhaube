@@ -33,9 +33,9 @@ export function prepare(T,scene,host,renderer,assets){
  const moons=COMPANIONS.map((c,j)=>({...c,small:WEIGHT*COMPANION/c.full,k:COMPANIONS.slice(0,j).filter(o=>o.home===c.home).length,root:new T.Group(),link:links[slots.length+j],place:{},item:null,span:1}))
  // The bodies of a group travel inside its own small copy, each with its own link over it.
  const bodies=Object.entries(GROUPS).flatMap(([of,set])=>set.bodies.map((b,k)=>({id:b.id,of,k}))).map((b,j)=>({...b,place:{},link:links[slots.length+moons.length+j],parent:slots.find(s=>s.id===b.of)}))
- const bounce=new T.DirectionalLight(0x8a7a5c,.6);bounce.position.set(-2,-5,2);scene.add(bounce)
+ const bounce=new T.DirectionalLight(0x8a7a5c,.3);bounce.position.set(-2,-5,2);scene.add(bounce)
  // The Atlas glows on whatever passes it.
- const glow=new T.PointLight(0xffd6a0,9,7,1.6);scene.add(glow)
+ const glow=new T.PointLight(0xffe8cc,8,7,1.6);scene.add(glow)
  const own=id=>moons.filter(m=>m.home===id)
  const replace=(id,factory)=>{
  const s=slots.find(v=>v.id===id)
