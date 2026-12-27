@@ -232,21 +232,21 @@ const spec={
   "deep": "#010403",
   "top": "#020706",
   "low": "#030b09",
-  "glowGreen": "#0a251c",
-  "glowWarm": "#1a150a",
-  "gold": "#b79a60",
-  "goldDim": "#6f6444",
-  "dust": "#b9c0ae",
-  "ivory": "#cdbf9b",
-  "bronze": "#8a6a3c",
-  "moss": "#486253",
-  "horizon": "#0d211b"
+  "glowGreen": "#0d1c17",
+  "glowWarm": "#24180c",
+  "gold": "#c39457",
+  "goldDim": "#6b4d2c",
+  "dust": "#c9b896",
+  "ivory": "#d8c39a",
+  "bronze": "#8a5f34",
+  "moss": "#4d4433",
+  "horizon": "#17140e"
  },
  "lights": {
   "key": {
    "type": "DirectionalLight",
-   "color": "#ffe2b8",
-   "intensity": 3.2,
+   "color": "#ffdcb0",
+   "intensity": 3.3,
    "from": [
     -6,
     6,
@@ -255,14 +255,14 @@ const spec={
   },
   "fill": {
    "type": "HemisphereLight",
-   "sky": "#9fc4b8",
-   "ground": "#3a2e1a",
-   "intensity": 1.8
+   "sky": "#8aa39a",
+   "ground": "#2a2015",
+   "intensity": 1.5
   },
   "rim": {
    "type": "DirectionalLight",
-   "color": "#c9a15e",
-   "intensity": 1.0,
+   "color": "#ffb272",
+   "intensity": 1.6,
    "from": [
     7,
     2,
@@ -666,14 +666,14 @@ const spec={
    0.02,
    -0.87
   ],
-  "gain": 2.1,
+  "gain": 1.7,
   "power": 7
  },
  "nebula": {
-  "strength": 1.0,
-  "green": "#2f7a62",
-  "teal": "#1d4c50",
-  "gold": "#b98a4a",
+  "strength": 0.52,
+  "green": "#263c33",
+  "teal": "#18302f",
+  "gold": "#8a6238",
   "octaves": 5,
   "liteOctaves": 3,
   "wide": {
