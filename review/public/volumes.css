@@ -62,7 +62,7 @@ button:hover,a:hover{text-decoration:underline}
 .face{transform:translateZ(var(--half));box-shadow:inset 0 0 0 1px #f4ecda55}
 .face:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d090e44,transparent 2%,#0d090e44 4%,#f4ecda77 4.7%,transparent 6%,#f4ecda15 39%,transparent 78%,#0d090e22),repeating-linear-gradient(37deg,#f4ecda0a 0 1px,transparent 1px 3px);box-shadow:inset 0 0 0 1px #f4ecda66}
 .face b{position:absolute;top:8%;left:10%;font:600 clamp(16px,1.9vw,36px) var(--font-serif);color:#27162a;letter-spacing:.03em}
-.cover:last-child .face b{color:#f4ecda}
+.cover:not(:first-of-type) .face b{color:#f4ecda}
 .verso{transform:rotateY(180deg) translateZ(var(--half));display:grid!important;place-items:center;color:#dac6a8;font:28px Parisienne;border:2px solid #75587a}
 .binding,.pages{width:calc(2 * var(--half));height:100%;top:0;left:calc(50% - var(--half))}
 .binding{transform:rotateY(-90deg) translateZ(var(--side));writing-mode:vertical-rl;text-align:center;font:600 var(--type) var(--font-sans);letter-spacing:.17em;color:#f4ecda;background:linear-gradient(90deg,#281725,#845b54 22%,#523341 72%,#27162a);border-block:1px solid #dac6a8;line-height:calc(2 * var(--half))}
@@ -74,7 +74,7 @@ button:hover,a:hover{text-decoration:underline}
 .pages{--grain:90deg;border-block:none;border-inline:2px solid #523341}
 #hall .cover .face img,.shell .face img{width:100%;height:100%;object-fit:cover;object-position:48% bottom;box-shadow:none;outline:none}
 
-#hall .cover:last-child .face img{object-position:center}
+#hall .cover:not(:first-of-type) .face img{object-position:center}
 .shell:before{content:"";position:absolute;left:7%;right:7%;height:12%;bottom:-6%;background:#0d090e99;filter:blur(10px);border-radius:50%}
 .list .solid{transform:none!important}
 .list .shell{aspect-ratio:1.75}
@@ -87,8 +87,8 @@ button:hover,a:hover{text-decoration:underline}
 
 #hall{height:calc(100svh - 150px);min-height:570px}
 #hall header{justify-content:space-between}
-#hall .cover:nth-of-type(2) .face img{object-position:center top}
-#hall .cover:last-child .face b{color:#f4ecda;background:#27162a;padding:0 .22em;text-shadow:none}
+#hall .cover:not(:first-of-type) .face img{object-position:center top}
+#hall .cover:not(:first-of-type) .face b{color:#f4ecda;background:#27162a;padding:0 .22em;text-shadow:none}
 #hall .cover:nth-of-type(2) .solid{--spine:#1b3941}
 .binding{background:linear-gradient(90deg,#0d090e,var(--spine,#523341) 25%,var(--spine,#523341) 80%,#0d090e)}
 #hall:not(.list) .cover{padding:0;min-height:0}
@@ -119,7 +119,7 @@ button:hover,a:hover{text-decoration:underline}
 #caption{font:500 clamp(22px,2vw,36px) var(--font-serif)}
 @media(max-width:760px){#hall{height:calc(100svh - 155px)}#hall header,#tools{padding:0 4vw}.reader header,.reader nav{font-size:13px;padding:0 2vw}.reader h2{font-size:23px}.reader button,.reader a{padding:5px}.reader nav button{min-width:31px}.stage h3{font-size:25vw}#caption{font:500 13px var(--font-sans)}}
 
-#hall .cover:last-child .face b{top:auto;bottom:7%;font-size:clamp(13px,1.4vw,24px)}
+#hall .cover:not(:first-of-type) .face b{top:auto;bottom:7%;font-size:clamp(13px,1.4vw,24px)}
 @media(max-width:760px){#axis p{display:none}#axis h1{font-size:9vw}.cover strong{line-height:1}}
 
 @media(max-width:350px){#hall{min-height:520px;grid-template-rows:48px 1fr 48px}#hall:not(.list) .cover{width:32vw}}

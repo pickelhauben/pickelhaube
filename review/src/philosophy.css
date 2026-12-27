@@ -269,3 +269,17 @@ body .depth .orders dt{font:600 14px/1.5 var(--font-sans);letter-spacing:0;color
  .depth :focus-visible{outline:3px solid currentColor;outline-offset:4px}
 }
 @media(max-width:370px){.four{font-size:14px}.four thead th{font-size:12px;letter-spacing:-.03em}}
+/* On a phone the contents travel along as one line at the top of the page; it names the section being read. */
+.toc{display:none}
+@media(max-width:800px){
+.paper section{scroll-margin-top:64px}
+.toc{display:block;position:sticky;top:0;z-index:5;margin:0 -12px;border-bottom:1px solid var(--paper-muted);background:#eadcc1}
+.toc summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;font:600 15px/1.2 var(--font-sans);color:var(--paper-ink);cursor:pointer;list-style:none;white-space:nowrap}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.toc[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.toc summary span{overflow:hidden;font-weight:400;white-space:nowrap;text-overflow:ellipsis;color:var(--paper-muted)}
+.toc ol{margin:0;padding:0 12px 12px;list-style:none;max-height:calc(100svh - 60px);overflow:auto}
+.depth .toc a{display:flex;align-items:center;min-height:44px;font:500 17px/1.25 var(--font-sans);color:var(--paper-ink);text-decoration:none}
+.depth .toc a[aria-current]{color:var(--paper-accent);font-weight:600}
+}

@@ -39,7 +39,7 @@ export async function dust(host){
  const labels=['Portrait','Heritage','Unity Star','Brand Star','Crest 2','Crest 1','Crest 3']
  const name=(text)=>{button.setAttribute('aria-label',text)}
  // What comes next is left as a surprise. A screen reader hears each form once it has arrived.
- const NEXT='Explore another form',said=document.createElement('span');said.className='quiet';said.setAttribute('aria-live','polite');panel.after(said)
+ const NEXT='Change the central sculpture',said=document.createElement('span');said.className='quiet';said.setAttribute('aria-live','polite');panel.after(said)
  let told=0,called=''
  name(NEXT)
  // Two orderings of the rim: one is on screen while the other is rewritten, and

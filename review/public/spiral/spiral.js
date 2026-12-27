@@ -28,10 +28,10 @@ function dress(){
   const small=make('p','tag');small.append(make('span','',two(i)),make('span','',p.status));
   const more=make('div','more'),inner=make('div'),brief=make('div','brief');brief.append(...[...p.brief.childNodes].map(n=>n.cloneNode(true)));inner.append(brief);const trace=p.trace?.cloneNode(true);if(trace){trace.open=false;inner.append(trace)}
   const links=make('div','links');links.append(...p.links.map(a=>a.cloneNode(true)));inner.append(links);more.append(inner);more.inert=true;more.id='more-'+p.id;
-  const open=make('button','closer','Look closer');open.type='button';open.setAttribute('aria-expanded','false');open.setAttribute('aria-controls',more.id);open.onclick=()=>choose(i,true);
+  const open=make('button','closer','Look closer');open.type='button';open.setAttribute('aria-label','Look closer: '+p.title);open.setAttribute('aria-expanded','false');open.setAttribute('aria-controls',more.id);open.onclick=()=>choose(i,true);
   s.append(small,t,make('p','line',p.line),open,more);return s});
  const rail=make('nav','stops');rail.setAttribute('aria-label','Projects on the spiral');const ol=make('ol');rail.append(ol);
- const stops=projects.map((p,i)=>{const li=make('li'),b=make('button');b.type='button';b.append(make('span','name',p.title),make('i'));b.onclick=()=>go(i,true);li.append(b);ol.append(li);return b});
+ const stops=projects.map((p,i)=>{const li=make('li'),b=make('button');b.type='button';b.setAttribute('aria-label',p.title);b.append(make('span','name',p.title),make('i','',two(i)));b.onclick=()=>go(i,true);li.append(b);ol.append(li);return b});
  const name=make('div','name-tag');name.setAttribute('aria-hidden','true');
  pin.append(canvas,make('div','shade'),head,intro,...panels,rail,name);host.replaceChildren(pin);
  return {pin,canvas,intro,panels,stops,name};
