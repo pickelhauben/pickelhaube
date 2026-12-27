@@ -4,8 +4,9 @@
 const PAD=10,FADE=380,WAIT=500
 // Half the room the centre form takes, in the form's own unit. The open book is wider than the rest.
 const REACH={any:[.49,.49],philosophy:[.56,.49]}
-// The near edge of the spiral hangs a little lower than its middle: its name leaves room for it. A share of its size.
-const HANG={socialScience:.085}
+// The near edge of the spiral hangs a little lower than its middle, and its name leaves room for it; the marks and the boat are wide, not tall,
+// and theirs moves up. A share of its size.
+const HANG={socialScience:.085,practice:-.15,journey:-.12}
 export function labels(root){
  let zone=null,last=0
  const overlap=(a,b,m)=>Math.abs(a.x-b.x)<a.half+b.half+m&&Math.abs(a.y-b.y)<(a.high+b.high)/2+m/3
@@ -17,7 +18,7 @@ export function labels(root){
  const clear=width(ly,high),pushed=clear>0&&(lx-zone.x)*side<clear+half
  if(pushed)lx=zone.x+side*(clear+half)
  // Too far from its sculpture to belong to it, or out of the picture.
- return {x:lx,y:ly,half,high,clear,lost:Math.abs(lx-home)>(out?px*.5+20:half+px*.3)||lx-half<3||lx+half>w-3}
+ return {x:lx,y:ly,half,high,clear,lost:(s.shown??1)<.5||Math.abs(lx-home)>(out?px*.5+20:half+px*.3)||lx-half<3||lx+half>w-3}
  }
  return {
  measure(all){for(const s of all){const t=s.link.querySelector('.tag');s.name={...s.name,tag:t,half:t.offsetWidth/2,high:t.offsetHeight}}},

@@ -63,15 +63,17 @@ ${ringNoise}void main(){
   float graze = smoothstep(0.015, 0.16, abs(dot(normalize(cross(dFdx(vView), dFdy(vView))), normalize(vView))));
   vec3 c = p.rgb * side * shade;
   c *= mix(0.55, 1.6, vLayer * vLayer * (3.0 - 2.0 * vLayer));
-  // near dust is warm, the middle gold and ivory, the far reaches cool toward the green of the space
-  c *= mix(vec3(1.07, 1.0, 0.9), vec3(0.8, 0.94, 0.9), smoothstep(0.3, 0.75, vUv.x));
+  // near dust is warm, the middle gold and ivory, the far reaches cool toward the dark of the space
+  c *= mix(vec3(1.02, 0.95, 0.89), vec3(0.96, 0.92, 0.89), smoothstep(0.3, 0.75, vUv.x));
   // warm light falling across one part of the ring, from the upper left
   vec2 pool = (vWorld.xz - vec2(-8.0, -7.0)) / vec2(9.0, 12.0);
   c *= 1.0 + 0.55 * exp(-dot(pool, pool)) * vec3(1.0, 0.86, 0.6);
   c *= mix(0.46, 1.0, smoothstep(uNear * 0.7, uNear * 3.0, vDepth)); // dust beside the camera stays dim, so labels read over it
   c *= mix(1.25, 0.9, p.a) + vBack * 2.2 * (1.0 - 0.75 * p.a);
   c *= vec3(1.14, 1.0, 0.8);
-  c = mix(c, c * vec3(0.72, 0.93, 0.86), smoothstep(uNear * 3.5, uNear * 10.0, vDepth));
+  c = mix(c, c * vec3(0.94, 0.88, 0.84), smoothstep(uNear * 3.5, uNear * 10.0, vDepth));
+  c *= 0.86;
+  c /= max(1.0, max(c.r, max(c.g, c.b))); // too bright for the screen keeps its colour, instead of losing its red first and turning green
   outColor = vec4(mix(c, uHorizon, haze * 0.85), min(reach * drift * uAlpha, 1.0) * (1.0 - 0.9 * haze) * graze); }`;
 export const dustVertex = `in vec3 aData; uniform float uScale, uTime; uniform vec3 uBack; uniform vec2 uScatter, uPlane; uniform vec4 uOrbit; uniform float uMove, uWave; out float vAlpha, vWarm, vDepth, vLit; out vec2 vNdc;
 void main(){ float star = step(1.5, aData.z);
@@ -93,7 +95,7 @@ void main(){ float star = step(1.5, aData.z);
 export const dustFragment = `${fog} uniform vec3 uColor, uDim, uHorizon; uniform vec4 uClear; uniform float uKeep; in float vAlpha, vWarm, vDepth, vLit; in vec2 vNdc; out vec4 outColor;
 void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float haze = smoothstep(uFogRange.x, uFogRange.y, vDepth);
   float clear = mix(smoothstep(0.8, 1.3, length((vNdc - uClear.xy) / uClear.zw)), 1.0, max(uKeep, step(vWarm, -0.0005)));
-  vec3 c = mix(min(mix(uDim, uColor, vWarm * 0.75) * vec3(1.06, 0.98, 0.82) * vLit, vec3(0.93, 0.84, 0.62)), uHorizon, haze * 0.75);
+  vec3 c = mix(mix(uDim, uColor, vWarm * 0.75) * vec3(1.06, 0.98, 0.86) * min(vLit, 1.15), uHorizon, haze * 0.75);
   if (vWarm < 0.0) c = mix(vec3(0.95, 0.87, 0.70), vec3(0.74, 0.88, 0.85), -vWarm);
   outColor = vec4(c, vAlpha * (1.0 - smoothstep(0.35, 1.0, d)) * (1.0 - 0.85 * haze) * clear); }`;
 export const backVertex = `out vec2 vPos; void main(){ vPos = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
@@ -161,3 +163,9 @@ void main(){ float s = clamp(vC.x / uSize.x, 0.0, 1.0), ahead = smoothstep(-0.25
   outColor = vec4(c, min(a, 1.0) * uFade * end * smoothstep(1.0, 0.8, abs(vC.y) / uSize.y)); }`;
 export const occluderVertex = `void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 export const occluderFragment = `out vec4 outColor; void main(){ outColor = vec4(0.0); }`;
+// ---- the light in the Pillar Vessel's centre: no edge and no lamp, brightest 400 m under the wings ----
+export const glowVertex = `out vec2 vM; void main(){ vM = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+export const glowFragment = `uniform float uSeam, uShow; uniform vec3 uHeart, uBody; in vec2 vM; out vec4 outColor;
+void main(){ float y = vM.y - 80.0, x = abs(vM.x); y /= y > 0.0 ? 330.0 : 430.0;
+  float fall = exp(-y * y) * (0.45 + 0.55 * uSeam) * min(1.0, uShow), heart = exp(-x * x / 1500.0) * fall, body = exp(-x / 60.0) * smoothstep(190.0, 120.0, x) * fall;
+  float a = min(1.0, heart * 0.95 + body * 0.5); outColor = vec4(mix(uBody, uHeart, heart) * a, a); }`;
