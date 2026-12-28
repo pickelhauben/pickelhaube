@@ -1,0 +1,15 @@
+/* The sound button: top left, clear of the site's own controls; low on the photography shelf, high over an open book. */
+.site-sound{position:fixed;left:8px;top:80px;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:calc(100vw - 16px);font:500 13px/1.2 Manrope,system-ui,sans-serif;color:#f4ecda;letter-spacing:.02em}
+.site-sound.aside{visibility:hidden}
+.site-sound button{font:inherit;color:inherit;letter-spacing:inherit;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgb(210 162 106/.55);background:rgb(12 25 22/.82);cursor:pointer}
+.site-sound button[aria-pressed=true]{background:#d2a26a;border-color:#d2a26a;color:#14100a;font-weight:600}
+.site-sound input{width:104px;height:44px;margin:0;accent-color:#d2a26a}
+.site-sound input[hidden]{display:none}
+.site-sound :focus-visible{outline:3px solid #93c2bd;outline-offset:2px}
+.site-sound-say:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.site-sound-say{flex-basis:100%;font-size:12px;color:#cbbd9c}
+.site-sound.low{top:auto;bottom:max(8px,env(safe-area-inset-bottom))}
+@media(min-width:760px){.site-sound{top:12px;left:12px}}
+body:has(#reader:not([hidden])) .site-sound{top:4px}
+body:has(#full:not([hidden])) .site-sound{display:none}
+@media print{.site-sound{display:none}}
