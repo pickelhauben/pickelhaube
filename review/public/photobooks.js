@@ -483,6 +483,7 @@ function curlTurn(to,forward,faces){
   return new Promise(resolve=>{
     finishCurl=resolve;
     const start=performance.now();
+    dispatchEvent(new CustomEvent('sound:turn',{detail:{forward}}));
     function step(now){
       const raw=clamp((now-start)/TURN_MS);
       // Slow start and settle, but keep the bent sheet visible through the middle.
@@ -510,9 +511,10 @@ async function turn(step) {
     const faces=await Promise.race([curlFaces(to,step>0),delay(600).then(()=>[])]);
     if(token!==generation||reader.hidden||closing)return;
     await curlTurn(to,step>0,faces);
-    if(token!==generation||reader.hidden||closing)return;
+    if(token!==generation||reader.hidden||closing){dispatchEvent(new CustomEvent('sound:turnstop'));return}
     clearLeaf();
   }
+  if(still.matches)dispatchEvent(new CustomEvent('sound:turn',{detail:{forward:step>0}}));
   at=to;place();
   drain();
 }

@@ -1,0 +1,8 @@
+Website sound (review/public/sound/)
+
+Music and arrangement: original work written for Lawrence Zhang. It quotes no existing music.
+Effects: synthesis and single instrument notes; the page turn is synthesized, not a recording of paper.
+
+Instrument notes: University of Iowa Electronic Music Studios, Musical Instrument Samples.
+https://theremin.music.uiowa.edu/MIS.html
+The samples may be downloaded and used for any projects, without restrictions (as stated on that page).
