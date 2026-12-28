@@ -4,7 +4,7 @@
 // where the page's own HTML takes over again.
 const NU = 48;
 const NV = 14;
-const CAMERA = 3400; // px from the eye to the table
+const CAMERA = 5000; // px from the eye to the table
 const ROLL = 0.62; // how far the free edge runs ahead of the spine
 const CORNER = 0.2; // how far the held corner runs ahead of the other one
 const LIGHT = [-0.36, -0.42, 0.83];
@@ -122,21 +122,21 @@ export function createCurl(canvas) {
           x += Math.cos(a) * step;
           z += Math.sin(a) * step;
         }
-        data.set([x, (v - 0.5) * h, z], (j * (NU + 1) + i) * 8);
-        data.set([u, v], (j * (NU + 1) + i) * 8 + 6);
+        const k=(j*(NU+1)+i)*8;data[k]=x;data[k+1]=(v-.5)*h;data[k+2]=z;data[k+6]=u;data[k+7]=v;
       }
     }
-    const read = (i, j, k) => data[(j * (NU + 1) + i) * 8 + k];
-    for (let j = 0; j <= NV; j++)
-      for (let i = 0; i <= NU; i++) {
-        const [i0, i1] = [Math.max(0, i - 1), Math.min(NU, i + 1)];
-        const [j0, j1] = [Math.max(0, j - 1), Math.min(NV, j + 1)];
-        const [ax, ay, az] = [0, 1, 2].map((k) => read(i1, j, k) - read(i0, j, k));
-        const [bx, by, bz] = [0, 1, 2].map((k) => read(i, j1, k) - read(i, j0, k));
-        const n = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
-        const l = Math.hypot(...n) || 1;
-        data.set([n[0] / l, n[1] / l, n[2] / l], (j * (NU + 1) + i) * 8 + 3);
-      }
+    // Direct typed-array math avoids hundreds of short-lived arrays per frame.
+    const stride=(NU+1)*8;
+    for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){
+      const at=(j*(NU+1)+i)*8;
+      const a=i===0?at:at-8,b=i===NU?at:at+8;
+      const c=j===0?at:at-stride,d=j===NV?at:at+stride;
+      const ax=data[b]-data[a],ay=data[b+1]-data[a+1],az=data[b+2]-data[a+2];
+      const bx=data[d]-data[c],by=data[d+1]-data[c+1],bz=data[d+2]-data[c+2];
+      const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
+      const length=Math.hypot(nx,ny,nz)||1;
+      data[at+3]=nx/length;data[at+4]=ny/length;data[at+5]=nz/length;
+    }
   }
 
   return {
@@ -172,9 +172,9 @@ export function createCurl(canvas) {
         h * px,
       );
       gl.disable(gl.CULL_FACE);
-      gl.uniform1f(at.dark, 0.022);
-      for (let i = 0; i < 22; i++) {
-        const far = 0.06 + i * 0.034;
+      gl.uniform1f(at.dark, 0.026);
+      for (let i = 0; i < 12; i++) {
+        const far = 0.06 + i * 0.058;
         gl.clear(gl.DEPTH_BUFFER_BIT);
         gl.uniform3f(at.fall, far * (forward ? 0.8 : 1), far * 0.7, 1);
         gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0);

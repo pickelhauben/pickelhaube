@@ -2,7 +2,7 @@
 import Cluster from '../Cluster.astro';
 import {sections,headStart,stage} from '../research';
 import {collections} from '../albums';
-import {sizes,nameOf} from '../photos';
+import {sizes,nameOf,photoDetails,albumDetails} from '../photos';
 export function getStaticPaths(){
  return ['economist','builder','photographer','person'].map(side=>({params:{side}}));
 }
@@ -16,7 +16,7 @@ const link=(label:string,path:string)=>path.startsWith('https:')?`<a href="${pat
 const sides:Record<string,[string,string,string]>={
  worldview:['Worldview','philosophy-book.webp','Philosophy, history, economics'],
  economist:['Research','desert/1-960.webp','Roads, water and regimes'],
- photographer:['Art','desert/3-960.webp','Desert, in three photographs'],
+ photographer:['Art','desert/3-960.webp','Desert, in photographs'],
  builder:['Practice','arches.svg','From thought to reality'],
  journey:['Person','desert/2-960.webp','A name, and some questions'],
 };
@@ -37,13 +37,14 @@ const size=[[2048,1021],[2048,1016],[1602,1962]];
 const hero=(i:number,alt:string)=>`<img width="${size[i-1][0]}" height="${size[i-1][1]}" style="view-transition-name:${side}" src="../desert/${i}-960.webp" srcset="../desert/${i}-960.webp 960w, ../desert/${i}-1280.webp 1280w, ../desert/${i}-2048.webp ${i===3?1602:2048}w" sizes="(max-width:800px) 100vw, 50vw" alt="${alt}">`;
 // Every album of albums.ts, as plates. The first keeps the words written for it; volumes.js makes the books from these.
 const two=(n:number)=>String(n).padStart(2,'0');
+const escapeHtml=(value:string)=>value.replace(/[&<>"']/g, ch=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]!));
 const ids:Record<string,string>={desert:'plate',waterlines:'water'};
 const plates=Object.fromEntries(await Promise.all((side==='photographer'?collections.photography:[]).map(async(album,a)=>{
  const id=ids[album.slug]??album.slug,all=await Promise.all(album.photos.map(async(photo,i)=>{
   const set=await sizes(photo.file),full=set.at(-1)!,n=album.photos.length,last=i===n-1;
-  return `<figure id="${id}-${i+1}" tabindex="-1" data-album="${album.title}" data-cloth="${album.cloth}" data-title="${nameOf(photo)}"><a href="${full.url}" aria-label="Open ${album.title} ${i+1} at full size"><img ${a||i?'loading="lazy"':'style="view-transition-name:photographer"'} src="${full.url}" srcset="${set.map(({url,width})=>`${url} ${width}w`).join(', ')}" sizes="(max-width:1240px) 100vw, 1240px" width="${full.width}" height="${full.height}" alt="${photo.alt.replaceAll('"','&quot;')}"></a><figcaption><small>${two(i+1)} / ${two(n)}　 ${nameOf(photo)}</small><a href="#${id}-${last?1:i+2}">${last?'First ↑':'Next ↓'}</a></figcaption></figure>`;
+  return `<figure id="${id}-${i+1}" tabindex="-1" data-album="${album.title}" data-cloth="${album.cloth}" data-title="${escapeHtml(nameOf(photo))}" data-details="${escapeHtml(photoDetails(photo))}" data-story="${escapeHtml(photo.story??'')}"><a href="${full.url}" aria-label="Open ${album.title} ${i+1} at full size"><img ${a||i?'loading="lazy"':'style="view-transition-name:photographer"'} src="${full.url}" srcset="${set.map(({url,width})=>`${url} ${width}w`).join(', ')}" sizes="(max-width:1240px) 100vw, 1240px" width="${full.width}" height="${full.height}" alt="${photo.alt.replaceAll('"','&quot;')}"></a><figcaption><div><small>${two(i+1)} / ${two(n)}  ${escapeHtml(nameOf(photo))}</small>${photoDetails(photo)?'<small class="art-photo-details">'+escapeHtml(photoDetails(photo))+'</small>':''}${photo.story?'<p class="art-photo-story">'+escapeHtml(photo.story)+'</p>':''}</div><a href="#${id}-${last?1:i+2}">${last?'First ↑':'Next ↓'}</a></figcaption></figure>`;
  }));
- return [album.slug,{title:album.title,html:all.join('')}] as const;
+ return [album.slug,{title:album.title,details:albumDetails(album),html:all.join('')}] as const;
 })));
 const study=(slug:string,label='Read the case study')=>link(label,'work/'+slug+'/index.html');
 const pages: Record<string,string>={
@@ -77,11 +78,11 @@ const pages: Record<string,string>={
  <section><h3>Languages</h3><div><p>I speak English and Mandarin. I have some Spanish, Japanese and Esperanto, and a little Morse code.</p></div></section>
  <section><h3>In the studio</h3><div><p>I can spend a long time deciding which of two photographs comes first. In <i>Desert</i>, I put the smallest figure first. By the time the figure disappears, I’m still looking for someone in the landscape.</p>
  ${link('What I’m doing now','now/index.html')}${link('Contact','contact/index.html')}</div></section>`,
- photographer:`<header><h1>Art</h1><h2>Desert</h2><p>Three photographs. Follow the figure from the ridge to the foot of the mountain, then look for it in the last frame.</p></header>
+ photographer:`<header><h1>Art</h1><h2>Desert</h2><p>${collections.photography[0].photos.length} photographs. Follow the figure from the ridge to the foot of the mountain, then look for it in the folds of the dune.${plates.desert?.details?'</p><p class="art-photo-details">'+escapeHtml(plates.desert.details):''}</p></header>
  ${plates.desert?.html}
- <section><h3>On the edit</h3><div><p>In the first frame the walker gives the ridge a scale. In the second, the dark shape of a coat holds my eye. I kept the dune for last because its folds take over the job of the figure. Start there and the series reads differently.</p>${link('See the sequence without notes','photography/index.html')}</div></section>
- <section><h3>Why only three</h3><div><p>I like the moment of editing when moving one photograph changes how I read the next. A small selection gives each picture room.</p></div></section>
- ${Object.entries(plates).filter(([slug])=>slug!=='desert').map(([,{title,html}])=>`<header><h2>${title}</h2></header>${html}`).join('')}`
+ <section><h3>On the edit</h3><div><p>In the first frame the walker gives the ridge a scale. In the second, the dark shape of a coat holds my eye. I kept the dune last in the original opening sequence because its folds take over the job of the figure. Start there and the series reads differently.</p>${link('See the photographs as books','photography/index.html')}</div></section>
+ <section><h3>Why a small selection</h3><div><p>I like the moment of editing when moving one photograph changes how I read the next. A small selection gives each picture room.</p></div></section>
+ ${Object.entries(plates).filter(([slug])=>slug!=='desert').map(([,{title,details,html}])=>`<header><h2>${title}</h2>${details?'<p class="art-photo-details">'+escapeHtml(details)+'</p>':''}</header>${html}`).join('')}`
 };
 const extra=side==='builder'?import.meta.glob<string>('../lens.css',{query:'?raw',import:'default',eager:true})['../lens.css']:'';
 const css=import.meta.glob<string>('../depth.css',{query:'?raw',import:'default',eager:true})['../depth.css'];

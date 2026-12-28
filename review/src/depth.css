@@ -51,3 +51,7 @@
 .depth .trace dt{font:600 15px/1.6 var(--font-sans);letter-spacing:0}
 .depth .trace dd{max-width:52ch;font:500 16px/1.6 var(--font-sans)}
 @media(max-width:600px){.depth .trace dl{display:block}.depth .trace dd{margin-bottom:10px}}
+
+.depth .art-photo-details{display:block;color:var(--color-text-muted);font-size:14px;line-height:1.45;margin-top:4px}
+.depth .art-photo-story{font-size:15px;line-height:1.5;margin:6px 0 0}
+.depth figcaption{align-items:flex-start;gap:12px}

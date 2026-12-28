@@ -701,3 +701,42 @@ html:has(.books) {
     animation: none !important;
   }
 }
+
+/* Notes sit outside the photograph and never crop the plate. */
+.album-details { color: var(--soft); font-size: 14px; margin-bottom: 12px !important; }
+.plate-name, .plate-details, .plate-story { display: block; overflow-wrap: anywhere; }
+.plate-name { color: var(--ink); font-weight: 600; }
+.plate-details { color: var(--accent); font-size: 13px; }
+.plate-story { font-size: 13px; margin-top: 3px; }
+
+
+@media(max-width:760px){.strip a{min-width:min(135px,100%);max-width:100%}}
+
+/* Editorial captions are printed on the paper; the control bar only navigates. */
+.book-caption,.book-group{position:absolute;text-align:left;overflow-wrap:break-word;color:#252321;z-index:0}
+.book-caption p{font-synthesis:none}
+.book-group{font:600 23px/1.1 var(--serif);letter-spacing:-.01em;color:#5e5142;margin:0}
+
+
+/* A facing spread is the primary presentation at every viewport width. A
+   narrow-screen reader can explicitly request larger single-page typography. */
+.open-book{transform:scale(var(--book-scale,1));transform-origin:0 0}
+#curl{height:100%;z-index:6}
+.turning #photos{pointer-events:none}
+.texture-host{font-family:var(--font-sans)}
+@media(max-width:760px){
+  #read-mode{padding-inline:4px;font-size:12px}
+  .bar{gap:2px}
+  .bar button{min-width:40px;padding-inline:5px}
+  .bar h2{font-size:17px}
+  .bar output{font-size:12px}
+}
+.book-group-intro{position:absolute;color:#252321;text-align:left;max-width:100%;font-family:var(--font-sans)}
+.book-group-intro .book-group{margin:12px 0 8px;color:#342b23}
+.book-group-kicker{font:600 11px/1.35 var(--font-sans);text-transform:uppercase;letter-spacing:.14em;color:#75624e}
+.book-group-titles{font:500 14px/1.35 var(--font-sans);color:#75624e;margin:0 0 20px!important}
+.book-group-story{font:400 15px/1.6 var(--font-sans);color:#39332e;max-width:44ch;margin:10px 0!important}
+
+/* Quiet printed folios belong to the physical verso and recto, not the photo counter. */
+.book-folio{position:absolute;bottom:1.8%;font:500 12px/1 var(--font-sans);color:#81715d;letter-spacing:.03em}
+.book-folio.left{left:9%}.book-folio.right{right:9%}
