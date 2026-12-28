@@ -4,10 +4,10 @@ const article = document.querySelector('article.depth')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const albums = []
 for(const el of article.querySelectorAll('figure[data-album]')){
-  const {album:name,cloth,title}=el.dataset
+  const {album:name,cloth,title,details,story}=el.dataset
   let a=albums.find(a=>a.name===name)
   if(!a)albums.push(a={name,cloth,photos:[]})
-  a.photos.push({id:el.id,url:el.querySelector('a').href,image:el.querySelector('img'),title})
+  a.photos.push({id:el.id,url:el.querySelector('a').href,image:el.querySelector('img'),title,details,story})
 }
 const N=albums.length,two=n=>String(n).padStart(2,'0'),counted=n=>two(n)+' photograph'+(n===1?'':'s')
 const root=host.attachShadow({mode:'open'})
@@ -26,6 +26,7 @@ ${albums.map(a=>`<button class="cover" aria-label="${a.name}, ${a.photos.length}
 <div class="reader">
 <header><button id="back">← Albums</button><h2></h2><a id="original">Full image ↗</a></header>
 <div class="stage"></div>
+<aside id="photo-notes" aria-label="Photograph notes" hidden></aside>
 <div id="meter"></div>
 <nav aria-label="Photograph"><span id="caption"></span><div id="numbers"></div><button id="next">Next ↓</button></nav>
 </div></div>`
@@ -126,6 +127,7 @@ rest.onclick=()=>{paused=!paused;refresh()}
 function makeReader(i){
   stage.replaceChildren()
   count.replaceChildren()
+  delete count.dataset.active
   const photos=albums[i].photos
   $('h2').textContent=albums[i].name
   story.style.height=(100+210*(photos.length-1))+'svh'
@@ -174,9 +176,26 @@ function draw(){
   const photo=albums[selected].photos[step]
   meter.style.transform='scaleX('+p+')'
   caption.textContent=photo.title
+  const notes=$('#photo-notes')
+  if(notes.dataset.step!==String(step)||notes.dataset.album!==String(selected)){
+    notes.dataset.step=step;notes.dataset.album=selected
+    notes.replaceChildren()
+    for(const [value,cls] of [[photo.details,'details'],[photo.story,'note']]){
+      if(!value)continue
+      const line=document.createElement('p');line.className=cls;line.textContent=value;notes.append(line)
+    }
+    notes.hidden=!notes.childElementCount
+  }
   caption.style.transform='translateY('+((pos-step)*20)+'px)'
   $('#original').href=photo.url
   Array.from(count.children).forEach((b,n)=>b.setAttribute('aria-current',n===step))
+  const active=count.children[step]
+  if(active&&count.dataset.active!==String(step)){
+    count.dataset.active=step
+    const a=active.getBoundingClientRect(),c=count.getBoundingClientRect()
+    if(a.left<c.left)count.scrollLeft-=c.left-a.left
+    if(a.right>c.right)count.scrollLeft+=a.right-c.right
+  }
   next.textContent=step===frames.length-1?'Start ↑':'Next ↓'
   frames.forEach((f,n)=>{
     f.style.visibility=n===i||n===i+1?'visible':'hidden'
