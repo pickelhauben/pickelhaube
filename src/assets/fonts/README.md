@@ -9,6 +9,7 @@ loads its fonts from Google Fonts.
 | `SourceSerif4-Medium.ttf`        | Source Serif 4 Medium       | SIL Open Font License 1.1 |
 | `Inter-Medium.ttf`               | Inter Medium                | SIL Open Font License 1.1 |
 | `CormorantGaramond-SemiBold.ttf` | Cormorant Garamond SemiBold | SIL Open Font License 1.1 |
+| `LawrenceEditorial-v02.ttf`      | Lawrence Editorial 0.2      | Lawrence Zhang's own      |
 
-All were downloaded from Google Fonts (<https://fonts.google.com>).
+The first three were downloaded from Google Fonts (<https://fonts.google.com>).
 License text: <https://openfontlicense.org/open-font-license-official-text/>
