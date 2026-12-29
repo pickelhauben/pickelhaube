@@ -42,10 +42,10 @@ const LIGHT: OgTheme = {
   fontfile: SERIF,
 };
 
-/** Cormorant Garamond, the heading font of the live site in review/. */
+/** Lawrence Editorial, the heading font of the live site in review/. */
 export const DISPLAY = {
-  font: 'Cormorant Garamond SemiBold',
-  fontfile: path.join(FONT_DIR, 'CormorantGaramond-SemiBold.ttf'),
+  font: 'Lawrence Editorial',
+  fontfile: path.join(FONT_DIR, 'LawrenceEditorial-v02.ttf'),
 };
 
 /** Escape characters that have a special meaning in Pango markup. */

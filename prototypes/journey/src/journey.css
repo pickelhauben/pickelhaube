@@ -1,10 +1,13 @@
 @font-face { font-family: Cormorant; src: url({{font}}) format('woff2'); font-weight: 300 700; font-display: swap; }
+/* Lawrence Editorial: headings only. Sized to take the room Cormorant did. */
+@font-face { font-family: 'Lawrence Editorial'; src: url({{hand}}) format('woff2'); font-weight: 300 800; font-display: swap; size-adjust: 84%; }
 :root { --paper: #f7efe3; --ink: #22170f; --soft: #5a4a3c; --vermilion: #a62f22;
   --serif: Cormorant, 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
   --kai: 'Kaiti SC', 'STKaiti', 'KaiTi', 'BiauKai', Cormorant, serif; }
 * { box-sizing: border-box; }
 html { background: var(--paper); color: var(--ink); }
 body { margin: 0; font: 500 19px/1.45 var(--serif); }
+h1, h2, h3 { font-family: 'Lawrence Editorial', var(--serif); }
 [lang^='zh'] { font-family: var(--kai); }
 button, a { color: inherit; }
 button { font: inherit; font-size: 16px; min-height: 44px; padding: 0 14px; background: none; border: 1px solid rgb(34 23 15 / 35%); cursor: pointer; }

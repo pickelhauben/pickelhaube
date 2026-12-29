@@ -1,9 +1,13 @@
-/* Typography test: Cormorant Garamond for editorial headings, Manrope for reading and interface.
-   The script face stays on the wordmark and the four side names only. Both fonts are SIL OFL 1.1, see /licenses. */
+/* Lawrence Editorial, Lawrence's own typeface, for headings and page names. Manrope for reading and interface.
+   Lawrence Editorial has one weight. The 300 800 range stops browsers faking a bold, and size-adjust makes its
+   wide letters take the same room as Cormorant Garamond did, so every heading size below still holds.
+   Cormorant Garamond stays next in line for the few characters Lawrence Editorial does not have.
+   Cormorant Garamond and Manrope are SIL OFL 1.1, see /licenses. */
+@font-face{font-family:"Lawrence Editorial";font-style:normal;font-weight:300 800;font-display:swap;size-adjust:84%;src:url(LawrenceEditorial-v02.woff2) format("woff2")}
 @font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:300 700;font-display:swap;src:url(CormorantGaramond-latin-wght.woff2) format("woff2")}
 @font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(Manrope-latin-wght.woff2) format("woff2")}
 /* Chinese characters are not in either file, so they fall through to the system serif or sans. */
-:root{--font-serif:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;--font-sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--font-serif:"Lawrence Editorial","Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;--font-sans:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 /* The opening film is approved as it is, so it keeps the current pair. */
 body .film{--font-serif:"Source Serif 4","Iowan Old Style",Georgia,serif;--font-sans:Inter,system-ui,sans-serif;font-family:var(--font-sans);font-weight:500}
 

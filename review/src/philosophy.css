@@ -259,10 +259,10 @@ body .depth .orders dt{font:600 14px/1.5 var(--font-sans);letter-spacing:0;color
  .depth .paper{background:#fff6e5;color:#30131a;--color-text:#30131a;--color-text-muted:#57333c;--color-accent:#841932;padding:8px 20px 26px}
  .depth[data-side=philosophy] :is(p,li,dd,dt){font:500 18px/1.68 system-ui,sans-serif;letter-spacing:normal;color:var(--color-text)}
  .depth[data-side=philosophy] :is(.note,figcaption,small,label){font:500 16px/1.55 system-ui,sans-serif;color:var(--color-text-muted)}
- .depth[data-side=philosophy] .said blockquote{font:600 23px/1.44 Georgia,serif;color:var(--color-accent)}
- .depth[data-side=philosophy] .lead{font:600 23px/1.44 Georgia,serif}
- .depth[data-side=philosophy] .closing{font:600 32px/1.2 Georgia,serif}
- .depth[data-side=philosophy] :is(h1,h2,h3){font-family:Georgia,serif;line-height:1.18;color:var(--color-text)}
+ .depth[data-side=philosophy] .said blockquote{font:600 25px/1.4 var(--font-serif);color:var(--color-accent)}
+ .depth[data-side=philosophy] .lead{font:600 25px/1.4 var(--font-serif)}
+ .depth[data-side=philosophy] .closing{font:600 34px/1.2 var(--font-serif)}
+ .depth[data-side=philosophy] :is(h1,h2,h3){font-family:var(--font-serif);line-height:1.18;color:var(--color-text)}
  .depth[data-side=philosophy] h1{font:600 18px/1.6 system-ui,sans-serif;color:#ffdaab}
  .depth[data-side=philosophy] h2{font-size:clamp(32px,8vw,42px)}
  .depth[data-side=philosophy] .picks label:has(:checked){color:#fff6e5;background:#841932}

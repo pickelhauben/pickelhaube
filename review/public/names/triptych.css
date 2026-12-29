@@ -1,8 +1,8 @@
 @font-face{font-family:Cormorant;src:url(/_astro/CormorantGaramond-latin-wght.woff2) format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:Manrope;src:url(/_astro/Manrope-latin-wght.woff2) format('woff2');font-weight:200 800;font-display:swap}
-@font-face{font-family:Parisienne;src:url(/_astro/Parisienne-latin.woff2) format('woff2');font-display:swap}
+@font-face{font-family:"Lawrence Editorial";font-style:normal;font-weight:300 800;font-display:swap;size-adjust:84%;src:url(/_astro/LawrenceEditorial-v02.woff2) format("woff2")}
 /* Person's own palette on pickelhaube.art */
-:root{color-scheme:dark;--ink:#14100a;--band:#392c16;--line:#4a3b22;--strong:#83693a;--accent:#dcb16a;--hover:#f3d08f;--focus:#fbe0a8;--ivory:#f4ecda;--muted:#cbc2b0;--serif:Cormorant,'Songti TC','Noto Serif TC',Georgia,serif;--pad:clamp(20px,5vw,84px)}
+:root{color-scheme:dark;--ink:#14100a;--band:#392c16;--line:#4a3b22;--strong:#83693a;--accent:#dcb16a;--hover:#f3d08f;--focus:#fbe0a8;--ivory:#f4ecda;--muted:#cbc2b0;--serif:'Lawrence Editorial',Cormorant,'Songti TC','Noto Serif TC',Georgia,serif;--pad:clamp(20px,5vw,84px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;background:var(--ink)}
 body{margin:0;color:var(--ivory);font:400 17px/1.65 Manrope,'PingFang TC','Noto Sans TC',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -12,7 +12,7 @@ a{color:var(--accent);text-underline-offset:.3em;text-decoration-thickness:1px}a
 :focus-visible{outline:2px solid var(--focus);outline-offset:5px;border-radius:2px}
 [tabindex="-1"]:focus{outline:0}
 h1,h2,blockquote,.lead,.names,dd i{font-family:var(--serif)}
-h1{font:400 clamp(58px,8.4vw,128px)/1.02 Parisienne,cursive;color:var(--accent);margin:0 0 .3em}
+h1{font:400 clamp(58px,8.4vw,128px)/1.02 var(--serif);color:var(--accent);margin:0 0 .3em}
 h2{font-weight:500;font-size:clamp(34px,3.9vw,58px);line-height:1.1;margin:0;text-wrap:balance}
 .lead{font-size:clamp(23px,2.1vw,31px);line-height:1.35;margin:0;max-width:24em;text-wrap:pretty}
 blockquote{margin:0;font-size:clamp(26px,2.5vw,37px);line-height:1.28;font-weight:500;text-wrap:pretty}
