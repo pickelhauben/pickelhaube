@@ -35,3 +35,4 @@ body.ride #dock,body.ride #tools,body.ride #walk,body.ride .panel{display:none}
 @media(max-width:640px){header{display:block}#tools{position:absolute;right:0;top:0}}
 #back,#credits{display:inline-flex;align-items:center;min-height:44px;color:var(--soft);font-size:15px;text-decoration:none}#back:hover,#credits:hover{color:var(--on)}body.ride #back,body.ride #credits{visibility:hidden}
 #back{margin-top:-10px}#credits{font-size:14px}
+[data-on=true]{background:var(--on);color:var(--onInk)}[data-on=true]:hover{background:#fff}[aria-disabled=true]{opacity:.75;cursor:default}#say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

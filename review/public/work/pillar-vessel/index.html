@@ -16,10 +16,11 @@
 <canvas id="view" tabindex="0" role="application" aria-label="The Pillar Vessel in 3D. Drag to turn, scroll or pinch to move nearer. Arrow keys turn, plus and minus move nearer and further. At eye height W, A, S and D walk."></canvas>
 <div id="fade" aria-hidden="true"></div>
 <header><div><a id="back" href="/work/index.html">Projects</a><h1>Pillar Vessel</h1><p id="where" aria-live="polite"></p><a id="credits" href="/licenses/PillarVessel-Sound-license.txt" target="_blank" rel="noopener" hidden>Sound credits</a></div>
-  <div id="tools"><button id="sound" aria-pressed="false">Sound off</button><button id="beat" aria-pressed="false">Hold still</button></div></header>
+  <div id="tools"><button id="sound">Sound off</button><button id="beat" aria-pressed="false">Hold still</button></div></header>
 <div id="walk" role="group" aria-label="Walk" hidden><button data-k="KeyA" aria-label="Step left">←</button><button data-k="KeyW" aria-label="Walk forward">↑</button><button data-k="KeyS" aria-label="Walk back">↓</button><button data-k="KeyD" aria-label="Step right">→</button></div>
-<div id="ride" role="group" aria-label="Passage" hidden><button id="hold" aria-pressed="false">Pause</button><button id="mute" aria-pressed="false">Sound off</button><button id="skip" class="lead">Skip</button></div>
+<div id="ride" role="group" aria-label="Passage" hidden><button id="hold" aria-pressed="false">Pause</button><button id="mute">Sound off</button><button id="skip" class="lead">Skip</button></div>
 <nav id="dock" aria-label="Places"></nav>
+<p id="say" role="status"></p>
 <div id="load" role="status"><b id="loadText">Loading the ship</b><span><i id="bar"></i></span></div>
 <section id="lost" hidden><img src="img/ship.jpg" alt="The Pillar Vessel: a great ring of stone columns and warm windows round a dense city of tall masts, standing on one long pillar."><p id="lostText"></p></section>
 <noscript><p style="position:fixed;inset:0;padding:40px;background:#0a0b11;color:#fff">This page needs JavaScript to draw the ship.</p></noscript>
