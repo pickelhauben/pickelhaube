@@ -11,8 +11,12 @@ import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { build as rings } from './rings.js';
 import { build as heart } from './heart.js';
 import { createLight } from './light.js';
-import { build as neon, neonMap } from './neon.js';
+import * as streets from './neon.js';
+import { RIDE, rideAt } from './ride.js';
+import { CitySound, read } from './citysound.js';
+import { loadSounds } from './soundload.js';
 import { beat, HEART } from './beat.js';
+const { build: neon, neonMap } = streets;
 const $ = id => document.getElementById(id), rad = d => d * Math.PI / 180, calm = matchMedia('(prefers-reduced-motion: reduce)'), canvas = $('view'), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const LOOK = { exposure: 1.45, stone: '#6b6a6e', metal: '#8a5a2c', gate: '#4a1c1c', paving: '#4b4a4e', heart: '#ffb45e', fringe: '#c4560f', line: '#ff9a3c' }, EYE = 1.7, DECK = P.bridge.deck;
 
@@ -49,13 +53,9 @@ function go(id, hash = true) { const v = VIEWS.find(x => x.id === id) || VIEWS[0
 function aim() { const c = S.camera, cp = Math.cos(look.pitch); c.lookAt(c.position.x - Math.sin(look.yaw) * cp, c.position.y + Math.sin(look.pitch), c.position.z - Math.cos(look.yaw) * cp); }
 
 // ---- the ride: the gates open one after another while the camera comes in along the bridge ----
-const RIDE = { end: 32, z: [[0, 1500], [7.5, 1040], [13.5, 830], [21, 500], [32, 99]] };
-function rideAt(t) { const Z = RIDE.z; let z = Z.at(-1)[1]; for (let i = 1; i < Z.length; i++) if (t <= Z[i][0]) { // one smooth curve through the marks
-    const [t0, z0] = Z[i - 1], [t1, z1] = Z[i], h = t1 - t0, u = (t - t0) / h, s = k => k <= 0 || k >= Z.length - 1 ? 0 : (Z[k + 1][1] - Z[k - 1][1]) / (Z[k + 1][0] - Z[k - 1][0]); z = z0 * (1 + 2 * u) * (1 - u) ** 2 + h * s(i - 1) * u * (1 - u) ** 2 + z1 * u * u * (3 - 2 * u) + h * s(i) * u * u * (u - 1); break; }
-  const down = ease(t, 0, 7.2); return { p: [0, -40 + (DECK + EYE + 40) * down, z], g: { outer: clamp(t / 7, 0, 1), middle: clamp((t - 6) / 6, 0, 1), inner: clamp((t - 12) / 7, 0, 1) } }; }
-function startRide() { if (calm.matches) return endRide(); $('fade').classList.add('on'); setTimeout(() => { stand = false; orbit.enabled = false; ride = { t: 0, held: false }; $('hold').setAttribute('aria-pressed', 'false'); $('hold').textContent = 'Pause'; document.body.classList.add('ride'); $('ride').hidden = false; $('where').textContent = 'The gates open one after another.'; S.camera.fov = fit(50); rideDraw(); draw(); $('fade').classList.remove('on'); $('skip').focus({ preventScroll: true }); }, 230); }
+function startRide() { if (calm.matches) return endRide(); $('fade').classList.add('on'); setTimeout(() => { stand = false; orbit.enabled = false; ride = { t: 0, held: false }; clock = CitySound.CLOCK; snd?.piece(ac.currentTime, 0); hush(); $('hold').setAttribute('aria-pressed', 'false'); $('hold').textContent = 'Pause'; document.body.classList.add('ride'); $('ride').hidden = false; $('where').textContent = 'The gates open one after another.'; S.camera.fov = fit(50); rideDraw(); draw(); $('fade').classList.remove('on'); $('skip').focus({ preventScroll: true }); }, 230); }
 function rideDraw() { const r = rideAt(ride.t); S.camera.position.set(...r.p); { const far = ease(ride.t, 18, 32), a = r.p[1] + (-79 - r.p[1]) * .35; S.camera.lookAt(0, a + (HEART[1] + 4 - a) * far, r.p[2] - 400 + (HEART[2] + 400 - r.p[2]) * far); } S.camera.fov = fit(50 + 24 * ease(ride.t, 24, 32)); S.camera.updateProjectionMatrix(); for (const g in r.g) { gate[g] = goal[g] = r.g[g]; } setGates(); }
-function endRide() { ride = null; document.body.classList.remove('ride'); $('ride').hidden = true; for (const g in gate) { gate[g] = goal[g] = 1; wait[g] = 0; } setGates(); showGates(); const v = VIEWS.find(x => x.id === 'bridge'); place({ ...v, id: 'heart', from: [0, DECK + EYE, 99], pitch: .2, fov: 74, text: 'Standing in front of the core.' }); canvas.focus({ preventScroll: true }); }
+function endRide() { ride = null; hush(); document.body.classList.remove('ride'); $('ride').hidden = true; for (const g in gate) { gate[g] = goal[g] = 1; wait[g] = 0; } setGates(); showGates(); const v = VIEWS.find(x => x.id === 'bridge'); place({ ...v, id: 'heart', from: [0, DECK + EYE, 99], pitch: .2, fov: 74, text: 'Standing in front of the core.' }); canvas.focus({ preventScroll: true }); }
 
 // ---- drawing: only when something moves, and with fewer pixels while a slow device is moving ----
 let last = 0, slow = 0, size = [0, 0], clock = 3, pace = 1, pulse = !matchMedia('(prefers-reduced-motion: reduce)').matches, rest = false, touched = 0, light = 1; const touch = () => { touched = performance.now(); };
@@ -69,12 +69,29 @@ function frame(now) { if (!S) return; requestAnimationFrame(frame); const raw = 
     if (stand && keys.size) { const v = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 30 : 10) * dt, f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0), s = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0), t = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0); look.yaw += t * dt * 1.2; if (f || s) { const p = S.camera.position, z = p.z; p.x += (-Math.sin(look.yaw) * f + Math.cos(look.yaw) * s) * v; p.z += (-Math.cos(look.yaw) * f - Math.sin(look.yaw) * s) * v; view.walk(p, z); } aim(); busy = true; wake(); }
     if (!stand) { if (keys.size) { const o = S.camera.position.clone().sub(orbit.target), q = new THREE.Spherical().setFromVector3(o), k = dt * 1.1; if (keys.has('ArrowLeft')) q.theta -= k; if (keys.has('ArrowRight')) q.theta += k; if (keys.has('ArrowUp')) q.phi -= k; if (keys.has('ArrowDown')) q.phi += k; q.phi = clamp(q.phi, .05, 3.09); S.camera.position.setFromSpherical(q).add(orbit.target); busy = true; wake(); } orbit.update(); } }
   // the heart beats on every device that can keep up; one that cannot stops it after a while, and the picture gets sharp again
-  if (pulse && !document.hidden) { clock += dt * pace; if ((rest || ratio < .6) && now - touched > 6000 && !ride && !view.opens) { if (!rest) { rest = true; tick(); } } else { rest = false; tick(); } }
+  listen(dt);
+  if (pulse && !document.hidden && !ride?.held) { clock += dt * pace; if ((rest || ratio < .6) && now - touched > 6000 && !ride && !view.opens) { if (!rest) { rest = true; tick(); } } else { rest = false; tick(); } }
   if (dirty) { { slow = slow * .85 + Math.min(raw, 160) * .15; if (slow > 38 && ratio > .5) { sharp(Math.max(.5, ratio * .8)); slow = 25; } } still = 0; dirty = false; draw(); } else if (!busy) { slow = 0; if (++still === 12 && ratio < 1) { sharp(1); dirty = false; draw(); } } }
 
 // ---- one control: hold everything still, or let it move ----
 function still_() { $('beat').setAttribute('aria-pressed', !pulse); $('beat').textContent = pulse ? 'Hold still' : 'Let it move'; }
 function panels() { $('beat').onclick = () => { pulse = !pulse; still_(); tick(); wake(); }; still_(); }
+
+// ---- sound: nothing loads or plays until someone asks for it. All of it is in citysound.js, ridesound.js and sound.js ----
+let ac = null, snd = null, wants = false, busyWith = '', tapAt = null; const p3 = new THREE.Vector3(), c3 = new THREE.Vector3(), rt = new THREE.Vector3(), HV = new THREE.Vector3(...HEART), LEVELS = { core: .8, gates: .8, city: .8, music: .6 };
+/** a point on the core: how far right of you, and whether it faces you */
+const where = p => { p3.set(...p).applyMatrix4(core.core.float.matrix); rt.set(1, 0, 0).applyQuaternion(S.camera.quaternion); c3.copy(S.camera.position).sub(HV).normalize(); const side = p3.dot(rt); p3.normalize(); return [side, p3.dot(c3)]; };
+/** the buttons say what is so. The ride brings its sound along, unless someone has turned the sound off */
+function face(t = '') { busyWith = t; for (const i of ['sound', 'mute']) { $(i).textContent = t || (wants ? 'Sound on' : 'Sound off'); $(i).setAttribute('aria-pressed', wants); $(i).disabled = t.startsWith('Loading'); } $('go').textContent = t.startsWith('Loading') ? t : wants || !ac ? 'Ride with sound' : 'Ride to the core'; $('go').disabled = t.startsWith('Loading'); }
+const hush = () => snd?.hush(!wants || !!ride?.held);
+async function turnOn() { if (ac) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return face('No sound here'); const mine = ac = new AC({ sampleRate: 48000 }); ac.resume(); face('Loading sound');
+  try { const buf = await loadSounds(ac, f => S && face(`Loading ${Math.round(f * 100)}%`)); if (!S) return; const s = new CitySound(ac, buf, ac.destination, read(streets)); for (const k in LEVELS) s.set(k, LEVELS[k]); s.start(ac.currentTime + .05, clock); snd = s; wants = true; $('credits').hidden = false; hush(); if (document.hidden) ac.suspend(); face(); }
+  catch (e) { console.warn(e); mine.close(); ac = null; if (S) face('Try sound again'); } }
+async function flip() { if (!ac) return turnOn(); if (!snd) return; wants = !wants; face(); await ac.resume(); hush(); }
+/** the ride waits for its sound, but not longer than 8 seconds; then the sound joins on the way */
+async function rideOut() { if (!ac && !busyWith.startsWith('No')) await Promise.race([turnOn(), new Promise(r => setTimeout(r, 8000))]); if (S && !ride) startRide(); }
+function listen(dt) { if (!snd || ride?.held || document.hidden) return; const co = core.core, c = S.camera; if (co.tap) tapAt = co.tap.t; else if (tapAt !== null && clock - tapAt > 14) tapAt = null; rt.set(1, 0, 0).applyQuaternion(c.quaternion); const p = c.position, walking = stand && !ride && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown'].some(k => keys.has(k));
+  snd.go(ac.currentTime, { clock, pos: [p.x, p.y, p.z], right: [rt.x, rt.y, rt.z], gate, place: ride ? 'bridge' : view.id, walking, run: keys.has('ShiftLeft') || keys.has('ShiftRight'), dt, alive: x => co.alive(x), where, tap: tapAt, speed: pulse ? pace : 0, cool: co.look.cool }); }
 
 function input() { let grab = null; const pts = new Map();
   canvas.addEventListener('pointerdown', e => { canvas.focus({ preventScroll: true }); if (stand) { pts.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch { /* gone already */ } } });
@@ -87,7 +104,7 @@ function input() { let grab = null; const pts = new Map();
   addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear()); canvas.addEventListener('blur', () => keys.clear());
   addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (ride) endRide(); });
   for (const b of $('walk').children) { const k = b.dataset.k; b.onpointerdown = e => { e.preventDefault(); keys.add(k); try { b.setPointerCapture(e.pointerId); } catch { /* gone already */ } }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => keys.delete(k); b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); keys.add(k); } }; b.onkeyup = b.onblur = () => keys.delete(k); b.oncontextmenu = e => e.preventDefault(); }
-  $('skip').onclick = endRide; $('hold').onclick = () => { if (!ride) return; ride.held = !ride.held; $('hold').setAttribute('aria-pressed', ride.held); $('hold').textContent = ride.held ? 'Go on' : 'Pause'; };
+  $('skip').onclick = endRide; $('hold').onclick = () => { if (!ride) return; ride.held = !ride.held; hush(); $('hold').setAttribute('aria-pressed', ride.held); $('hold').textContent = ride.held ? 'Go on' : 'Pause'; };
   addEventListener('resize', resize); addEventListener('hashchange', () => { if (!ride) go(location.hash.slice(1), false); }); }
 
 // ---- people, for scale only: the original coat figure at its real 1.76 m near the camera, a plain upright shape further off ----
@@ -103,7 +120,7 @@ function slices(m, n = 16, least = 0) { const p = m.geometry.attributes.position
   const G = new THREE.Group(); G.name = m.name + '-slices'; for (const l of L) { if (!l.length) continue; const g = new THREE.BufferGeometry(); for (const k in m.geometry.attributes) g.setAttribute(k, m.geometry.attributes[k]); g.setIndex(new THREE.BufferAttribute(new Uint32Array(l), 1)); const b = new THREE.Box3(), v = new THREE.Vector3(); for (const i of l) b.expandByPoint(v.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2])); g.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); G.add(new THREE.Mesh(g, m.material)); } return G; }
 
 const breathe = (t, f) => new Promise(r => { $('loadText').textContent = t; $('bar').style.width = f * 100 + '%'; setTimeout(r, 30); });
-function lost(t) { S = null; $('load').hidden = true; for (const i of ['dock', 'tools', 'walk', 'ride']) $(i).hidden = true; $('lostText').textContent = t; $('lost').hidden = false; }
+function lost(t) { S = null; ac?.close(); ac = snd = null; $('load').hidden = true; for (const i of ['dock', 'tools', 'walk', 'ride', 'credits']) $(i).hidden = true; $('lostText').textContent = t; $('lost').hidden = false; }
 async function start() { const T = performance.now(); if (/[?&]no3d/.test(location.search)) throw Error('off'); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost('The 3D view stopped on this device, so here is a picture instead. Reload the page to try again.'); });
   S = await createScene(canvas, [], f => $('bar').style.width = f * 60 + '%'); const { mat } = S.study, B = { maker: builder(THREE, mat), small: Math.min(screen.width, screen.height) < 700 }, U = S.U; U.uCool.value = 0; U.uSpill.value = 1.6; U.uEnergy.value = 1; U.uTone.value.setRGB(1, 1, 1); S.setLook({ ...S.colours, ...LOOK });
   await breathe('Building the gates', .62); G = swap(S, B, true);
@@ -113,7 +130,7 @@ async function start() { const T = performance.now(); if (/[?&]no3d/.test(locati
   for (const n of ['pillar-vessel', 'extra', 'colonnade']) { const m = S.scene.getObjectByName(n); if (!m?.isMesh) continue; const g = slices(m, 16, 3); m.updateWorldMatrix(true, false); g.applyMatrix4(m.matrixWorld); for (const c of g.children) { c.receiveShadow = m.receiveShadow; c.castShadow = m.castShadow; } S.scene.add(g); m.visible = false; }
   const folk = await people(B); S.scene.add(folk); S.added.push(folk);
   await breathe('Lighting the engine', .97); resize(); orbit = new OrbitControls(S.camera, canvas); orbit.enableDamping = !calm.matches; orbit.minDistance = 40; orbit.maxDistance = 6000; orbit.keys = {}; orbit.addEventListener('change', wake); orbit.zoomSpeed = .8; S.changed = wake;
-  $('dock').innerHTML = '<button class="lead" id="go">Ride to the core</button>' + VIEWS.map(v => `<button data-id="${v.id}">${v.name}</button>`).join(''); $('go').onclick = startRide; for (const b of $('dock').querySelectorAll('[data-id]')) b.onclick = () => go(b.dataset.id);
+  $('dock').innerHTML = '<button class="lead" id="go">Ride to the core</button>' + VIEWS.map(v => `<button data-id="${v.id}">${v.name}</button>`).join(''); $('go').onclick = rideOut; $('sound').onclick = $('mute').onclick = flip; face(); document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); }); for (const b of $('dock').querySelectorAll('[data-id]')) b.onclick = () => go(b.dataset.id);
   light = S.colours.light; for (const n of ['pointerdown', 'wheel', 'keydown']) addEventListener(n, touch, { passive: true, capture: true });
-  panels(); input(); setGates(); tick(); go(location.hash.slice(1), false); draw(); S.scene.traverse(m => { for (const k of ['before', 'own', 'whole']) delete m.userData[k]; }); $('load').hidden = true; document.body.classList.add('ready'); window.ship = { S, core, lamp, glow, setClock(t) { pulse = false; clock = t; core.seen = true; core.time(t, false); way.userData.time(t, false); }, gate, goal, all, go, place, VIEWS, startRide, rideAt, setGates, move, get ride() { return ride; }, set rideT(t) { ride.t = t; }, get look() { return look; }, bridge, draw, ms: performance.now() - T, get view() { return view; }, get ratio() { return ratio; } }; requestAnimationFrame(t => { last = t; frame(t); }); }
+  panels(); input(); setGates(); tick(); go(location.hash.slice(1), false); draw(); S.scene.traverse(m => { for (const k of ['before', 'own', 'whole']) delete m.userData[k]; }); $('load').hidden = true; document.body.classList.add('ready'); window.ship = { S, core, lamp, glow, setClock(t) { pulse = false; clock = t; core.seen = true; core.time(t, false); way.userData.time(t, false); }, gate, goal, all, go, place, VIEWS, startRide, rideAt, setGates, move, get snd() { return snd; }, get ac() { return ac; }, get clock() { return clock; }, get ride() { return ride; }, set rideT(t) { ride.t = t; }, get look() { return look; }, bridge, draw, ms: performance.now() - T, get view() { return view; }, get ratio() { return ratio; } }; requestAnimationFrame(t => { last = t; frame(t); }); }
 start().catch(e => { console.error(e); lost('The 3D view could not start here, so this is a picture of the ship.'); });
