@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pillar Vessel · Lawrence Zhang</title>
+<meta name="description" content="A vast ship of dark stone and bronze, drawn live in 3D. Turn it, ride through its three gates to the core, or stand in the street of its outer city.">
+<link rel="canonical" href="https://pickelhaube.vercel.app/work/pillar-vessel"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Lawrence Zhang"><meta property="og:type" content="website"><meta property="og:title" content="Pillar Vessel · Lawrence Zhang"><meta property="og:description" content="A vast ship of dark stone and bronze, drawn live in 3D. Turn it, ride through its three gates to the core, or stand in the street of its outer city."><meta property="og:url" content="https://pickelhaube.vercel.app/work/pillar-vessel"><meta property="og:image" content="https://pickelhaube.vercel.app/work/pillar-vessel/img/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0b11">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"/work/pillar-vessel/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<img id="poster" src="img/ship.jpg" alt="">
+<canvas id="view" tabindex="0" role="application" aria-label="The Pillar Vessel in 3D. Drag to turn, scroll or pinch to move nearer. Arrow keys turn, plus and minus move nearer and further. At eye height W, A, S and D walk."></canvas>
+<div id="fade" aria-hidden="true"></div>
+<header><div><a id="back" href="/work/index.html">Projects</a><h1>Pillar Vessel</h1><p id="where" aria-live="polite"></p></div>
+  <div id="tools"><button id="beat" aria-pressed="false">Hold still</button></div></header>
+<div id="walk" role="group" aria-label="Walk" hidden><button data-k="KeyA" aria-label="Step left">←</button><button data-k="KeyW" aria-label="Walk forward">↑</button><button data-k="KeyS" aria-label="Walk back">↓</button><button data-k="KeyD" aria-label="Step right">→</button></div>
+<div id="ride" role="group" aria-label="Passage" hidden><button id="hold" aria-pressed="false">Pause</button><button id="skip" class="lead">Skip</button></div>
+<nav id="dock" aria-label="Places"></nav>
+<div id="load" role="status"><b id="loadText">Loading the ship</b><span><i id="bar"></i></span></div>
+<section id="lost" hidden><img src="img/ship.jpg" alt="The Pillar Vessel: a great ring of stone columns and warm windows round a dense city of tall masts, standing on one long pillar."><p id="lostText"></p></section>
+<noscript><p style="position:fixed;inset:0;padding:40px;background:#0a0b11;color:#fff">This page needs JavaScript to draw the ship.</p></noscript>
+<script type="module" src="page.js"></script>
+</body>
+</html>
