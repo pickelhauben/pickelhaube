@@ -1,0 +1,52 @@
+// The sound of the core, tied to its own clock. It knows nothing about the page: call frame() with the clock and where things are. The same code runs live and into a file.
+import { ROUND, START, RUN, at, head, pump, press, under, rnd, ease, clamp } from './path.js';
+export const FILES = ['burst-1', 'burst-2', 'burst-3', 'warn-1', 'warn-2', 'heart-1', 'heart-2', 'tense-low', 'tense-tremble', 'core-fire', 'core-glow', 'core-melt', 'core-shine', 'air-hall', 'dust', 'climb-line', 'climb-inner', 'climb-ground', 'climb-light'];
+/** how long each loop is, in seconds. The file holds half a second more on both ends, so that .5 to .5 + LEN repeats without a jump */
+export const LEN = { 'air-hall': 10.6, 'carrier': 9, 'channel': 14, 'climb-inner': 55.2, 'climb-light': 55.2, 'climb-line': 55.2, 'core-fire': 24, 'core-glow': 24, 'core-melt': 24, 'core-shine': 24, 'draw': 13, 'drizzle': 13, 'dust': 27, 'ember': 7, 'mass': 11, 'open-core': 12.5, 'open-middle': 12.5, 'open-outer': 12.5, 'people': 11.5, 'stream': 12, 'tense-low': 16, 'tense-tremble': 16, 'turn-low': 16, 'turn-mid': 16, 'climb-ground': 55.2 };
+const PARTS = { line: .45, inner: .7, ground: 1, light: 1 }, { exp, min, max } = Math, mod = (t) => ((t % ROUND) + ROUND) % ROUND;
+/** the warnings, low horns: seconds into the round, recording, speed, level. They come faster and higher, then once more, far off, after the strikes */
+const WARN = [[4.2, 1, .94, .8], [5.75, 2, 1, .95], [6.75, 2, 1.12, 1.1], [13.1, 1, .79, .5]];
+/** the heart: with the glow's two pushes while it is calm, quickening until the held breath, slowing again after the strikes */
+const HEART = [[.5, .7], [1.25, .45], [5.1, .8], [5.75, .75], [6.3, .85], [6.75, .9], [7.1, 1], [10.9, .9], [11.5, .75], [12.2, .75], [13.05, .65], [14.3, .7], [15.05, .45], [18.9, .7], [19.65, .45]];
+/** how open the metal is: it splits with the strikes and shuts as it cools (cool: the page's own cooling time) */
+export const open = (r, cool = 8.5) => ease(7.9, 9.3, r) * (r < 11.7 ? 1 : exp(-(((r - 11.7) / (cool * .32)) ** 1.4)));
+/** the held breath before the first strike */
+export const breath = (r) => 1 - .8 * ease(7.35, 7.75, r) * (1 - ease(7.96, 8.06, r));
+/** the chamber: 221 m from core to wall. One wall behind you answers after 0.3 s, the far one after 1.3 s, then a dark tail */
+function chamber(C, seed = 5) { const n = Math.floor(6.5 * C.sampleRate), b = C.createBuffer(2, n, C.sampleRate); let s = seed; const R = () => (s = (s * 16807) % 2147483647) / 1073741824 - 1; for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); let y = 0, z = 0, e = 0; for (let i = 0; i < n; i++) { const t = i / C.sampleRate, bump = (a, w, g) => g * exp(-(((t - a) / w) ** 2)), env = bump(.3 + .02 * c, .035, .9) + bump(1.3 - .03 * c, .09, .8) + (t > .25 ? .34 * exp(-(t - .25) * 1.15) : 0), k = .09 + .26 * exp(-t * .9); y += k * (R() - y); z += k * (y - z); x[i] = z * env * min(1, (n - i) / 9600); e += x[i] ** 2; } e = 1 / Math.sqrt(e); for (let i = 0; i < n; i++) x[i] *= e; } return b; }
+export class CoreSound {
+  constructor(C, buf, out = C.destination) { this.C = C; this.buf = buf; this.log = []; this.shots = []; this.was = null; this.level = { core: .8, music: .6 }; const g = this.g;
+    this.master = g(0, out); const lim = C.createDynamicsCompressor(); Object.assign(lim.threshold, { value: -9 }); lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = .012; lim.release.value = .3; lim.connect(this.master); this.lim = lim; this.core = g(this.level.core, null); const cut = (hz, to) => { const n = C.createBiquadFilter(); n.type = 'highpass'; n.Q.value = .5; n.frequency.value = hz; n.connect(to); return n; }, trim = g(.4, lim), air = C.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 480; air.gain.value = 7; air.connect(trim); this.core.connect(cut(48, air)); this.music = g(this.level.music, null); const up = g(1.15, this.master); this.music.connect(up); this.duck = g(1, this.music);
+    this.dry = g(1, this.core); this.wet = g(.5, this.core); const v = C.createConvolver(); v.normalize = false; v.buffer = chamber(C); v.connect(this.wet); this.room = cut(190, v); }
+  g = (v, to) => { const n = this.C.createGain(); n.gain.value = v; if (to) n.connect(to); return n; };
+  to(p, v, t, k = .06) { p.setTargetAtTime(v, t, k); }
+  /** one sound with a place: level, how much of its edge is left, side */
+  voice(name, t, { rate = 1, loop = false, send = 1, from = 0 } = {}) { const { C } = this, p = C.createStereoPanner(), v = this.g(0, p), q = C.createBiquadFilter(), s = C.createBufferSource(); q.type = 'lowpass'; q.Q.value = .4; q.frequency.value = 900; q.connect(v); p.connect(this.dry); const w = this.g(send, this.room); p.connect(w); s.buffer = this.buf[name]; s.playbackRate.value = rate; if (loop) { s.loop = true; s.loopStart = .5; s.loopEnd = .5 + LEN[name]; } s.connect(q); s.start(t, loop ? .5 + from : 0); return { s, v, q, p }; }
+  start(t, clock) { this.L = {}; for (const [n, o] of Object.entries({ tense: ['tense-low', {}], tremble: ['tense-tremble', { send: .7 }], glow: ['core-glow', {}], field: ['core-glow', { rate: .5, from: 7 }], fire: ['core-fire', {}], shine: ['core-shine', { rate: .75 }], melt: ['core-melt', {}], dust: ['dust', { rate: .8, send: .35 }], air: ['air-hall', { rate: .7, send: 0 }] })) this.L[n] = this.voice(o[0], t, { loop: true, ...o[1] });
+    this.part = {}; const long = LEN['climb-line']; for (const m in PARTS) { const s = this.C.createBufferSource(); s.buffer = this.buf['climb-' + m]; s.loop = true; s.loopStart = .5; s.loopEnd = .5 + LEN['climb-' + m]; this.part[m] = this.g(m === 'light' ? 0 : PARTS[m], this.duck); s.connect(this.part[m]); s.start(t, .5 + (((clock % long) + long) % long)); (this.src ||= []).push(s); } this.to(this.master.gain, 1, t, .4); }
+  shot(name, t, rate, gain, more) { const o = this.voice(name, t, { rate, ...(more || {}) }); this.shots.push({ ...o, gain, end: t + this.buf[name].duration / rate, t }); this.log.push({ t: +t.toFixed(3), what: name, gain: +gain.toFixed(2) }); return this.shots[this.shots.length - 1]; }
+  /** t: sound time. c: the core's clock. far: how many core radii away you are. snakes: [slot, path, seconds since it broke out]. where(point): [side -1..1, facing you 1 or behind -1]. tap: clock of a strike you asked for */
+  frame(t, c, { far = 5, snakes = [], where, tap = null, speed = 1, cool = 8.5 }) { const r = mod(c), L = this.L, was = this.was ?? c, live = c - was; this.was = c;
+    const near = min(1.25, (2.6 / far) ** .8), e = tap === null ? -9 : c - tap, own = e < 0 ? clamp(1 + e / 1.1) : 0, P = max(press(r), .8 * own), hot = max(open(r, cool), e >= 0 ? .75 * ease(0, .6, e) * exp(-max(0, e - 1.7) / 2) : 0), b = pump(c), h = breath(r), [us, uf] = where(under(c)), edge = (f) => 900 + 3600 * (.5 + .5 * f), S = (n, v, hz, pan = 0, k) => { this.to(L[n].v.gain, v, t, k); this.to(L[n].q.frequency, hz, t, .1); this.to(L[n].p.pan, clamp(pan, -1, 1), t, .1); };
+    this.to(this.dry.gain, .3 + .95 * near ** 1.5, t, .1); this.to(this.wet.gain, (.62 - .3 * near) * (.35 + .65 * h), t);
+    // the strings: D against E flat, never quite gone, crowding in as the shell swells and slow to let go after the strikes
+    const dread = max(P, .75 * hot, .5 * ease(11, 13, r) * (1 - ease(15.5, 20, r))); S('tense', (.28 + 1.15 * dread) * h, 420 + 1100 * P + 500 * hot, 0, .15); S('tremble', 1.1 * P ** 1.4 * h, 500 + 1700 * P, .25 * us, .08); this.to(L.tense.s.playbackRate, 2 ** (1.5 * P / 12), t, .3); this.to(L.tremble.s.playbackRate, 2 ** (3 * P / 12), t, .3);
+    S('glow', (.3 + .5 * b + .3 * P) * h, 1100 + 900 * hot, 0);
+    // the field hums an octave under it and is squeezed upwards as the shell swells: two half steps, slowly
+    S('field', (.25 + .3 * P) * h, 500 + 700 * P); this.to(L.field.s.playbackRate, .5 * 2 ** (2 * P / 12), t, .25); this.to(L.glow.s.playbackRate, 2 ** (P / 12), t, .25);
+    // the fire turns inside: shut in, it is dark and you hear where it is; open, it roars
+    S('fire', (.5 + .2 * b + .4 * P + .75 * hot) * h, 330 + 130 * uf + 3000 * hot, .55 * us * (1 - .6 * hot)); S('shine', .8 * (1 - hot) * (1 - .6 * P) * (.45 + .55 * max(0, uf)) * h, 500 + 420 * (.5 + .5 * uf), .8 * us, .2);
+    S('melt', .5 * hot, 420 + 1500 * hot, .2 * Math.sin(c * .5), .12);
+    // gold dust: moving air, no bells. It circles once in about 40 s
+    S('dust', .2 + .25 * P + .4 * hot, 2200 + 1200 * hot, .7 * Math.sin(c * .157), .3); S('air', .35, 420, 0, .4);
+    if (live > 0 && live < 1) { const pass = (x) => { const n = Math.floor((c - x) / ROUND) * ROUND + x; return was < n && c >= n; };
+      for (const [slot, s, age] of snakes) if (age >= 0 && age - live < 0) { const n = Math.floor(c / ROUND), power = slot === 7 ? .9 : .72 + .28 * rnd(n * 6 + slot + 3), o = this.shot(`burst-${1 + (Math.abs(n) + slot) % 3}`, t, (.7 + .12 * rnd(slot + n * 5)) * speed ** .5, 1.15 * power); o.path = s; o.from = c; }
+      for (const [x, i, k, v] of WARN) if (pass(x)) { const o = this.shot(`warn-${i}`, t, k, 1.0 * v); o.side = i === 1 ? -.35 : .35; o.hz = 900 + 1500 * v; }
+      HEART.forEach(([x, v], i) => { if (pass(x)) { const o = this.shot(`heart-${1 + i % 2}`, t, 1, .95 * v, { send: .3 }); o.side = 0; o.hz = 900; } }); if (tap !== null && e < 0 && tap !== this.asked && (this.asked = tap)) this.shot('warn-2', t, 1.5, .9).side = 0; }
+    // each strike keeps its place: you hear it cross, and it goes dull behind the ball
+    this.shots = this.shots.filter((o) => o.end > t); for (const o of this.shots) { if (!o.path) { const k = o.placed ? .05 : .004; o.placed = true; this.to(o.v.gain, o.gain * h, t, k); this.to(o.q.frequency, o.hz || 2000, t, k); this.to(o.p.pan, o.side, t); continue; } const u = min(o.path.len, head(o.path, c - o.from)), [a, f] = where(at(o.path, u)), k = o.placed ? .05 : .004; o.placed = true; this.to(o.v.gain, o.gain * (.72 + .28 * f), t, k); this.to(o.q.frequency, edge(f) * 1.5, t, k); this.to(o.p.pan, .85 * a, t, k); }
+    // the music steps back for the strikes; its light part grows while the metal cools
+    this.to(this.duck.gain, (1 - .5 * hot) * h * (1 - .45 * P), t, .4); this.to(this.part.light.gain, ease(14.5, 18.5, r) * (1 - ease(20.5, 23, r)), t, .8); this.now = { r, P, hot, h, us, uf }; }
+  set(k, v) { this.level[k] = v; this.to(this[k].gain, v, this.C.currentTime, .05); }
+  hush(on) { this.to(this.master.gain, on ? 0 : 1, this.C.currentTime, on ? .15 : .3); }
+}

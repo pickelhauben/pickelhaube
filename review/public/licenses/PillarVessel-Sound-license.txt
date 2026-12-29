@@ -1,0 +1,27 @@
+PILLAR VESSEL: SOUND CREDITS
+
+Music: "Still Core", an original piece written for this project. No existing recording, melody or arrangement was used.
+Instruments, in the music and in the ship: single notes from the University of Iowa Electronic Music Studios, Musical Instrument Samples (free for any use), https://theremin.music.uiowa.edu/MIS.html. The timpani were made for this project.
+
+Wind: Peter Cusack, "London Borough of Hackney, Greater London, UK - Storm 'St Jude', sycamores, gusts and a magpie", https://archive.org/details/aporee_20195_23507, Public Domain Mark 1.0.
+
+Other recordings, all Creative Commons 0 1.0 (public domain dedication, https://creativecommons.org/publicdomain/zero/1.0/), edited and slowed down for this ship:
+- "Ventilation shut down.wav" by jokallset, https://freesound.org/s/395881/
+- "Old air conditioning unit" by mikemovies, https://freesound.org/s/273620/
+- "burning air" by sergeeo, https://freesound.org/s/242721/
+- "Gas Torch Burn" by SyntaxSeed (listed as OfItAll in FSD50K), https://freesound.org/s/244230/
+- "Thunder indoor 2.wav" by Qwirkie, https://freesound.org/s/341947/
+- "Flames.wav" by PapercutterJohn, Freesound 317832 (that page is no longer online; title, author and licence as recorded in FSD50K, https://zenodo.org/records/4060432)
+- "Wine Glass Sustained Note Bb3" by spectral9, https://freesound.org/s/256222/
+- "Bubbling Sauce" by Kinoton, https://freesound.org/s/351275/
+- "Light Rainfall.mp3" by Yin_Yang_Jake007, https://freesound.org/s/416961/
+- "Rain Hitting Puddle" by blewis20, https://freesound.org/s/369494/
+- "Flames 2" by shastrocks, https://freesound.org/s/182119/
+- "RockScrape03.wav" by nickyg11p, https://freesound.org/s/390858/
+- "Large_crowd_far_away_stereo.wav" by eguobyte, https://freesound.org/s/360702/
+- "male-foot-walk-marble-stereo.aif" by ragamuffin, https://freesound.org/s/118985/
+- "0129_Walking on Metal 1.wav" by hello_flowers, https://freesound.org/s/39473/
+- "walking on wet road.wav" by Ethanred1, https://freesound.org/s/404472/
+- "PapierSablé.wav" by davidou, https://freesound.org/s/88470/
+
+These recordings were taken from FSD50K (Fonseca, Favory, Pons, Font, Serra: "FSD50K: an Open Dataset of Human-Labeled Sound Events"), which is licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/.
