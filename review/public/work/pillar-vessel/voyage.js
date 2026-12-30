@@ -1,0 +1,28 @@
+// The tour by ship: where the tender is at every second, and from where you see it. Metres, seconds. Three short dips to dark: into the saloon, out of it, and to the place in front of the gate where the ship comes home.
+import * as THREE from 'three';
+const mix = (a, b, t) => a + (b - a) * t, S01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, soft = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * t * (t * (6 * t - 15) + 10); };
+/** a smooth line through marks [t, ...values]: no jump in speed or in turning anywhere; it starts with the speed v0 and ends with v1 */
+function spline(K, v0, v1) { const n = K.length, d = K[0].length - 1, M = Array.from({ length: n }, () => new Array(d).fill(0)); for (let c = 0; c < d; c++) { const a = [], b = [], u = [], r = [], y = K.map(k => k[c + 1]), h = i => K[i + 1][0] - K[i][0]; const s0 = v0 ? v0[c] : (y[1] - y[0]) / h(0), s1 = v1 ? v1[c] : (y[n - 1] - y[n - 2]) / h(n - 2);
+    for (let i = 0; i < n; i++) { if (i === 0) { a[0] = 0; b[0] = 2 * h(0); u[0] = h(0); r[0] = 6 * ((y[1] - y[0]) / h(0) - s0); } else if (i === n - 1) { a[i] = h(i - 1); b[i] = 2 * h(i - 1); u[i] = 0; r[i] = 6 * (s1 - (y[i] - y[i - 1]) / h(i - 1)); } else { a[i] = h(i - 1); b[i] = 2 * (h(i - 1) + h(i)); u[i] = h(i); r[i] = 6 * ((y[i + 1] - y[i]) / h(i) - (y[i] - y[i - 1]) / h(i - 1)); } }
+    for (let i = 1; i < n; i++) { const w = a[i] / b[i - 1]; b[i] -= w * u[i - 1]; r[i] -= w * r[i - 1]; } M[n - 1][c] = r[n - 1] / b[n - 1]; for (let i = n - 2; i >= 0; i--) M[i][c] = (r[i] - u[i] * M[i + 1][c]) / b[i]; }
+  return t => { let i = 0; while (i < n - 2 && t > K[i + 1][0]) i++; const A = K[i], B = K[i + 1], h = B[0] - A[0], q = Math.min(1, Math.max(0, (t - A[0]) / h)), p = 1 - q; return A.slice(1).map((y, c) => p * y + q * B[c + 1] + ((p ** 3 - p) * M[i][c] + (q ** 3 - q) * M[i + 1][c]) * h * h / 6); }; }
+const ring = (t, a, r, y) => [t, r * Math.sin(a * Math.PI / 180), y, r * Math.cos(a * Math.PI / 180)];
+export const TOUR = { end: 74, cuts: [28, 39, 65.5] };
+/** where it lies when nobody is under way: to the right of the gate, clear of the way in */
+export const BERTH = { p: [190, -96, 1310], yaw: Math.atan2(7, -2) };
+const way = spline([[0, -1180, 170, 1990], [8, -560, 30, 1470], [15.5, -20, -34, 1205], [22, 400, 60, 1205], ring(29, 47, 1210, 205), ring(37, 84, 1010, 345), ring(44, 122, 920, 395), ring(51, 166, 1240, 110), ring(58, 214, 1030, -470), ring(63, 262, 760, -740), ring(67.5, 312, 1190, -480), [74, ...BERTH.p]], null, [7, 0, -2]);
+// where the eye is, seen from the ship: right, up, ahead; and the point it looks at, the same way; then the angle of view
+const out1 = spline([[0, 70, 3, 26, 0, 0, 4, 40], [6, 58, 10, -40, 0, 0, 16, 44], [11, 70, 12, -92, -10, 2, 30, 50], [15.5, 106, 2, -46, -30, 4, 2, 60], [20, 72, 8, -84, -44, 8, 16, 56], [28, 40, 20, -96, -52, 0, 40, 56]]);
+const out2 = spline([[39, 34, 30, -98, -40, -24, 40, 56], [45, 52, 22, -84, -36, -10, 24, 54], [51, 60, 10, -72, -20, 0, 14, 52], [57, 78, 8, -52, -26, 0, 0, 56], [62, 96, -4, -44, -34, 6, 4, 60], [67, 104, 0, -70, -50, 30, 20, 60], [74, 80, 14, -90, -10, 10, 10, 52]]);
+const inside = t => { const u = (t - TOUR.cuts[0]) / (TOUR.cuts[1] - TOUR.cuts[0]); return { p: [mix(1.25, .7, u), 2.3, mix(-1.9, 2.4, u)], yaw: mix(1.0, 1.72, soft(0, 1, u)), pitch: mix(.05, -.02, u), fov: 62 }; };
+export const LAST = { from: [40, -20, 1620], at: [0, -48, 1060], fov: 48 };
+const V = (...a) => new THREE.Vector3(...a), UP = V(0, 1, 0), at = t => V(...way(Math.min(TOUR.end, Math.max(0, t)))), speed = t => at(Math.min(TOUR.end, t + .25)).sub(at(Math.max(0, t - .25)));
+/** where it is and how it is turned: the bow follows the way, and it leans gently into a turn */
+export function shipAt(t) { const p = at(t), f = speed(t).normalize(), a = speed(Math.max(.3, t - 1.6)), b = speed(Math.min(TOUR.end - .3, t + 1.6)), yaw = v => Math.atan2(v.x, v.z), y = yaw(f); let dy = yaw(b) - yaw(a); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const pitch = -Math.asin(f.y) * .82, roll = Math.max(-.42, Math.min(.42, -dy * .62)) * soft(0, 3, t) * (1 - soft(TOUR.end - 4, TOUR.end, t)); return { p, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, y, roll, 'YXZ')), yaw: y, f }; }
+export function berth(t = 0) { return { p: V(...BERTH.p).add(V(0, .7 * Math.sin(t * .35), 0)), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(.004 * Math.sin(t * .3), BERTH.yaw, .012 * Math.sin(t * .22), 'YXZ')) }; }
+/** the eye: { p, look, fov, roll quaternion if it stands in the ship } and how dark the picture is */
+export function eyeAt(t, tall = false) { const s = shipAt(t), [c0, c1, c2] = TOUR.cuts, dark = Math.max(0, ...TOUR.cuts.map(c => 1 - Math.abs(t - c) / .45));
+  if (t >= c2) { const e = soft(c2 - 1, TOUR.end - .2, t); return { s, p: V(-40, -80, 1710).lerp(V(...LAST.from), e), look: V(-520, -330, 720).lerp(V(...LAST.at), e), fov: mix(56, LAST.fov, e), dark }; }
+  if (t >= c0 && t < c1) { const i = inside(t), q = s.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(i.pitch + (tall ? .17 : 0), i.yaw + Math.PI, 0, 'YXZ'))); return { s, p: V(...i.p).applyQuaternion(s.q).add(s.p), q, fov: tall ? 74 : i.fov, dark, inside: true }; }
+  const o = (t < c0 ? out1 : out2)(t), h = V(s.f.x, s.f.y * .55, s.f.z).normalize(), r = V().crossVectors(h, UP).normalize(), u = V().crossVectors(r, h), rel = (a, b, c) => s.p.clone().addScaledVector(r, a).addScaledVector(u, b).addScaledVector(h, c), k = tall ? 1.35 : 1, p = rel(o[0] * k, o[1] * k, o[2] * k), look = rel(o[3], o[4], o[5]), fov = o[6];
+  return { s, p, look, fov, dark }; }

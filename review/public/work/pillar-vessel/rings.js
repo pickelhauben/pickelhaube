@@ -3,6 +3,9 @@
 // Metres, Y up, bearing 0 at the gates. Codes as in whole.js.
 import { PEOPLE, LINES, rise } from './whole.js';
 import { city } from './city.js';
+import { front } from './front.js';
+import { nightside } from './nightside.js';
+import { portal } from './portal.js';
 export const R = {
   outer: { in0: 938, in1: 952, room: 1027, floor: -156, foot: -176, roof: 8, top: 20, from: 8.4, bays: 108, half: 18.5, spring: -104, apex: -35 },
   middle: { in0: 656, out0: 750, out1: 768, floor: -87.4, foot: -101, eave: -44, top: 17, from: 10.4, slab: 8.8, piers: 40 } };
@@ -36,7 +39,7 @@ export function build(S, B, on) { const { THREE } = S.study, V = (x, y, z) => ne
   // =============== OUTER RING ===============
   { const o = R.outer, A0 = o.from, A1 = 360 - o.from, st = (A1 - A0) / o.bays, wv = a => Math.cos(3 * rad(a));
     arc(A0, A1, o.in0 + 4, 1037, o.floor - 6, o.floor, 3, 190, 80); arc(A0, A1, o.in0, o.in1 + 8, o.foot, o.floor + 1.2, 0, 200, 90); arc(A0, A1, o.in0 - 3, o.in0, o.foot + 4, o.floor - 3, 0, 200, 90); arc(A0, A1, o.in0 - .5, o.in0, o.floor - .8, o.floor + 1.3, 1, 230, 120); arc(A0, A1, o.in0 - 3.4, o.in0 - 3, o.floor - 4, o.floor - 3, 1, 230, 120);
-    arc(A0, A1, o.in1 + 8, 1036, o.foot, o.floor - 6, 0, 120, 40);
+    arc(A0, A1, o.in1 + 8, 1036, o.foot, o.floor - 6, 0, 255, 200);
     for (const r of [966, 992, 1018]) arc(A0, A1, r - .5, r + .5, o.floor, o.floor + .06, 1, 235, 120);
     // the head of the inner wall, in three steps, and the roof with a long slot of sky in it
     arc(A0, A1, o.in0 + 2, o.in1, -34, -12, 0, 200, 90); arc(A0, A1, o.in0 - 1, o.in1, -12, 6, 0, 210, 95); arc(A0, A1, o.in0 - 4, o.in1 + 2, 6, o.top, 0, 215, 100); for (const [r, y] of [[o.in0 - 1, -12], [o.in0 - 4, 6], [o.in0 - 4, o.top - 1]]) arc(A0, A1, r - .4, r, y, y + 1, 1, 230, 120);
@@ -65,7 +68,7 @@ export function build(S, B, on) { const { THREE } = S.study, V = (x, y, z) => ne
   // =============== MIDDLE RING ===============
   { const o = R.middle, A0 = o.from, A1 = 360 - A0, B0 = o.slab, B1 = 360 - B0;
     // the floor, resting on the hanging blades that pass through it, with level steps beneath
-    arc(B0, B1, 664, 748, o.floor - 4, o.floor, 3, 200, 85); arc(A0, A1, 676, o.out1 - 4, o.floor - 8, o.floor - 4, 0, 160, 60); arc(A0, A1, 694, o.out1 - 10, o.foot, o.floor - 8, 0, 140, 50); arc(B0, B1, 662.6, 664, o.floor - 5, o.floor + .3, 0, 215, 100); arc(B0, B1, 662.2, 662.6, o.floor - 3, o.floor - 2, 1, 235, 125); rail(B0, B1, 664.4, o.floor);
+    arc(B0, B1, 664, 748, o.floor - 4, o.floor, 3, 200, 85); arc(A0, A1, 676, o.out1 - 4, o.floor - 8, o.floor - 4, 0, 160, 60); arc(A0, A1, 694, o.out1 - 10, o.foot, o.floor - 8, 0, 255, 200); arc(B0, B1, 662.6, 664, o.floor - 5, o.floor + .3, 0, 215, 100); arc(B0, B1, 662.2, 662.6, o.floor - 3, o.floor - 2, 1, 235, 125); rail(B0, B1, 664.4, o.floor);
     // outer wall: long level bands with a strip of rooms between each pair, crossed by few piers
     const bands = [[-101, -87], [-79.5, -72], [-64.5, -57], [-49.5, -42], [-34.5, -22], [-14, -4], [4, o.top]]; bands.forEach(([y0, y1], k) => { const d = [0, 3, 5, 6, 5, 3, 0][k]; arc(A0, A1, o.out0, o.out1 - d, y0, y1, 0, 208, 95); arc(A0, A1, o.out1 - d, o.out1 - d + .35, y1 - 1.1, y1 - .3, 1, 235, 125); if (k < 6) { const z1 = bands[k + 1][0]; const n = 260; for (let i = 0; i < n; i++) { const a = A0 + (A1 - A0) * i / n, l = rnd(i * 2.3 + k * 17.7); arc(a, a + (A1 - A0) / n, o.out1 - 13, o.out1 - 12, y1, z1, 10, 255, 60, 30 + l * 110, 4); if (k < 3) arc(a, a + (A1 - A0) / n, o.out0 - .4, o.out0, y1 + 1, z1, 10, 255, 60, 20 + l * 70, 4); } } });
     arc(A0, A1, o.out0, o.out0 + 5, o.floor, 4, 0, 185, 75);
@@ -85,5 +88,6 @@ export function build(S, B, on) { const { THREE } = S.study, V = (x, y, z) => ne
   // the lines of power: from the crown of the pillar to the masts of the middle ring, and on to the masts of the outer ring
   const sag = (p, q, s) => Array.from({ length: 25 }, (_, i) => { const u = i / 24, v = p.clone().lerp(q, u); v.y -= s * 4 * u * (1 - u); return v; });
   for (const [a, t] of inner) { const near = crown.reduce((p, q) => Math.abs(q[0] - a) < Math.abs(p[0] - a) ? q : p); LINES.push({ pts: sag(near[1], t, 26), w: .95, gain: 1.6 }); } for (const [a, t] of tall) { const near = inner.reduce((p, q) => Math.abs(q[0] - a) < Math.abs(p[0] - a) ? q : p); LINES.push({ pts: sag(near[1], t, 16), w: .8, gain: 1.6 }); }
+  front({ V, quad: raw, rise }); nightside({ V, quad: raw }); portal({ V, quad: raw });
   const green = city({ THREE, V, quad: raw, rise, U: S.U, folk: (p, turn) => PEOPLE.push([p.x, p.y, p.z, turn, 0]) }), before = M.count() + K.count();
-  const metal = M.done('rings-metal'), stone = K.done('rings-stone'), G = new THREE.Group(); G.name = 'ring-bodies'; stone.material = scene.getObjectByName('extra').material; G.add(stone, metal, green); scene.add(G); G.userData = { M, K }; return before + green.userData.triangles; }
+  const glass = green.userData.glass, metal = M.done('rings-metal'), stone = K.done('rings-stone'), G = new THREE.Group(); G.name = 'ring-bodies'; stone.material = scene.getObjectByName('extra').material; G.add(stone, metal, green, glass, green.userData.street); scene.add(G); G.userData = { M, K }; return before + green.userData.triangles + glass.userData.triangles; }
