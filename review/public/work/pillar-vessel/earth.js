@@ -25,17 +25,17 @@ export function createEarth(S, glow, { small = false } = {}) { const scene = S.s
   // the air beyond the edge: how near each line of sight passes to the planet decides how much of it shines; towards a low sun it burns
   const halo = mat(`void main(){ vec3 d = normalize(vP), near = d * dot(uMid, d) - uMid; float b = length(near) / uR; if (b < .985) discard; float s = dot(near / max(length(near), 1e-3), uSun), h = max(b - 1.0, 0.0), to = max(dot(d, uSun), 0.0);
       float burn = pow(to, 60.0) * 1.5 + pow(to, 9.0) * .45; vec3 c = mix(vec3(.95, .42, .15), vec3(.30, .56, .98), clamp(smoothstep(-.12, .25, s) + h * 34.0 - .25, 0.0, 1.0)) * smoothstep(-.34, .30, s) * (1.0 + burn * 2.0) * (.60 * exp(-h * 150.0) + .14 * exp(-h * 42.0)) * (1.0 - smoothstep(.05, .10, h)); gl_FragColor = vec4(c * uIn, 1.0); }`, { side: THREE.BackSide, blending: THREE.AdditiveBlending });
-  // the Moon: old ground, dug-out pits and pale tracks between the works, and in its night the warm lights of the depot
+  // the Moon: old ground, dug-out pits and pale tracks between the works, and in its night the warm lights of three large works and a few small settlements
   const stone = mat(`${noise}
     float seg(vec3 o, vec3 a, vec3 b){ vec3 n = normalize(cross(a, b)); float d = abs(dot(o, n)), m = dot(o, normalize(a + b)); return m > dot(a, normalize(a + b)) ? d : 9.0; }
-    float spots(vec3 o){ vec3 i = floor(o * 30.0), q = i + .25 + .5 * vec3(h3(i), h3(i + 7.0), h3(i + 13.0)); return step(.80, h3(i + 29.0)) * (1.0 - smoothstep(.06, .16, distance(o * 30.0, q))); }
+    float spots(vec3 o){ vec3 i = floor(o * 30.0), q = i + .25 + .5 * vec3(h3(i), h3(i + 7.0), h3(i + 13.0)); return step(.93, h3(i + 29.0)) * (1.0 - smoothstep(.06, .16, distance(o * 30.0, q))); }
     void main(){ vec3 n = normalize(vN), o = normalize(vO); float s = dot(n, uSun), day = smoothstep(-.02, .55, s), near = 0.0, road = 9.0;
       vec3 c = pow(texture2D(uMoon, vUv).rgb, vec3(1.25)) * vec3(1.42, 1.36, 1.26); vec3 last = vec3(0.0), first = vec3(0.0);
-      for (int i = 0; i < 9; i++){ float k = float(i), a = k * 2.39996, y = .80 - k * .19; vec3 h = normalize(vec3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y)) + vec3(.55, 0.0, 0.0)); near = max(near, exp(-pow(distance(o, h) / (.13 + .07 * fract(k * .618)), 2.0))); if (i > 0) road = min(road, seg(o, last, h)); else first = h; last = h; } road = min(road, seg(o, last, first));
+      for (int i = 0; i < 9; i++){ float k = float(i), a = k * 2.39996, y = .80 - k * .19; vec3 h = normalize(vec3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y)) + vec3(.55, 0.0, 0.0)); float big = i == 5 ? 1.0 : i == 3 ? .8 : i == 8 ? .6 : 0.0; near = max(near, big > 0.0 ? exp(-pow(distance(o, h) / (.17 * big), 2.0)) : .55 * exp(-pow(distance(o, h) / .034, 2.0))); if (big > 0.0) { if (i == 3) first = h; else road = min(road, seg(o, last, h)); last = h; } }
       vec2 g = vec2(atan(o.z, o.x) * 34.0, o.y * 40.0), f = abs(fract(g) - .5); float block = h3(vec3(floor(g), 3.0)), street = smoothstep(.40, .5, max(f.x, f.y)), track = 1.0 - smoothstep(.002, .007, road);
       c = mix(c, vec3(.24, .205, .175) * (.45 + 1.0 * block), smoothstep(.12, .5, near) * .85); c = mix(c, vec3(.36, .31, .26), track * .6);
-      float lamps = near * near * (street * .9 + step(.62, block) * .55 * n3(o * 160.0)) + track * .10 + spots(o) * .8;
-      vec3 e = vec3(1.0, .60, .27) * lamps * (1.0 - .86 * day) * 1.35; gl_FragColor = vec4(min(c * (day + .055) + e, vec3(1.0)) * uIn, 1.0); }`);
+      float lamps = near * near * (street * .9 + step(.62, block) * .55 * n3(o * 160.0)) + track * .05 + spots(o) * .45;
+      vec3 e = vec3(1.0, .60, .27) * lamps * (1.0 - .86 * day) * 1.0; gl_FragColor = vec4(min(c * (day + .055) + e, vec3(1.0)) * uIn, 1.0); }`);
   // the sun: a small disc and its glare, reddened and then hidden by the edge of the Earth
   const fire = mat(`void main(){ vec3 d = normalize(vP), near = d * dot(uMid, d) - uMid; float b = dot(uMid, d) > 0.0 ? length(near) / uR : 9.0, r = acos(clamp(dot(d, uSun), -1.0, 1.0)) * 57.29578, thick = exp(-max(b - 1.0, 0.0) * 55.0), over = smoothstep(.999, 1.004, b);
       vec3 cu = uSun * dot(uMid, uSun) - uMid; float up = dot(uMid, uSun) > 0.0 ? smoothstep(.985, 1.02, length(cu) / uR) : 1.0;

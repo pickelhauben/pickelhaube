@@ -5,6 +5,7 @@ import { PEOPLE, LINES, rise } from './whole.js';
 import { city } from './city.js';
 import { front } from './front.js';
 import { nightside } from './nightside.js';
+import { portal } from './portal.js';
 export const R = {
   outer: { in0: 938, in1: 952, room: 1027, floor: -156, foot: -176, roof: 8, top: 20, from: 8.4, bays: 108, half: 18.5, spring: -104, apex: -35 },
   middle: { in0: 656, out0: 750, out1: 768, floor: -87.4, foot: -101, eave: -44, top: 17, from: 10.4, slab: 8.8, piers: 40 } };
@@ -87,6 +88,6 @@ export function build(S, B, on) { const { THREE } = S.study, V = (x, y, z) => ne
   // the lines of power: from the crown of the pillar to the masts of the middle ring, and on to the masts of the outer ring
   const sag = (p, q, s) => Array.from({ length: 25 }, (_, i) => { const u = i / 24, v = p.clone().lerp(q, u); v.y -= s * 4 * u * (1 - u); return v; });
   for (const [a, t] of inner) { const near = crown.reduce((p, q) => Math.abs(q[0] - a) < Math.abs(p[0] - a) ? q : p); LINES.push({ pts: sag(near[1], t, 26), w: .95, gain: 1.6 }); } for (const [a, t] of tall) { const near = inner.reduce((p, q) => Math.abs(q[0] - a) < Math.abs(p[0] - a) ? q : p); LINES.push({ pts: sag(near[1], t, 16), w: .8, gain: 1.6 }); }
-  front({ V, quad: raw, rise }); nightside({ V, quad: raw });
+  front({ V, quad: raw, rise }); nightside({ V, quad: raw }); portal({ V, quad: raw });
   const green = city({ THREE, V, quad: raw, rise, U: S.U, folk: (p, turn) => PEOPLE.push([p.x, p.y, p.z, turn, 0]) }), before = M.count() + K.count();
   const glass = green.userData.glass, metal = M.done('rings-metal'), stone = K.done('rings-stone'), G = new THREE.Group(); G.name = 'ring-bodies'; stone.material = scene.getObjectByName('extra').material; G.add(stone, metal, green, glass); scene.add(G); G.userData = { M, K }; return before + green.userData.triangles + glass.userData.triangles; }
