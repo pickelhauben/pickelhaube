@@ -1,0 +1,29 @@
+// The estates: every floating island is the seat of one rich house. A small castle of warm windows, round towers and steep dark roofs, its garden,
+// and round it all a crown of dark glass that gives back the light of the ship. Metres, Y up, real heights. Codes as in maker.js.
+import { pane } from './glass.js';
+const mix = (a, b, t) => a + (b - a) * t;
+export function estates({ THREE, V, U, G, R, pick, shapes }) { const { body, rect, gon, leaf, beam, gable, slab, corners, spire, people } = shapes, pos = [], nor = [], idx = []; let n = 0;
+  const sheet = (a, b, c, d) => { const e = b.clone().sub(a).cross(d.clone().sub(a)).normalize(); for (const p of [a, b, c, d]) { pos.push(p.x, p.y, p.z); nor.push(e.x, e.y, e.z); } idx.push(n, n + 1, n + 2, n, n + 2, n + 3); n += 4; };
+  /** a round tower: a plain shaft, a wider head with windows all round, a steep roof */
+  const turret = (f, r, y, h, lit, code = 0) => { const P = gon(8, r, .5), y1 = y + h * .74, y2 = y1 + r * .7, y3 = y + h + r * .3; body(f, P, y, y1, code, 0, { top: 0, k: .94, foot: .7, open: 235 }); body(f, P, y1, y2, 0, 0, { top: 0, k: 1.24, open: 235 }); body(f, gon(8, r * 1.2, .5), y2, y3, 10, lit, { top: 0, open: 235 }); body(f, gon(8, r * 1.3, .5), y3, y3 + .8, 1, 0, { top: 0 }); body(f, gon(8, r * 1.42, .5), y3 + .8, y3 + r * 4.4, 15, 0, { k: .02, top: 0, foot: .85, open: 235 }); };
+  /** the crown of glass: two storeys of tall facets on the edge of the island, high round the castle and low before the garden, with bronze in the joints */
+  const crown = (f, l, w, y, H, s) => { const P = leaf(l * 1.03, w * 1.07), Q = []; for (let i = 0; i < 6; i++) { const a = P[i], b = P[(i + 1) % 6]; for (const t of [0, .5]) Q.push([mix(a[0], b[0], t), mix(a[1], b[1], t)]); }
+    const c = Q.map(([x, z], i) => { const near = .5 + .5 * s * x / l, h = H * (.30 + .62 * near) * (i % 2 ? .80 : 1.1), lean = .80 - .06 * (i % 2); return [f(x * .97, y - 4.5, z * .97), f(x * 1.05, y + h * .52, z * 1.05), f(x * lean, y + h, z * lean)]; });
+    for (let i = 0; i < 12; i++) { const a = c[i], b = c[(i + 1) % 12]; sheet(a[0], b[0], b[1], a[1]); sheet(a[1], b[1], b[2], a[2]); beam(a[0], a[1], .5, 1, 235, 125); beam(a[1], a[2], .42, 18, 235, 125); beam(a[1], b[1], .42, 1, 235, 125); beam(a[2], b[2], .34, 14, 240, 130); } };
+  /** one island; cls 2 = the greatest houses, next to the engine */
+  const estate = (f, l, w, y, cls) => { const s = R() > .5 ? 1 : -1, big = cls === 2, lit = big ? pick(135, 190) : pick(105, 160), kw = Math.min(l * .21, w * .62), kd = w * .42, H = big ? pick(40, 52) : pick(24, 32), cx = s * l * .27, c = f.sub(cx, 0);
+    // the terrace of the castle, and stairs of stone down to the garden
+    body(c, rect(kw * 1.5, kd * 1.5), y, y + 2.4, 0, 0, { k: .97, top: 3, open: 235 }); body(c, rect(kw * 1.5, kd * 1.5), y + 1.7, y + 2.1, 1, 0, { top: 0 });
+    const Y = y + 2.4; body(c, rect(kw, kd), Y, Y + H, 10, lit, { top: 0, open: 235 }); corners(c, kw, kd, Y, Y + H); for (const q of [.34, .68]) body(c, rect(kw + .4, kd + .4), Y + H * q, Y + H * q + .8, q < .5 ? 1 : 0, 0, { top: 0, open: 235 }); slab(c, kw + 1, kd + 1, Y + H + .8, 1.4, 1); gable(c, kw * .92, kd * .92, Y + H + .8, kd * 1.7, 15, 1);
+    // four towers at the corners, one of them the keep
+    const r = Math.max(2, w * .15); [[1, 1, 1.02], [1, -1, 1.18], [-1, 1, .86], [-1, -1, 1.62]].forEach(([a, b, k], i) => turret(c.sub(a * kw * s, b * kd), i === 3 ? r * 1.45 : r, y, H * k, lit + 20)); const top = c.sub(-kw * s, -kd), yt = y + H * 1.62 + r * 6.2; spire(top, .7, yt, H * .22 + 4, 1);
+    if (big) { G.lantern(c.sub(kw * .1, 0), kw * .3, kd * .3, Y + H + kd * 1.1, H * .42); spire(c.sub(kw * .1, 0), 1, Y + H + kd * 1.1 + H * .36, H * .5, 1); }
+    // two wings step down towards the garden
+    [[.36, .60, .58], [.60, .46, .36]].forEach(([d, k, h], i) => { if (i && !big) return; const g = c.sub(-s * (kw + l * (d - .24)), i ? -kd * .3 : kd * .25), a = l * .115, b = kd * k * 1.2; body(g, rect(a, b), Y - 2.4, Y + H * h, 10, lit, { top: 0, open: 235 }); body(g, rect(a + .4, b + .4), Y + H * h - .9, Y + H * h, 1, 0, { top: 0 }); gable(g, a + .5, b + .5, Y + H * h, b * 1.5, 15, 1); turret(g.sub(-s * a, b), r * .62, y, H * h * 1.15, lit); });
+    // the garden: lawns, still water, old trees, lamps, and plants that hang over the edge
+    const x0 = big ? -.36 : -.24, x1 = -.80; G.pool(f, rect(1, 1).map(([a, b]) => [s * l * (a > 0 ? x0 : (x0 + x1) / 2), b * w * .20]), y + .35); for (const e of [-1, 1]) G.lawn(f, [[s * l * x0, e * w * .28], [s * l * -.5, e * w * .28], [s * l * -.5, e * w * .86], [s * l * x0, e * w * .86]], y + .3, R());
+    for (let i = 0; i < (big ? 15 : 7); i++) { const x = s * l * pick(x1, x0), z = (i % 2 ? 1 : -1) * w * pick(.34, .78) * (1 - Math.max(0, Math.abs(x / l) - .5) * 1.7); G.tree(f(x, y, z), big ? pick(8, 15) : pick(5, 9), R()); } for (const e of [-1, 1]) G.tree(f(s * l * .62, y, e * w * .5), big ? 11 : 7, .1);
+    for (let i = 0; i < (big ? 4 : 2); i++) { const x = s * l * mix(x0, x1, (i >> 1) * .5 + .2), z = w * .26 * (i % 2 ? 1 : -1); beam(f(x, y, z), f(x, y + 3.6, z), .5, 17); } G.vines(f, leaf(l, w), y - .6, big ? 14 : 7, R); if (big && R() > .4) G.fall(f(s * l * -.46 - 2.2, y, w * 1.005), f(s * l * -.46 + 2.2, y, w * 1.005), pick(26, 56)); people(f, l * .8, w * .7, y, big ? 3 : 2);
+    crown(f, l, w, y, H, s); };
+  const done = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nor), 3)); g.setIndex(idx); g.computeBoundingSphere(); const m = new THREE.Mesh(g, pane({ U }, { tint: .80, rough: .18, wet: 0, mirror: .26, sky: [.050, .043, .038] })); m.name = 'estate-glass'; m.frustumCulled = false; m.userData.triangles = idx.length / 3; return m; };
+  return { estate, done }; }
