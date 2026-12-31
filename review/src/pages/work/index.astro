@@ -5,7 +5,7 @@ import {studies,perspective} from '../../work';
 <Shell title="Projects" description="Case studies by Lawrence Zhang: economic history, public infrastructure, student organizations and early ventures." path="/work">
 <header class="page-header"><h1 class="hand">Projects</h1><p class="lede">What I looked at, what I did, and what is still open.</p></header>
 {(['Economist','Builder'] as const).map(side=><section aria-labelledby={side}><h2 id={side}>{perspective[side]}</h2>{studies.filter(s=>s.side===side).map(s=><article class="study"><h3><a href={`/work/${s.slug}/index.html`}>{s.title}</a></h3><p>{s.summary}</p><p class="status">{s.status}</p></article>)}</section>)}
-<section aria-labelledby="Worlds"><h2 id="Worlds">Worlds</h2><article class="study"><h3><a href="/work/pillar-vessel/index.html">Pillar Vessel</a></h3><p>A vast ship of stone and bronze to turn, ride through and walk in, drawn live in 3D.</p><p class="status">In progress</p></article></section>
+<section aria-labelledby="Worlds"><h2 id="Worlds">Worlds</h2><article class="study"><h3><a href="/work/pillar-vessel/index.html">Pillar Vessel</a></h3><p>A vast ship of stone and bronze to turn, ride through and walk in, drawn live in 3D. Its galleries hold works from the Creative Engine, Light the Far Side and The Orchestra.</p><p class="status">In progress</p></article></section>
 </Shell>
 <style>
 section{margin-bottom:64px}

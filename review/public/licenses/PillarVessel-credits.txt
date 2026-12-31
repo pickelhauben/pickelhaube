@@ -37,3 +37,6 @@ Other recordings, all Creative Commons 0 1.0 (public domain dedication, https://
 - "PapierSablé.wav" by davidou, https://freesound.org/s/88470/
 
 These recordings were taken from FSD50K (Fonseca, Favory, Pons, Font, Serra: "FSD50K: an Open Dataset of Human-Labeled Sound Events"), which is licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/.
+
+Pictures in the galleries: made for this project and its sister projects, Creative Engine, Light the Far Side and The Orchestra.
+The piece "Feeling" is original; its notes are from the University of Iowa samples named above.
