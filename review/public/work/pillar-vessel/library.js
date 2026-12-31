@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 const rad = d => d * Math.PI / 180;
 export const LIB = {
-  id: 'reference-library', a0: 38.4, a1: 69.4, r0: 668, r1: 690.2, deck: -85.38, face: 689.4, top: -52.7,
+  id: 'reference-library', a0: 38.4, a1: 69.4, r0: 668, r1: 690.2, deck: -87.25, face: 689.4, top: -52.7,
   bays: [42.75, 47.25, 51.75, 56.25, 60.75, 65.25], columns: [40.5, 45, 49.5, 54, 58.5, 63, 67.5],
   wide: 40, tier: 5.2, tiers: 6, plinth: 1, across: 10, book: 2 /* the bay the lectern stands in front of */, out: 13.5, link: [32.05, 38.4, 670.5, 676.5]
 };
@@ -35,9 +35,7 @@ export function build(mat) { const L = LIB, g = new THREE.Group(), M = maker(), 
   const box = (b, u0, u1, y0, y1, w0, w1, code, open, sun) => M.block([at(b, u0, y0, w0), at(b, u1, y0, w0), at(b, u1, y0, w1), at(b, u0, y0, w1)], [at(b, u0, y1, w0), at(b, u1, y1, w0), at(b, u1, y1, w1), at(b, u0, y1, w1)], code, open, sun);
   const rail = (a0, a1, r, y) => { arc(a0, a1, r - .05, r + .05, y + 1.04, y + 1.12, 1, 220, 90); arc(a0, a1, r - .025, r + .025, y + .52, y + .57, 1, 220, 90); for (let a = a0; a <= a1 + 1e-6; a += .25) arc(a - .004, a + .004, r - .04, r + .04, y, y + 1.04, 1, 220, 90, 1); };
   // the deck, its edge and its rail; the walkway from the first bank
-  arc(L.a0, L.a1, L.r0, L.r1, D - 1.2, D, 3, 215, 80); arc(L.a0, L.a1, L.r0 - .35, L.r0, D - 1.6, D + .12, 1, 200, 80); rail(L.a0, L.a1, L.r0 + .12, D);
-  arc(L.a0 - .03, L.a0, L.link[3], L.r1, D, D + 1.1, 0, 200, 70, 1); arc(L.a1, L.a1 + .03, L.r0, L.r1, D, D + 1.1, 0, 200, 70, 1);
-  arc(L.link[0], L.link[1], L.link[2], L.link[3], D - .7, D, 3, 220, 90); rail(L.link[0], L.link[1], L.link[2] + .08, D); rail(L.link[0], L.link[1], L.link[3] - .08, D);
+  arc(L.a0 + 1.6, L.a1 - 1.4, L.r0 + 6, L.r1, D - .15, D, 3, 215, 80); arc(L.a0 + 1.6, L.a1 - 1.4, L.r0 + 5.75, L.r0 + 6, D - .16, D + .015, 1, 200, 80); // a low step on the ship's own floor
   // six bookcases and what holds them
   const H = L.top - D, half = L.wide / 2, tierY = k => L.plinth + k * L.tier;
   L.bays.forEach((_, i) => { const b = bay(i), reach = Math.tan(rad(2.25)) * L.face;

@@ -2,28 +2,47 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pillar Vessel · Lawrence Zhang</title>
-<meta name="description" content="A vast ship of dark stone and bronze, drawn live in 3D. Turn it, ride through its three gates to the core, or stand in the street of its outer city.">
+<meta name="description" content="A vast ship of dark stone and bronze, drawn live in 3D. Walk through its glass corridors and galleries, open its three gates, or ride to the core.">
+<meta name="theme-color" content="#17120e">
 <link rel="canonical" href="https://pickelhaube.vercel.app/work/pillar-vessel"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:site_name" content="Lawrence Zhang"><meta property="og:type" content="website"><meta property="og:title" content="Pillar Vessel · Lawrence Zhang"><meta property="og:description" content="A vast ship of dark stone and bronze, drawn live in 3D. Turn it, ride through its three gates to the core, or stand in the street of its outer city."><meta property="og:url" content="https://pickelhaube.vercel.app/work/pillar-vessel"><meta property="og:image" content="https://pickelhaube.vercel.app/work/pillar-vessel/img/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0a0b11">
+<meta property="og:site_name" content="Lawrence Zhang"><meta property="og:type" content="website"><meta property="og:title" content="Pillar Vessel · Lawrence Zhang"><meta property="og:description" content="A vast ship of dark stone and bronze, drawn live in 3D. Walk through its glass corridors and galleries, open its three gates, or ride to the core."><meta property="og:url" content="https://pickelhaube.vercel.app/work/pillar-vessel"><meta property="og:image" content="https://pickelhaube.vercel.app/work/pillar-vessel/img/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"/work/pillar-vessel/vendor/three.module.min.js"}}</script>
 </head>
 <body>
-<img id="poster" src="img/ship.jpg" alt="">
-<canvas id="view" tabindex="0" role="application" aria-label="The Pillar Vessel in 3D. Drag to turn, scroll or pinch to move nearer. Arrow keys turn, plus and minus move nearer and further. At eye height W, A, S and D walk."></canvas>
-<div id="fade" aria-hidden="true"></div>
-<header><div><a id="back" href="/work/index.html">Projects</a><h1>Pillar Vessel</h1><p id="where" aria-live="polite"></p><a id="credits" href="/licenses/PillarVessel-credits.txt" target="_blank" rel="noopener">Credits</a></div>
-  <div id="tools"><button id="sound">Sound off</button><button id="beat" aria-pressed="false">Hold still</button></div></header>
-<div id="walk" role="group" aria-label="Walk" hidden><button data-k="KeyA" aria-label="Step left">←</button><button data-k="KeyW" aria-label="Walk forward">↑</button><button data-k="KeyS" aria-label="Walk back">↓</button><button data-k="KeyD" aria-label="Step right">→</button></div>
-<div id="ride" role="group" aria-label="Passage" hidden><button id="hold" aria-pressed="false">Pause</button><button id="mute">Sound off</button><button id="skip" class="lead">Skip</button></div>
-<nav id="dock" aria-label="Places"></nav>
+<a href="#main" class="skip">Skip to the Archive</a>
+<header class="top">
+  <a id="back" href="/work/index.html">Projects</a>
+  <div class="brand"><strong>Pillar Vessel</strong><small>Archive</small></div>
+  <div class="passages" role="group" aria-label="Passages"><button id="go"><span>Ride to the core</span></button><button id="tour">Tour by ship</button></div>
+  <span class="status" id="kind">Starting</span>
+  <button id="menu" aria-expanded="false" aria-controls="rail">Places</button>
+</header>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Places and rooms"><nav id="nav"></nav></aside>
+  <main id="main" class="main" tabindex="-1">
+    <div class="toolbar"><div class="find"><input id="search" type="search" placeholder="Search places and works" aria-label="Search places and works" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="found"><div id="found" role="listbox" aria-label="Results" hidden></div></div>
+      <button id="inspector-toggle" aria-expanded="true" aria-controls="inspector">Hide inspector</button><button id="settings" aria-expanded="false" aria-controls="options">Settings</button><button id="clean" aria-pressed="false">Clean preview</button></div>
+    <section id="options" aria-label="Settings" hidden></section>
+    <div class="viewport" id="stage">
+      <img id="poster" src="img/ship.jpg" alt="">
+      <canvas id="view" tabindex="0" role="application" aria-label="The Pillar Vessel in 3D. Drag to look or turn, scroll or pinch to move nearer. Arrow keys turn, plus and minus move nearer and further. At eye height W, A, S and D walk. Escape goes back. The list view holds the same works without 3D."></canvas>
+      <div id="fade" aria-hidden="true"></div>
+      <div class="caption" id="caption"><button id="return" hidden></button><h1 id="title">Pillar Vessel</h1><p id="line" aria-live="polite"></p></div>
+      <div id="walk" role="group" aria-label="Walk" hidden><button data-k="KeyA" aria-label="Step left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-k="KeyW" aria-label="Walk forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button><button data-k="KeyS" aria-label="Walk back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button data-k="KeyD" aria-label="Step right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div id="ride" role="group" aria-label="Passage" hidden><button id="hold" aria-pressed="false">Pause</button><button id="mute">Sound off</button><button id="skip" class="lead">Skip</button></div>
+      <button id="unclean" hidden>Show controls</button>
+      <div id="load" role="status"><b id="loadText">Loading the ship</b><span><i id="bar"></i></span></div>
+      <div id="note" role="status" hidden></div>
+    </div>
+  </main>
+  <aside class="inspector" id="inspector" tabindex="-1" aria-label="About this place"><button id="grip" aria-expanded="false" aria-controls="about"><span id="gripName"></span><em>Read</em></button><div id="about"></div></aside>
+</div>
 <p id="say" role="status"></p>
-<div id="load" role="status"><b id="loadText">Loading the ship</b><span><i id="bar"></i></span></div>
-<section id="lost" hidden><img src="img/ship.jpg" alt="The Pillar Vessel: a great ring of stone columns and warm windows round a dense city of tall masts, standing on one long pillar."><p id="lostText"></p></section>
-<noscript><p style="position:fixed;inset:0;padding:40px;background:#0a0b11;color:#fff">This page needs JavaScript to draw the ship.</p></noscript>
-<script type="module" src="page.js"></script>
+<main id="list" hidden></main>
+<noscript><p class="nojs">This page needs JavaScript to draw the ship.</p></noscript>
+<script type="module" src="start.js"></script>
 </body>
 </html>
